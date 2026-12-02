@@ -1,6 +1,21 @@
+// The Windows launcher receives diagnostics only from its own localhost page.
+(() => {
+  if (location.origin !== 'http://localhost:5500') return;
+  const session = window.crypto?.randomUUID?.() || Date.now().toString(36);
+  let send = Promise.resolve();
+  window.B7Log = (event, detail = {}) => {
+    const body = JSON.stringify({event, session, ...detail});
+    send = send.then(() => fetch('/_cc_event', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body, keepalive: true,
+    })).then(response => {
+      if (!response.ok) throw new Error('Launcher log HTTP ' + response.status);
+    }).catch(error => console.warn('Launcher activity log:', error.message));
+  };
+  window.B7Log('APP_START');
+})();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.94', BUILD='20261201-V14.0.94-IDENTITY-AND-SAVE-QUEUE';
+const VERSION='14.0.95', BUILD='20261201-V14.0.95-LAUNCHER-AUDIT';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -280,14 +295,34 @@ function persistRoute(){
 let state=load();let route=loadSavedRoute(), mode='view', toolEditorMode='view', draft=null, selected=null, dirty=false, meetingDraft=null, dailyContext='weekday', returnRoute=null, liveIndex=0, livePaused=false, snapshotIndex=0, snapshotPaused=false;
 let screenshotRestore=null, presentationRestore=null, presentationActive=false, presentationEditorActive=false, presentationToolOverlayActive=false, presentationToolOverlayId='';
 let statusRotationIndex=0;
+function auditChanges(previous, next) {
+  const diff=(before,after,omit=[])=>[...new Set([...Object.keys(before||{}),...Object.keys(after||{})])]
+    .filter(key=>!omit.includes(key)&&JSON.stringify(before?.[key])!==JSON.stringify(after?.[key]));
+  const before=new Map((previous?.tools||[]).map(t=>[t.id,t]));
+  const after=new Map((next.tools||[]).map(t=>[t.id,t]));
+  const result=[];
+  for(const id of new Set([...before.keys(),...after.keys()])){
+    const fields=!before.has(id)?['added']:!after.has(id)?['removed']:diff(before.get(id),after.get(id),['_sharedRowId','_sharedRevision']);
+    if(fields.length)result.push({tool:id,fields});
+  }
+  const settings=diff(previous,next,['tools','version','audit']);
+  if(settings.length)result.push({tool:'Command Center',fields:settings});
+  return result;
+}
 function saveState(msg='CHANGES SAVED'){
   // Commit local data first. Never report success on a storage exception.
   const key=state.environment==='PRODUCTION'?PROD_KEY:KEY;
   const previousAudit=Array.isArray(state.audit)?state.audit.slice():[];
+  const save=window.crypto?.randomUUID?.()||Date.now().toString(36);
   try{
     state.version=VERSION;
     state.audit=[{at:nowISO(),message:msg},...previousAudit].slice(0,150);
     const serialized=JSON.stringify(state);
+    let changes=[];
+    if(window.B7Log){
+      try{changes=auditChanges(JSON.parse(localStorage.getItem(key)||'null'),state)}
+      catch(error){console.warn('Activity change summary:',error)}
+    }
     localStorage.setItem(key,serialized);
     localStorage.setItem(ACTIVE_DATASET_KEY,key===PROD_KEY?'production':'test');
     // Read-back confirms that the browser accepted this specific snapshot.
@@ -295,12 +330,14 @@ function saveState(msg='CHANGES SAVED'){
     if(check!==serialized)throw new Error('Browser storage read-back did not match');
     dirty=false;
     const shared=state.environment==='SCENARIO TEST'&&window.B7Shared?.isActive?.();
-    if(shared){window.B7Shared.queueStateSync(serialized,msg);toast('SAVED LOCALLY · MICROSOFT LIST SYNC PENDING');}
+    window.B7Log?.('LOCAL_SAVE',{save,action:msg,changes});
+    if(shared){window.B7Shared.queueStateSync(serialized,msg,save);toast('SAVED LOCALLY · MICROSOFT LIST SYNC PENDING');}
     else toast('SAVED LOCALLY · '+msg);
     window.B7Shared?.activity?.((shared?'LOCAL SAVE · SYNC PENDING · ':'LOCAL SAVE · ')+msg,'ok');
     return true;
   }catch(err){
     state.audit=previousAudit;
+    window.B7Log?.('LOCAL_SAVE_FAILED',{save,action:msg,result:err.name});
     window.B7Shared?.activity?.('SAVE FAILED · '+err.message,'err');
     alert('SAVE FAILED — YOUR CHANGE IS NOT CONFIRMED.\n\n'+err.message+'\n\nExport a backup before changing more data.');
     return false;
@@ -3024,9 +3061,32 @@ function fitTowerStateLabel(){
 }
 
 
+let badgeHeightObserver=null, measuredRightBadge=null;
+function matchLiveBadgeHeights(){
+  const card=document.querySelector('#app .cc74-live');
+  const rightBadge=card?.querySelector('.cc59-badges .c11-badges>button.b761-uniform-badge');
+  if(!rightBadge||rightBadge!==measuredRightBadge){
+    badgeHeightObserver?.disconnect();
+    badgeHeightObserver=null;
+    measuredRightBadge=rightBadge;
+  }
+  if(!rightBadge)return;
+  const apply=height=>{
+    if(height>0)card.style.setProperty('--live-badge-height',height+'px');
+  };
+  if(!badgeHeightObserver){
+    apply(rightBadge.offsetHeight);
+    if(window.ResizeObserver){
+      badgeHeightObserver=new ResizeObserver(([entry])=>{
+        apply(entry?.borderBoxSize?.[0]?.blockSize||rightBadge.offsetHeight);
+      });
+      badgeHeightObserver.observe(rightBadge,{box:'border-box'});
+    }
+  }
+}
 function syncLiveCardGeometry(){
+  matchLiveBadgeHeights();
   if(document.body.classList.contains('presentation-mode')||document.body.classList.contains('screenshot-mode'))return;
-  if(route.center!=='operations'||route.sub!=='live'||mode!=='view')return;
   const card=document.querySelector('#app .v9-live-main>.cc58-live');
   const grid=card?.querySelector('.cc53-grid');
   const footer=document.querySelector('.app-frame>footer.app-footer');
@@ -3127,50 +3187,114 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.94 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.95 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
- p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=connect;p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
+ p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{try{await connect();await loadItems()}catch(error){console.warn('List diagnostics:',error)}};p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
 }
-async function initMsal(){if(msalApp)return msalApp;if(!window.msal)throw new Error('Microsoft authentication library did not load. Check network access to cdn.jsdelivr.net.');msalApp=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:`https://login.microsoftonline.com/${CFG.tenantId}`,redirectUri:CFG.redirectUri},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});await msalApp.initialize();try{let rr=await msalApp.handleRedirectPromise?.();if(rr?.account)account=rr.account}catch(e){}account=account||msalApp.getActiveAccount?.()||msalApp.getAllAccounts()[0]||null;if(account){msalApp.setActiveAccount?.(account);setSignedIn();}return msalApp}
+let authInit=null,authRequired=false;
+function initMsal(){
+  if(authInit)return authInit;
+  authInit=(async()=>{
+    if(!window.msal)throw new Error('Microsoft authentication library did not load. Check network access to cdn.jsdelivr.net.');
+    const app=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:`https://login.microsoftonline.com/${CFG.tenantId}`,redirectUri:CFG.redirectUri},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});
+    await app.initialize();
+    const reply=await app.handleRedirectPromise?.();
+    msalApp=app;
+    account=reply?.account||app.getActiveAccount?.()||app.getAllAccounts()[0]||null;
+    if(account)useAccount(account);
+    return app;
+  })().catch(error=>{authInit=null;throw error});
+  return authInit;
+}
+function useAccount(value){
+  account=value;
+  msalApp.setActiveAccount?.(account);
+  authRequired=false;
+  setSignedIn();
+  pass('signin');
+}
+function isInteractionRequired(error){
+  return error?.name==='InteractionRequiredAuthError'||
+    ['interaction_required','login_required','consent_required','no_account_error','no_tokens_found','refresh_token_expired'].includes(error?.errorCode);
+}
+function requireSignIn(){
+  if(!authRequired)window.B7Log?.('AUTH_REQUIRED');
+  authRequired=true;
+  const error=new Error('Microsoft requires sign-in. Click the KLA header.');
+  error.code='AUTH_REQUIRED';
+  return error;
+}
 function setSignedIn(){document.querySelector('#mu-user').textContent=account?`${account.name||account.username} (${account.username})`:'Not signed in';let lid=document.querySelector('#mu-list-id');if(lid)lid.textContent='ID: '+(list?.id||localStorage.getItem(LIST_ID_KEY)||'not resolved');let cb=document.querySelector('#mu-copyid');if(cb)cb.disabled=!(list?.id||localStorage.getItem(LIST_ID_KEY));document.querySelector('#mu-connect').disabled=!account;document.querySelector('#mu-refresh').disabled=!list;document.querySelector('#mu-create').disabled=!list;document.querySelector('#mu-delete').disabled=!createdTestId;document.querySelector('#mu-signout').disabled=!account}
 function renderChecks(){let e=document.querySelector('#mu-checks');if(!e)return;let names={signin:'SIGN IN',connect:'LIST FOUND',read:'READ',write:'UPDATE',readback:'READ-BACK',create:'CREATE',delete:'CLEANUP'};e.innerHTML=Object.entries(names).map(([k,n])=>`<div class="mu-check ${checks[k]?'pass':''}">${checks[k]?'PASS':'WAIT'} · ${n}</div>`).join('')}
 function pass(k){checks[k]=true;renderChecks()}
-async function signIn(){try{await initMsal();let r=await msalApp.loginPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri});account=r.account;msalApp.setActiveAccount?.(account);setSignedIn();pass('signin');status('PASS — KLA Microsoft sign-in succeeded.','ok')}catch(e){status('SIGN-IN FAILED — '+friendly(e),'err')}}
-async function signOut(){try{if(msalApp&&account)await msalApp.logoutPopup({account,postLogoutRedirectUri:'http://localhost:5500/'});account=null;site=list=null;items=[];setSignedIn();document.querySelector('#mu-grid').innerHTML='';status('Signed out.')}catch(e){status('SIGN-OUT FAILED — '+friendly(e),'err')}}
-async function token(){await initMsal();if(!account)throw new Error('Sign in first.');try{return (await msalApp.acquireTokenSilent({account,scopes:CFG.scopes})).accessToken}catch(e){setModeIdentity('shared','paused');throw new Error('SIGN-IN REQUIRED — click the KLA header to reconnect. '+friendly(e))}}
+async function signIn(){
+  try{await oneClickConnect(true)}
+  catch(error){status('SIGN-IN FAILED — '+friendly(error),'err')}
+}
+async function signOut(){
+  try{
+    if(msalApp&&account)await msalApp.logoutPopup({account,postLogoutRedirectUri:CFG.redirectUri});
+    account=null;site=list=null;items=[];
+    leaveScenario();setSignedIn();document.querySelector('#mu-grid').innerHTML='';
+    window.B7Log?.('AUTH_SIGNED_OUT');
+    status('Signed out.');
+  }catch(error){status('SIGN-OUT FAILED — '+friendly(error),'err')}
+}
+async function token(forceRefresh=false){
+  await initMsal();
+  if(!account||authRequired)throw requireSignIn();
+  try{return (await msalApp.acquireTokenSilent({account,scopes:CFG.scopes,forceRefresh})).accessToken}
+  catch(error){if(isInteractionRequired(error))throw requireSignIn();throw error}
+}
 // V11.17.62: honor Graph throttling; do not blindly replay non-idempotent POSTs.
 let graphCooldownUntil=0;
 const waitGraph=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function graph(path,opt={}){
   const method=String(opt.method||'GET').toUpperCase();
   const retryable=['GET','HEAD','PATCH','DELETE','PUT'].includes(method);
+  let refreshToken=false;
   for(let attempt=0;;attempt++){
     let pause=graphCooldownUntil-Date.now();if(pause>0)await waitGraph(pause);
-    let t=await token();let r;
+    let t=await token(refreshToken);let r;
+    const started=Date.now();
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
     let txt;
     try{
       r=await fetch(CFG.graph+path,{...opt,signal:controller.signal,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
       txt=await r.text();
     }catch(e){
+      window.B7Log?.(controller.signal.aborted?'LIST_TIMEOUT':'LIST_TRANSPORT_ERROR',{method,elapsedMs:Date.now()-started,result:errorCode(e)});
       if(retryable&&attempt<1&&!controller.signal.aborted){await waitGraph(1500);continue}
       if(controller.signal.aborted)throw new Error('Microsoft List request timed out. Reconnect to verify or retry the local changes.');
       throw e;
     }finally{clearTimeout(timeout)}
+    const requestId=r.headers.get('request-id')||'';
+    if(r.status===401&&!refreshToken){
+      window.B7Log?.('LIST_HTTP_ERROR',{method,status:401,requestId,result:'refreshing token'});
+      refreshToken=true;
+      continue;
+    }
+    if(r.status===401){window.B7Log?.('LIST_HTTP_ERROR',{method,status:401,requestId});throw requireSignIn()}
     if((r.status===429||r.status===503||r.status===504)){
       let retryAfter=r.headers.get('Retry-After');let seconds=Number(retryAfter);
       let dateDelay=retryAfter&&!Number.isFinite(seconds)?Date.parse(retryAfter)-Date.now():0;
       let delay=Math.max(2000,Math.min(120000,Number.isFinite(seconds)&&retryAfter?seconds*1000:dateDelay>0?dateDelay:3000*2**attempt));
       graphCooldownUntil=Math.max(graphCooldownUntil,Date.now()+delay);
+      window.B7Log?.('LIST_HTTP_ERROR',{method,status:r.status,requestId,retryAfterMs:delay});
       if(retryable&&attempt<1&&delay<=5000){await waitGraph(delay);continue}
     }
     let data=null;try{data=txt?JSON.parse(txt):null}catch{}
-    if(!r.ok){let msg=data?.error?.message||txt||`${r.status} ${r.statusText}`;throw new Error(`${r.status} — ${msg}`)}return data;
+    if(!r.ok){
+      if(![429,503,504].includes(r.status))window.B7Log?.('LIST_HTTP_ERROR',{method,status:r.status,requestId,result:data?.error?.code||''});
+      const error=new Error(`${r.status} — ${data?.error?.message||r.statusText}`);
+      error.status=r.status;error.code=data?.error?.code;throw error;
+    }
+    return data;
   }
 }
 let connectPending=null;
 async function connect(){if(connectPending)return connectPending;connectPending=connectCore().finally(()=>{connectPending=null});return connectPending}
-async function connectCore(){try{status('Connecting to Microsoft Graph…');site=await graph(`/sites/${CFG.siteHost}:${CFG.sitePath}`);let saved=String(localStorage.getItem(LIST_ID_KEY)||CFG.listId||'').trim();list=null;if(saved){try{list=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(saved)}?$select=id,name,displayName`)}catch(e){localStorage.removeItem(LIST_ID_KEY);list=null}}if(!list){let ls=await graph(`/sites/${encodeURIComponent(site.id)}/lists?$select=id,name,displayName&$top=999`);list=(ls.value||[]).find(x=>(x.displayName||x.name||'').trim().toLowerCase()===CFG.listName.trim().toLowerCase())}if(!list)throw new Error(`The shared list could not be enumerated for this account even though SharePoint access may be granted. On a laptop that connects successfully, open Multi-User Diagnostics and copy its LIST ID, then use SET LIST ID on this laptop.`);localStorage.setItem(LIST_ID_KEY,list.id);let cs=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/columns?$select=id,name,displayName,readOnly,hidden`);columns=(cs.value||[]).filter(c=>!c.hidden);pass('connect');setSignedIn();status(`PASS — Connected to “${list.displayName||list.name}” · LIST ID ${list.id}. Reading shared tools…`,'ok');document.querySelector('#mu-refresh').disabled=false;await loadItems();startPresence()}catch(e){status('CONNECTION FAILED — '+friendly(e),'err');throw e}}
+async function connectCore(){try{status('Connecting to Microsoft Graph…');site=await graph(`/sites/${CFG.siteHost}:${CFG.sitePath}`);let saved=String(localStorage.getItem(LIST_ID_KEY)||CFG.listId||'').trim();list=null;if(saved){try{list=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(saved)}?$select=id,name,displayName`)}catch(e){if(e.status!==404)throw e;localStorage.removeItem(LIST_ID_KEY);list=null}}if(!list){let ls=await graph(`/sites/${encodeURIComponent(site.id)}/lists?$select=id,name,displayName&$top=999`);list=(ls.value||[]).find(x=>(x.displayName||x.name||'').trim().toLowerCase()===CFG.listName.trim().toLowerCase())}if(!list)throw new Error(`The shared list could not be enumerated for this account even though SharePoint access may be granted. On a laptop that connects successfully, open Multi-User Diagnostics and copy its LIST ID, then use SET LIST ID on this laptop.`);localStorage.setItem(LIST_ID_KEY,list.id);let cs=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/columns?$select=id,name,displayName,readOnly,hidden`);columns=(cs.value||[]).filter(c=>!c.hidden);pass('connect');setSignedIn();status(`PASS — Connected to “${list.displayName||list.name}” · LIST ID ${list.id}. Reading shared tools…`,'ok');document.querySelector('#mu-refresh').disabled=false;}catch(e){site=list=null;columns=[];status('CONNECTION FAILED — '+friendly(e),'err');throw e}}
 async function loadItems(){try{if(!list)return connect();status('Refreshing shared Microsoft List data…');let d=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items?$expand=fields&$top=200`);items=d.value||[];renderGrid();pass('read');status(`PASS — Read ${items.length} shared list item${items.length===1?'':'s'}. If you add a third row directly in Microsoft Lists, press 3 · REFRESH and confirm it appears here.`, 'ok')}catch(e){status('READ FAILED — '+friendly(e),'err');throw e}}
 function fieldMap(){let m={};columns.forEach(c=>m[(c.displayName||c.name).trim().toLowerCase()]=c);return m}
 function val(it,label){let c=fieldMap()[label.toLowerCase()];return c?it.fields?.[c.name]??'':''}
@@ -3183,6 +3307,14 @@ async function saveRow(id){try{let original=items.find(x=>x.id===id),row=documen
 async function createTempRow(){try{if(!list)return;status('Creating a temporary Microsoft List test row…');let cols=editableColumns(),body={};let title=cols.find(c=>(c.displayName||'').toLowerCase()==='title');if(title)body[title.name]='MULTI-USER TEST '+new Date().toISOString();let utid=cols.find(c=>(c.displayName||'').toLowerCase()==='utid');if(utid)body[utid.name]='MU-'+Date.now().toString().slice(-6);let r=await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items`,{method:'POST',body:JSON.stringify({fields:body})});createdTestId=String(r.id);pass('create');setSignedIn();status(`PASS — Created temporary shared row ${createdTestId}. It should now be visible directly in Microsoft Lists. Refreshing…`,'ok');await loadItems()}catch(e){status('CREATE FAILED — '+friendly(e),'err')}}
 async function deleteTempRow(){try{if(!createdTestId)return;let id=createdTestId;status(`Deleting temporary test row ${id}…`);await graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items/${encodeURIComponent(id)}`,{method:'DELETE'});createdTestId=null;pass('delete');setSignedIn();await loadItems();status(`PASS — Temporary row ${id} deleted. End-to-end CREATE/READ/UPDATE/DELETE test is complete.`,'ok')}catch(e){status('DELETE FAILED — '+friendly(e),'err')}}
 
+function errorCode(error){
+  if(error?.status)return 'HTTP '+error.status;
+  if(error?.code||error?.errorCode)return String(error.code||error.errorCode);
+  if(/timed out/i.test(error?.message))return 'timeout';
+  if(/conflict/i.test(error?.message))return 'conflict';
+  if(/read-back/i.test(error?.message))return 'read-back mismatch';
+  return error?.name||'Error';
+}
 function friendly(e){let s=e?.message||String(e);if(/AADSTS50011/i.test(s))return s+' Redirect URI mismatch: confirm http://localhost:5500/redirect.html is registered as SPA.';if(/403|accessDenied|insufficient/i.test(s))return s+' The signed-in user or Entra app may not have the required Microsoft Graph/List permission.';return s}
 
 // V6.6.45 — One Tool = One Microsoft List Row shared-data bridge.
@@ -3297,7 +3429,7 @@ function restoreSharedOutbox(){
     return !!failedSyncSnapshot;
   }catch{return false}
 }
-function queueStateSync(serialized,msg){
+function queueStateSync(serialized,msg,save=''){
   if(!sharedActive||!list)return;
   const scope=sharedSaveScope();
   if((activeSave||nextSave)&&(activeSave||nextSave).scope!==scope){
@@ -3305,8 +3437,10 @@ function queueStateSync(serialized,msg){
     return;
   }
   const snapshot=JSON.parse(serialized);
-  nextSave={scope,snapshot,msg,baseline:nextSave?.baseline||activeSave?.snapshot||lastSharedState||{tools:[]}};
+  const saves=[...(nextSave?.saves||[]),{save,action:msg}];
+  nextSave={scope,snapshot,msg,saves,baseline:nextSave?.baseline||activeSave?.snapshot||lastSharedState||{tools:[]}};
   storeSharedOutbox();
+  window.B7Log?.('LIST_SAVE_PENDING',{save,action:msg});
   if(failedSyncSnapshot){failedSyncSnapshot=snapshot;return}
   if(!pendingWrites){
     clearTimeout(syncTimer);
@@ -3332,8 +3466,11 @@ async function drainSharedSaves(){
       while(autoSyncBusy)await waitGraph(100);
       syncState='SYNCING';
       updateFooter('SCENARIO TEST');
+      const started=Date.now();
+      for(const entry of activeSave.saves||[])window.B7Log?.('LIST_SAVE_START',entry);
       verified=await syncChangedTools(activeSave.snapshot,activeSave.baseline);
       if(!verified)throw new Error('Microsoft List disconnected before the save was verified.');
+      for(const entry of activeSave.saves||[])window.B7Log?.('LIST_SAVE_VERIFIED',{...entry,elapsedMs:Date.now()-started});
       msg=activeSave.msg;
       activeSave=null;
       storeSharedOutbox();
@@ -3348,6 +3485,7 @@ async function drainSharedSaves(){
   }catch(error){
     failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
     storeSharedOutbox();
+    for(const entry of activeSave?.saves||[])window.B7Log?.('LIST_SAVE_PAUSED',{...entry,result:errorCode(error)});
     console.warn('Microsoft List save paused:',error);
     syncState='ERROR';updateFooter('SCENARIO TEST');
     status('MICROSOFT LIST SAVE PAUSED — '+friendly(error),'err');
@@ -3379,7 +3517,7 @@ async function deleteSharedTool(toolId){
 function metaData(it){let raw=String(itemVal(it,TOOL_DATA_LABEL)||'').trim();if(!raw)return null;try{let x=JSON.parse(raw);return x&&x._recordType?x:null}catch(e){return null}}
 function presenceRows(){let now=Date.now();return items.map(it=>({it,data:metaData(it)})).filter(x=>x.data?._recordType==='presence'&&now-Date.parse(x.data.lastSeen||0)<300000)}
 function activityRows(){return items.map(it=>({it,data:metaData(it)})).filter(x=>x.data?._recordType==='activity').sort((a,b)=>Date.parse(b.data.at||0)-Date.parse(a.data.at||0))}
-async function publishPresence(){if(!sharedActive||!list||!account||Date.now()<graphCooldownUntil||autoSyncBusy||pendingWrites>0)return;let username=String(account.username||account.name||'').toLowerCase(),title=PRESENCE_PREFIX+username,data={_recordType:'presence',sessionId,user:account.name||account.username,username:account.username||'',lastSeen:new Date().toISOString()};await refreshAllItems();let row=items.find(it=>titleOf(it)===title),b={};setField(b,'Title',title);setField(b,TOOL_DATA_LABEL,JSON.stringify(data));if(row)await patchRow(row.id,b);else await createRow(b);await refreshAllItems();renderPresenceBadges()}
+async function publishPresence(){if(!sharedActive||!list||!account||authRequired||Date.now()<graphCooldownUntil||autoSyncBusy||pendingWrites>0||activeSave||nextSave)return;let username=String(account.username||account.name||'').toLowerCase(),title=PRESENCE_PREFIX+username,data={_recordType:'presence',sessionId,user:account.name||account.username,username:account.username||'',lastSeen:new Date().toISOString()};await refreshAllItems();let row=items.find(it=>titleOf(it)===title),b={};setField(b,'Title',title);setField(b,TOOL_DATA_LABEL,JSON.stringify(data));if(row)await patchRow(row.id,b);else await createRow(b);await refreshAllItems();renderPresenceBadges()}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);publishPresence().catch(e=>console.warn('Presence publish:',e));presenceTimer=setInterval(()=>{if(!autoSyncBusy&&syncState!=='SYNCING')publishPresence().catch(e=>console.warn('Presence publish:',e))},120000)}
 async function publishActivityRecord(){/* Disabled: activity events are local UI messages, not Microsoft List rows. */}
 
@@ -3388,7 +3526,7 @@ function activeUserDetails(){return presenceRows().map(x=>x.data)}
 function activeUsers(){let n=activeUserDetails().map(x=>String(x.user||x.username||'').trim()).filter(Boolean);let me=account?String(account.name||account.username||'').trim():'';if(me&&!n.includes(me))n.unshift(me);return [...new Set(n)]}
 function setFooterStatus(txt){let e=document.querySelector('#sharedStatus');if(e)e.textContent=txt}
 function sharedKind(){return localStorage.getItem(SHARED_KIND_KEY)==='PRODUCTION'?'PRODUCTION':'TEST'}
-function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&!connected&&!connecting);h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC FAILED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&!connected&&!connecting);core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
+function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'SIGN-IN REQUIRED':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
 function displayUserName(n){return String(n||'').trim().replace(/\s+/g,' ')}
 function renderPresenceBadges(){
  const names=activeUsers().filter(Boolean),me=account?(account.name||account.username||''):'',others=names.filter(n=>n.toLowerCase()!==me.toLowerCase());
@@ -3434,7 +3572,7 @@ function updateFooter(env){
   let label=!sharedActive?'MULTI-USER · LIST DISCONNECTED':syncState==='SYNCING'?'MULTI-USER · LIST CONNECTED · SYNCING…':syncState==='ERROR'?`MULTI-USER · LIST CONNECTED · SYNC ERROR · LAST OK ${tm}`:syncState==='PAUSED'?`MULTI-USER · LIST CONNECTED · SYNC PAUSED WHILE EDITING · LAST OK ${tm}`:`MULTI-USER · LIST CONNECTED · SYNCED · ${tm}`;
   if(sync)sync.textContent=label;
   let topSync=document.querySelector('#commandCenterActivityTime');if(topSync)topSync.textContent=sharedActive?(syncState==='SYNCING'?'↻ SYNCING…':`↻ SYNC: ${tm}`):'↻ SYNC: —';
-  setModeIdentity('shared',!sharedActive?'offline':syncState==='ERROR'?'error':syncState==='SYNCING'?'syncing':syncState==='PAUSED'?'paused':'connected');renderPresenceBadges();
+  setModeIdentity('shared',authRequired?'paused':syncState==='ERROR'?'error':!sharedActive?'offline':syncState==='SYNCING'?'syncing':syncState==='PAUSED'?'paused':'connected');renderPresenceBadges();
 }
 function showActiveUsers(){let a=activeUserDetails();alert(a.length?'ACTIVE USERS\n\n'+a.map(x=>`${x.user||x.username} · last seen ${new Date(x.lastSeen).toLocaleTimeString()}`).join('\n'):'No shared users are currently active.')}
 function downloadJson(obj,name){let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -3457,48 +3595,130 @@ async function publishLocalProduction(localState){
   if(decoded.length!==tools.length||missing.length)throw new Error(`MIGRATION VERIFY FAILED — expected ${tools.length} tools, read back ${decoded.length}${missing.length?'; missing '+missing.join(', '):''}.`);
   let out=JSON.parse(JSON.stringify(source));out.environment='SCENARIO TEST';out.tools=decoded;out.sharedDataset='PRODUCTION';lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=toolSignature(decoded);updateFooter('SCENARIO TEST');activity(`MULTI-USER PRODUCTION IMPORTED · ${decoded.length} TOOLS`,'ok');status(`PASS — MULTI-USER PRODUCTION MIGRATION VERIFIED: ${decoded.length}/${tools.length} tools · ONE TOOL = ONE ROW.`,'ok');return out;
 }
-async function clearEntireList(){await ensureConnected();let doomed=[...items],deleted=0,failed=[];status(`SHARED MASTER RESET — deleting ${doomed.length} Microsoft List row(s)…`);for(const it of doomed){try{await deleteRow(it.id);deleted++}catch(e){failed.push({id:it.id,error:friendly(e)})}}await refreshAllItems();let remaining=items.length;if(remaining||failed.length){setFooterStatus(`LIST CLEAR INCOMPLETE · ${remaining} ROWS REMAIN`);throw new Error(`MASTER RESET INCOMPLETE — deleted ${deleted}; ${remaining} remain; ${failed.length} failed.`)}lastSharedState=null;sharedActive=false;localStorage.removeItem(SHARED_MODE_KEY);localStorage.removeItem(SHARED_KIND_KEY);let empty={environment:'SCENARIO TEST',tools:[]};if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(empty);updateFooter('SCENARIO TEST');setFooterStatus('SHARED SCENARIO TEST · LIST EMPTY');status(`PASS — SHARED MASTER RESET VERIFIED: ${deleted} row(s) deleted, 0 remain.`,'ok');return deleted}
+async function clearEntireList(){await ensureConnected();let doomed=[...items],deleted=0,failed=[];status(`SHARED MASTER RESET — deleting ${doomed.length} Microsoft List row(s)…`);for(const it of doomed){try{await deleteRow(it.id);deleted++}catch(e){failed.push({id:it.id,error:friendly(e)})}}await refreshAllItems();let remaining=items.length;if(remaining||failed.length){setFooterStatus(`LIST CLEAR INCOMPLETE · ${remaining} ROWS REMAIN`);throw new Error(`MASTER RESET INCOMPLETE — deleted ${deleted}; ${remaining} remain; ${failed.length} failed.`)}lastSharedState=null;sharedActive=false;localStorage.setItem(SHARED_MODE_KEY,'0');localStorage.removeItem(SHARED_KIND_KEY);let empty={environment:'SCENARIO TEST',tools:[]};if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(empty);updateFooter('SCENARIO TEST');setFooterStatus('SHARED SCENARIO TEST · LIST EMPTY');status(`PASS — SHARED MASTER RESET VERIFIED: ${deleted} row(s) deleted, 0 remain.`,'ok');return deleted}
 async function resetSharedScenario(){return clearEntireList()}
 async function refreshScenario(){if((activeSave||nextSave)&&!await flushSharedSaves())throw new Error('Refresh paused. Local changes are still waiting for Microsoft List verification.');if(!sharedActive)throw new Error('Start Shared Scenario first.');requireToolDataColumn();let seed=lastSharedState||{environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(!tools.length&&(seed.tools||[]).length){setFooterStatus(`SCENARIO TEST · SYNC WARNING · ${(seed.tools||[]).length} TOOLS RETAINED`);status('SYNC WARNING — List returned no valid tools. Last-known-good cards were retained.','err');return JSON.parse(JSON.stringify(seed))}let out=JSON.parse(JSON.stringify(seed));Object.assign(out,sharedSnapshot(tools));failedSyncSnapshot=null;lastSharedState=JSON.parse(JSON.stringify(out));updateFooter('SCENARIO TEST');status(`PASS — Refreshed ${tools.length} tool(s) from ${items.filter(isToolRow).length} Microsoft List tool row(s).`,'ok');return out}
 async function enterScenario(localState){await ensureConnected();requireToolDataColumn();localStorage.setItem(SHARED_KIND_KEY,'TEST');sharedActive=true;localStorage.setItem(SHARED_MODE_KEY,'1');let out=await loadSharedScenario(localState);updateFooter('SCENARIO TEST');status(`PASS — SHARED SCENARIO ACTIVE · ONE TOOL = ONE ROW · ${out.tools.length} tool(s).`,'ok');return out}
 function leaveScenario(){sharedActive=false;localStorage.removeItem(SHARED_MODE_KEY);localStorage.removeItem(SHARED_KIND_KEY);updateFooter('PRODUCTION')}
 // V7.6.12 — production one-click connection + background synchronization.
-let autoSyncBusy=false,lastAutoSyncSignature='',lastSyncCheck=0,lastSyncSuccess=0,lastSyncChange=0,syncState='IDLE',syncFailures=0,autoRecoverBusy=false;
+let autoSyncBusy=false,lastAutoSyncSignature='',lastSyncCheck=0,lastSyncSuccess=0,lastSyncChange=0,syncState='IDLE',syncFailures=0,nextPollAt=0,startupRetryAt=0,sessionConnect=null;
 function toolSignature(ts){return JSON.stringify((ts||[]).map(t=>{let x=JSON.parse(JSON.stringify(t));delete x._sharedRowId;return x}).sort((a,b)=>String(a.id).localeCompare(String(b.id))))}
 function editingIsActive(){if(window.B7HasUnsavedChanges?.())return true;let m=document.querySelector('#modal');if(m&&!m.classList.contains('hidden'))return true;let a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
-async function oneClickConnect(){
+function oneClickConnect(interactive=true){
+  if(sessionConnect)return sessionConnect;
+  sessionConnect=connectSession(interactive).finally(()=>{sessionConnect=null});
+  return sessionConnect;
+}
+async function connectSession(interactive){
   try{
-    await initMsal();if(account){try{await msalApp.acquireTokenSilent({account,scopes:CFG.scopes})}catch(e){const result=await msalApp.acquireTokenPopup({account,scopes:CFG.scopes});account=result.account||account}}
-    setModeIdentity('shared','connecting');status('Signing in and connecting to the B7 FI Command Center List…');
-    await ensureConnected();sharedActive=true;localStorage.setItem(SHARED_MODE_KEY,'1');
-    if(restoreSharedOutbox())return await flushSharedSaves();
-    await refreshAllItems();let tools=decodeSharedTools();
-    let out=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
-    lastSyncSuccess=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');startPresence();if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(out);
-    status(`PASS — MULTI-USER READY · ${tools.length} shared tool(s) loaded. Automatic sync is active.`,'ok');return out;
-  }catch(e){setModeIdentity('shared','offline');status('ONE-CLICK CONNECTION FAILED — '+friendly(e),'err');throw e}
+    await initMsal();
+    if(!account){
+      if(interactive){
+        const result=await msalApp.loginPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
+        useAccount(result.account);
+      }else{
+        try{
+          const result=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
+          useAccount(result.account);
+        }catch(error){if(isInteractionRequired(error))throw requireSignIn();throw error}
+      }
+    }else{
+      try{await token()}
+      catch(error){
+        if(!interactive||error.code!=='AUTH_REQUIRED')throw error;
+        const result=await msalApp.acquireTokenPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri,account});
+        useAccount(result.account||account);
+      }
+    }
+    window.B7Log?.('AUTH_RESTORED',{result:interactive?'KLA header or diagnostics':'silent startup'});
+    localStorage.setItem(SHARED_MODE_KEY,'1');
+    if(!sharedActive)setModeIdentity('shared','connecting');
+    if(!list||!columns.length)await connect();
+    if(restoreSharedOutbox()){
+      sharedActive=true;
+      startPresence();
+      if(interactive)return await flushSharedSaves();
+      syncState='ERROR';updateFooter('SCENARIO TEST');
+      activity('LOCAL COPY SAVED · CLICK KLA TO RETRY PENDING LIST SAVES','err');
+      return;
+    }
+    await refreshAllItems();
+    const tools=decodeSharedTools();
+    if(!tools.length&&items.some(isToolRow))throw new Error('Microsoft List returned tool rows without valid Tool Data.');
+    const out=sharedSnapshot(tools);
+    sharedActive=true;
+    lastSharedState=JSON.parse(JSON.stringify(out));
+    lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
+    lastSyncSuccess=Date.now();syncState='SYNCED';syncFailures=0;nextPollAt=0;
+    updateFooter('SCENARIO TEST');startPresence();
+    if(!editingIsActive())window.B7ApplySharedScenario?.(out);
+    else lastAutoSyncSignature='';
+    window.B7Log?.('LIST_CONNECTED',{result:interactive?'manual':'startup'});
+    status(`PASS — Microsoft List connected · ${tools.length} shared tool(s) loaded.`,'ok');
+    return out;
+  }catch(error){
+    syncState=authRequired?'PAUSED':'ERROR';
+    startupRetryAt=Date.now()+30000;
+    updateFooter('SCENARIO TEST');
+    window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
+    status('MICROSOFT LIST CONNECTION PAUSED — '+friendly(error),'err');
+    throw error;
+  }
 }
 async function autoSync(){
-  if(!sharedActive||!account||!list||autoSyncBusy||Date.now()<graphCooldownUntil||pendingWrites>0||nextSave||activeSave||failedSyncSnapshot)return;
-  lastSyncCheck=Date.now();
-  if(editingIsActive()){syncState='PAUSED';updateFooter('SCENARIO TEST');return}
-  autoSyncBusy=true;syncState='SYNCING';updateFooter('SCENARIO TEST');
+  if(authRequired||sessionConnect||autoSyncBusy||Date.now()<Math.max(graphCooldownUntil,nextPollAt)||pendingWrites||nextSave||activeSave||failedSyncSnapshot)return;
+  if(!sharedActive){
+    if(localStorage.getItem(SHARED_MODE_KEY)==='1'&&Date.now()>=startupRetryAt)await oneClickConnect(false).catch(()=>{});
+    return;
+  }
+  if(!account||!list||editingIsActive())return;
+  lastSyncCheck=Date.now();autoSyncBusy=true;
   try{
-    await refreshAllItems();if(pendingWrites>0||nextSave||activeSave||window.B7HasUnsavedChanges?.())return;renderPresenceBadges();applyLatestSharedActivity();let tools=decodeSharedTools(),sig=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
-    // A transient empty/invalid read must not erase a previously populated dashboard.
-    if(!tools.length && (lastSharedState?.tools||[]).length && items.some(isToolRow))
-      throw new Error('SYNC BLOCKED: List has tool rows but returned no valid tool records. Keeping local data.');
+    await refreshAllItems();
+    if(pendingWrites||nextSave||activeSave||editingIsActive())return;
+    applyLatestSharedActivity();
+    const tools=decodeSharedTools(),sig=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
+    if(!tools.length&&(lastSharedState?.tools||[]).length&&items.some(isToolRow))
+      throw new Error('Microsoft List returned no valid tool records. Keeping local data.');
     lastSyncSuccess=Date.now();
-    if(sig!==lastAutoSyncSignature){lastSyncChange=Date.now();let out=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=sig;if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(out);status(`AUTO SYNC — ${tools.length} shared tool(s) current.`,'ok')}
+    if(sig!==lastAutoSyncSignature){
+      lastSyncChange=Date.now();
+      const out=sharedSnapshot(tools);
+      lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=sig;
+      window.B7ApplySharedScenario?.(out);
+      window.B7Log?.('LIST_CHANGES_RECEIVED');
+      status(`AUTO SYNC — ${tools.length} shared tool(s) current.`,'ok');
+    }
+    if(syncFailures)window.B7Log?.('LIST_CONNECTED',{result:'background poll recovered'});
     syncFailures=0;syncState='SYNCED';updateFooter('SCENARIO TEST');
-  }catch(e){syncFailures++;syncState='ERROR';setFooterStatus('LIST CONNECTED · SYNC RETRYING');updateFooter('SCENARIO TEST');console.warn('B7 auto sync',e);if(syncFailures>=2&&!autoRecoverBusy&&Date.now()>=graphCooldownUntil&&pendingWrites===0){autoRecoverBusy=true;Promise.resolve().then(async()=>{try{await initMsal();if(account){await connect();sharedActive=true;syncFailures=0;syncState='SYNCED';updateFooter('SCENARIO TEST')}}catch(err){console.warn('B7 reconnect:',err);syncState='ERROR';updateFooter('SCENARIO TEST')}finally{autoRecoverBusy=false}})}}finally{autoSyncBusy=false}
+  }catch(error){
+    syncFailures++;
+    nextPollAt=Date.now()+Math.min(120000,10000*2**Math.min(syncFailures,4));
+    syncState=authRequired?'PAUSED':'ERROR';
+    if(syncFailures===1)window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
+    updateFooter('SCENARIO TEST');status('MICROSOFT LIST SYNC PAUSED — '+friendly(error),'err');
+    console.warn('B7 auto sync:',error);
+  }finally{autoSyncBusy=false}
 }
 function showConnectionPanel(){let who=account?`${account.name||''}${account.username?' · '+account.username:''}`:'Not signed in';let listText=list?(CFG.listName+' · CONNECTED'):(CFG.listName+' · DISCONNECTED');alert(`KLA MULTI-USER CONNECTION\n\nUSER: ${who}\nLIST: ${listText}\nMODE: ${sharedActive?'MULTI-USER MODE':'LOCAL PRODUCTION'}\n\nAutomatic shared synchronization: ${sharedActive?'ACTIVE (10 second check)':'OFF'}`)}
-function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!['ERROR','PAUSED'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(e=>console.warn('Manual reconnect:',e))};h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!authRequired&&!['ERROR','PAUSED'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(e=>console.warn('Manual reconnect:',e))};h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 window.B7Shared={enterScenario,leaveScenario,oneClickConnect,autoSync,queueStateSync,deleteSharedTool,isActive:()=>sharedActive,updateFooter,activity,resetSharedScenario,clearEntireList,refreshScenario,showActiveUsers,activeUsers,exportSharedBackup,restoreSharedBackup,replaceSharedScenario,publishLocalProduction,datasetKind:sharedKind};
 setInterval(autoSync,10000);
 
-document.addEventListener('DOMContentLoaded',async()=>{inject();bindHeaderLogin();document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);try{await initMsal();let resume=localStorage.getItem(SHARED_MODE_KEY)==='1';if(resume){setModeIdentity('shared','connecting');if(!account){try{let r=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});account=r.account;msalApp.setActiveAccount?.(account);setSignedIn()}catch(e){}}if(account){await connect();sharedActive=true;if(restoreSharedOutbox()){syncState='ERROR';updateFooter('SCENARIO TEST');activity('LOCAL COPY SAVED · CLICK KLA TO RETRY PENDING LIST SAVES','err');return}let seed={environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(items.some(isToolRow)&&tools.length===0)throw new Error(`SHARED LOAD BLOCKED — ${items.length} List row(s) were found but none contained valid Tool Data. Local cards were retained.`);seed=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(seed));lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());lastSyncSuccess=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');startPresence();if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(seed);status(`PASS — Multi-User session restored automatically · ${tools.length} tool(s) loaded from Microsoft List.`,'ok')}else{syncState='PAUSED';updateFooter('SCENARIO TEST');status('SIGN-IN REQUIRED — Microsoft could not silently restore this session. Click the KLA logo to sign in.','err')}}else{updateFooter('PRODUCTION');if(account)status('Existing Microsoft sign-in detected. Local data remains active until Shared Multi-User is started.','ok')}}catch(e){syncState='ERROR';setModeIdentity('shared','offline');updateFooter('SCENARIO TEST');status('Authentication / shared restore warning — '+friendly(e),'err')}});
+document.addEventListener('DOMContentLoaded',async()=>{
+  inject();bindHeaderLogin();
+  document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);
+  const preference=localStorage.getItem(SHARED_MODE_KEY);
+  if(preference==='0'){updateFooter('PRODUCTION');return}
+  try{
+    await initMsal();
+    if(preference==='1'||(account&&localStorage.getItem(LIST_ID_KEY)))await oneClickConnect(false);
+    else updateFooter('PRODUCTION');
+  }catch(error){
+    if(!msalApp)window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
+    console.warn('Automatic Microsoft List connection:',error);
+  }
+});
 })();
 
 ;
@@ -3660,7 +3880,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.90':label+' · V14.0.90';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.95':label+' · V14.0.95';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
