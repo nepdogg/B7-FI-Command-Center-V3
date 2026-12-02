@@ -1,6 +1,6 @@
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.90', BUILD='20261117-V14.0.90-CONSOLIDATED-REPAIRS';
+const VERSION='14.0.91', BUILD='20261201-V14.0.91-LIVE-OPERATIONS';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1199,7 +1199,7 @@ function waferAdditionalAccounted(t){return waferAdditionalTotal(t)>0&&!!t?.wafe
 function indicatorMessage(t,key){let state=indicatorStateForSlot(t,key).state;return key==='systemWafers'?state+'\n'+waferTally(t):state}
 function indicatorLamp(t,key){let x=indicatorStateForSlot(t,key),editable=true;if(key==='lamp'){editable=true;let req=lampRequestBrainState(t);if(req.active&&x.tone==='complete')x={...x,state:`${x.state} · REQUEST LAMP`,tone:'critical'};}let attrs=key==='lamp'?` data-quick-field="lampHours" data-quick-tool="${esc(t.id)}" role="button" tabindex="0" aria-label="Update lamp status and hours"`:editable?` data-direct-indicator="${esc(key)}" data-indicator-tool="${esc(t.id)}" role="button" tabindex="0" aria-label="Update ${esc(x.label)}"`:` aria-label="${esc(x.label)} automatic status"`;if(key==='systemWafers'){let total=waferAdditionalTotal(t),lower=total===0?'clear':waferAdditionalAccounted(t)?'accounted':'outstanding';return `<div class="fi-indicator-lamp wafer-dual ${x.active?'on':'off'} direct-editable" title="SYSTEM WAFERS — click to update additional wafer counters"${attrs}><span class="wafer-kit-half ${x.tone}"><span class="fi-indicator-message">${esc(x.state)}</span></span><span class="wafer-extra-half ${lower}"><span class="fi-indicator-message">${esc(waferTally(t))}${lower==='accounted'?' ✓':''}</span></span></div>`;}return `<div class="fi-indicator-lamp ${x.active?'on':'off'} ${x.tone} ${editable?'direct-editable':'automatic-badge'}" title="${esc(x.label)}${editable?' — click to open source / badge control':''}"${attrs}><span class="fi-indicator-message">${esc(indicatorMessage(t,key))}</span></div>`}
 function fiMilestoneBadge(t,key,label){let date=key==='fiHandoffDate'?t.fiHandoffDate:t.fiPoweredDownDate;return `<div class="fi-indicator-lamp fi-milestone-badge ${date?'complete':'idle'} direct-editable" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" role="button" tabindex="0" title="Edit ${label} in Tool Editor"><span class="fi-indicator-message"><b>${label}</b><small>${date?esc(date):'NOT RECORDED'}</small></span></div>`}
-function fiDateBadgeRow(t){return `<div class="b783-date-row" aria-label="FI milestone dates">${[['fiHandoffDate','FI HANDOFF DATE'],['fiPoweredDownDate','FI POWERED DOWN DATE']].map(([key,label])=>{const value=key==='fiHandoffDate'?t.fiHandoffDate:(t.fiPoweredDownDate||t.poweredDownDate);return `<button type="button" class="b783-date-badge b761-uniform-badge ${value?'recorded':'pending'}" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" title="Edit ${label} in Tool Editor" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><span style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">${label}</span><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${value?esc(fmtDate(value)):'NOT RECORDED'}</strong></button>`}).join('')}</div>`}
+function fiDateBadgeRow(t,live=false){return `<div class="b783-date-row" aria-label="FI milestone dates">${[['fiHandoffDate','FI HANDOFF DATE'],['fiPoweredDownDate',live?'POWERED DOWN DATE':'FI POWERED DOWN DATE']].map(([key,label])=>{const value=key==='fiHandoffDate'?t.fiHandoffDate:(t.fiPoweredDownDate||t.poweredDownDate);return `<button type="button" class="b783-date-badge b761-uniform-badge ${value?'recorded':'pending'}" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" title="Edit ${label} in Tool Editor" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><span style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">${label}</span><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${value?esc(fmtDate(value)):'NOT RECORDED'}</strong></button>`}).join('')}</div>`}
 function indicatorDisplayPanel(t){return `<section class="utc-indicator-display"><div class="utc-indicator-grid">${INDICATOR_SLOT_KEYS.map(k=>indicatorLamp(t,k)).join('')}${equipmentBadges(t,'utc')}</div></section>`}
 function nextSystemTasksAuto(t){
   let ev=evaluateTool(t),rows=[],seen=new Set(),add=(key,tone,text,source='')=>{let norm=String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(!norm||seen.has(norm))return;seen.add(norm);rows.push({key,tone,text,source})};
@@ -1472,10 +1472,23 @@ function keyTestBadge(name,status){let v=String(status||'').toUpperCase(),tone=(
 function conditionChip(name,on,tone='active'){return `<div class="utc-condition-chip ${on?'on '+tone:'off'}">${esc(name)}</div>`}
 function workflowBadge(name,required,status){let r=String(required||'TBD').toUpperCase(),v=String(status||'NOT STARTED').toUpperCase(),tone='idle',label=v;if(r==='NO'){label='NOT REQUIRED';tone='idle'}else if(r==='TBD'){label='REQUIREMENT TBD';tone='idle'}else if(v.includes('COMPLETE')||v.includes('APPROV')||v.includes('RETURNED TO FI'))tone='done';else{tone='active';label=v||'NOT STARTED'}return `<div class="key-test-badge workflow-badge ${tone}"><b>${esc(name)}</b><span>${esc(label)}</span></div>`}
 /* V11.17.42: one canonical 30-badge renderer for full, compact and presentation cards. */
-function canonicalToolBadges(t,showWorkflowIndicators=true){
+function liveBadgeStatus(key, state) {
+  if (key === 'ncClose' && state === 'NC') return 'No open NC';
+  return String(state || 'Not set')
+    .replace(/^NEED TO .+|^NEED SHIP MEETING$/, 'Needed')
+    .replace(/^VERIFY .+$/, 'Verify')
+    .replace(/^(?:POSTMAG|OPK|CCL) (NOT REQUIRED|REQUIRED)$/, '$1')
+    .replace(/^SYSTEM POWERED /, 'POWERED ')
+    .replace(/^LAMP (\d+ HRS)$/, '$1');
+}
+
+function canonicalToolBadges(t,showWorkflowIndicators=true,live=false){
+  const liveLabels={options:'Options',shipKit:'Ship Kit',ironman:'Ironman',sccCleanup:'SCC Cleanup',backup:'SCC Backup',ctd:'CTD',loader:'Loader',postmag:'Postmag',optionsTesting:'Options Testing',thermalRack:'Thermal Rack',laser:'Laser',lamp:'Lamp',avData:'Antivirus',imc:'IMC Config',poweredDown:'System Power',shipMeeting:'Ship Meeting',calChips:'Cal Chips',eqChecklists:'EQ Checklists',chiller:'Chiller',optionFiles:'Option Files'};
   const ordinary=INDICATOR_SLOT_KEYS.filter(k=>k!=='systemWafers'&&(showWorkflowIndicators||!['source','str'].includes(k))).map(k=>{
     const x=indicatorState(t,k);
-    return `<button type="button" class="c11-badge v10-badge b761-uniform-badge ${esc(x.tone||'idle')}"  data-direct-indicator="${esc(k)}" data-indicator-tool="${esc(t.id)}" title="${esc(x.state||x.label||'')} — click to update">${badgeFace(x,x.label||BADGE_PANEL_LABELS[k]||k)}</button>`;
+    const label=live?(liveLabels[k]||x.label):x.label;
+    const display=live?liveBadgeStatus(k,x.state):x.state;
+    return `<button type="button" class="c11-badge v10-badge b761-uniform-badge ${esc(x.tone||'idle')}"  data-direct-indicator="${esc(k)}" data-indicator-tool="${esc(t.id)}" title="${esc(x.state||x.label||'')} — click to update">${badgeFace({...x,state:display},label||BADGE_PANEL_LABELS[k]||k)}</button>`;
   }).join('');
   const wafer=indicatorState(t,'systemWafers');
   const waferHtml=`<button type="button" class="c11-badge v10-badge b761-uniform-badge c11-wafer-badge v10-wafer-badge ${esc(wafer.tone||'idle')}"  data-direct-indicator="systemWafers" data-indicator-tool="${esc(t.id)}" title="${esc(wafer.state||'SYSTEM WAFERS')} — click to update"><span>SYSTEM WAFERS</span><small class="badge-face-state">${esc(wafer.state||'KIT STATUS NOT SET')}</small><small>${esc(waferTally(t))}</small></button>`;
@@ -1811,23 +1824,82 @@ function c11ForecastRow(t,alias,compact=false){
 function c11OverallProgressCard(alias,t,fi,lead,packing){return connectedBrainCard(t)}
 function cc44DailySystemStatus(t){return `<div class="cc44-daily-content email-status email-match">${cc45DailyEmailRow(t,false)}</div>`;}
 
-function liveCycleSummary(t,elapsed,target){
-  if(!t.fiHandoffDate)return 'FI handoff not recorded';
-  if(elapsed>target){
-    const over=elapsed-target;
-    return 'Over target by '+over+(over===1?' day':' days');
+function liveCycleCard(t, elapsed, target) {
+  const display = t.fiHandoffDate ? elapsed + (elapsed === 1 ? ' day' : ' days') : 'Not started';
+  let detail = 'FI handoff not recorded';
+  if (t.fiHandoffDate) {
+    const remaining = target - elapsed;
+    const difference = Math.abs(remaining);
+    const duration = difference + (difference === 1 ? ' day' : ' days');
+    const comparison = remaining < 0 ? duration + ' over target'
+      : remaining === 0 ? 'On target'
+      : duration + (t.toolStatus === 'Shipped' ? ' under target' : ' to target');
+    detail = target + '-day target · ' + comparison;
   }
-  if(t.toolStatus==='Shipped')return 'Finished within the cycle target';
-  if(elapsed===target)return 'Cycle target reached today';
-  const remaining=target-elapsed;
-  return 'On schedule · '+remaining+(remaining===1?' day':' days')+' to cycle target';
+  return liveMetricCard(t, 'FI CYCLE TIME', 'targetCycle', display, detail);
 }
-function livePackingSummary(t,progress){
-  if(t.toolStatus==='Shipped')return 'Shipped · packing complete';
-  if(progress>=100)return 'Packing complete · awaiting shipment';
-  if(!progress&&t.toolStatus!=='Packing')return shippingStep(t);
-  return 'Packing in progress · next: '+shippingStep(t);
+
+function liveMetricCard(t, label, key, display, detail = '') {
+  return `<button type="button" class="c11-progress-row live-metric-card clickable" data-quick-field="${esc(key)}" data-quick-tool="${esc(t.id)}">
+    <span class="c11-progress-head"><b>${esc(label)}</b></span>
+    <span class="cc54-meter-well live-metric-body"><strong>${esc(display)}</strong>${detail ? `<span>${esc(detail)}</span>` : ''}</span>
+  </button>`;
 }
+
+function liveLeadCard(t, progress) {
+  if (ensureLeadTasks(t).every(task => leadTaskDisposition(task) === 'na')) {
+    return liveMetricCard(t, 'LEAD / ADMIN', 'currentLeadTask', 'Not applicable');
+  }
+  if (!progress) {
+    const currentTask = t.currentLeadTask;
+    const label = /^n\/?a$/i.test(currentTask) ? 'Not applicable' : currentTask || 'Not started';
+    return liveMetricCard(t, 'LEAD / ADMIN', 'currentLeadTask', label);
+  }
+  return c11ProgressRow('LEAD / ADMIN', progress, 'neutral', t.currentLeadTask || (progress >= 100 ? 'Lead / Admin complete' : 'No current lead task'), t, 'currentLeadTask', '', true);
+}
+
+function livePackingCard(t) {
+  const required = new Set(shippingKeys(t).map(([key]) => key));
+  const shipped = t.toolStatus === 'Shipped';
+  const active = t.toolStatus === 'Packing';
+  const completed = t.shipping?.completed || {};
+  const milestones = [['is', 'IS'], ['subsystems', 'Subsystems'], ['cables', 'Cables'], ['accessories', 'Accessories'], ['mat', 'MST']];
+  const count = milestones.filter(([key]) => required.has(key) && (shipped || (active && completed[key]))).length;
+  const progress = shippingProgress(t);
+  const status = shipped ? 'Shipped' : progress === 100 ? 'Packing complete'
+    : active ? 'Packing in progress' : t.toolStatus === 'Powered Down' ? 'Ready to start packing' : 'Packing not started';
+  const buttons = milestones.map(([key, label]) => {
+    const applicable = required.has(key);
+    const done = applicable && (shipped || (active && !!completed[key]));
+    return `<button type="button" class="live-packing-step ${done ? 'done' : ''}" ${applicable ? `data-handoffs="${esc(t.id)}" data-handoff-step="${key}"` : 'disabled title="MST applies to Regera and Celestiq"'}><b>${label}</b><small>${done ? '✓ Complete' : applicable ? 'Pending' : 'N/A'}</small></button>`;
+  }).join('');
+  return `<section class="c11-progress-row live-packing-card" aria-label="Packing and shipping">
+    <div class="c11-progress-head"><b>PACKING / SHIPPING</b><strong>${progress}%</strong></div>
+    <div class="cc54-meter-well live-packing-body">
+      <div class="live-packing-steps">${buttons}</div>
+      <div class="c11-progress-track" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>
+      <div class="live-packing-summary"><span>${status}</span><span>${count} of ${required.size} complete</span></div>
+    </div>
+  </section>`;
+}
+
+function liveSystemStatus(t) {
+  const code = t.currentChecklist;
+  const task = routeFor(t).find(([key]) => key === code)?.[1] || code || 'No FI checklist selected';
+  const lamp = 'Lamp: ' + (Number(t.lamp) || 0) + ' hrs' + (String(t.lampState).toUpperCase() === 'OFF' ? ' (off)' : '');
+  const details = [code && task !== code ? code : '', lamp].filter(Boolean).join(' · ');
+  const open = (t.ncs || []).filter(n => !['closed','complete','completed','resolved'].includes(String(n.state || n.status || '').toLowerCase()));
+  return `<div class="live-status-content"><strong>${esc(task)}</strong><small>${esc(details)}</small>
+    ${t.latestStatus ? `<div>${esc(t.latestStatus)}</div>` : ''}
+    ${open.length ? `<small>${open.length} open NC${open.length === 1 ? '' : 's'} · ${esc(open.map(n=>[displayNcId(n.id),n.description].filter(Boolean).join(' / ')))}</small>` : ''}
+  </div>`;
+}
+
+function liveBrainAction(t, signal, tasks) {
+  if (t.toolStatus !== 'Shipped' && engineDaysToShip(t) < 0) return 'Confirm the revised ship date with the driver.';
+  return tasks[0]?.text || nextStepLabel(t) || signal.reason;
+}
+
 function liveReadinessSummary(t,signal){
   if(signal.tone==='purple')return 'Shipped · '+(leadProgress(t)>=100?'closeout complete':'review remaining closeout');
   if(signal.tone==='red')return 'At risk · '+signal.reason;
@@ -1848,21 +1920,23 @@ function v11ToolCard(towerLayout=false){
   liveIndex=((liveIndex%a.length)+a.length)%a.length;
   let t=a[liveIndex],count=shipCountdown(t),fi=fiProgress(t),mi=microProgress(t),cyc=actualCycleDays(t),target=cycleAverageDays(t)||25,cp=Math.round(cyc/target*100),tasks=nextSystemTasksRows(t),img=individualToolPhoto(t)||familyImage(t),carry=isCarryoverTool(t),p=priorityBadgeInfo(t),badges=evaluateTool(t).badgeList||[],intel=v10ToolIntelligence(t,count,p),forecast=v10ForecastProgress(t),lead=leadProgress(t),source=v111807WorkflowDisplay(t.sourceRequired,t.sourceStatus),str=v111807WorkflowDisplay(t.strRequired,t.strStatus),packing=shippingProgress(t);
   let alias=String(t.alias||t.id||t.codename||'TOOL').trim().toUpperCase();
-  const badgeHtml=canonicalToolBadges(t,!towerLayout);
-  const packingRow=c11ProgressRow((towerLayout?'PACKING / SHIPPING':`${alias} PACKING / SHIPPING PROGRESS`),packing,packing>=100?'green':packing>0?'yellow':'cyan',towerLayout?livePackingSummary(t,packing):t.toolStatus==='Shipped'?'SHIPPED · PACKING / SHIPPING COMPLETE':shippingStep(t),t,'shippingWorkflow','',towerLayout);
+  const badgeHtml=canonicalToolBadges(t,!towerLayout,towerLayout);
+  const packingRow=towerLayout?livePackingCard(t):c11ProgressRow(`${alias} PACKING / SHIPPING PROGRESS`,packing,packing>=100?'green':packing>0?'yellow':'cyan',t.toolStatus==='Shipped'?'SHIPPED · PACKING / SHIPPING COMPLETE':shippingStep(t),t,'shippingWorkflow');
   let statusLabel=t.toolStatus==='FI'?'FI TESTING':String(t.toolStatus||fiSummaryStatus(t)).toUpperCase();
   let currentStatus=performance(t)[0]==='BEHIND'?'BEHIND SCHEDULE':performance(t)[0]==='AHEAD'?'AHEAD OF SCHEDULE':'ON SCHEDULE';
   if(t.toolStatus!=='FI')currentStatus=String(t.toolStatus||'NOT IN FI').toUpperCase();if(t.fiStatusOverride&&t.toolStatus==='FI')currentStatus=t.fiStatusOverride;
   const photoBadges=`<div class="b133-priority-alias"><button type="button" class="b133-priority-badge" data-direct-priority="${esc(t.id)}" title="Update priority">#${esc(p.rank||t.priority||'—')} PRIORITY</button><button type="button" class="b133-alias-badge" data-tool="${esc(t.id)}" title="Open tool to edit alias">${esc(String(t.alias||'NO ALIAS').toUpperCase())}</button></div>`;
   const towerSignal=towerLayout?b1217Signal(t):null;
+  const readiness=towerLayout?liveReadinessSummary(t,towerSignal):'';
+  const risk=towerLayout&&/^At risk/i.test(readiness)?' · AT RISK':'';
   const towerLabel=towerSignal?(towerSignal.tone==='off'?'POWERED OFF':towerSignal.text):'';
   const shipCountdownCard=`<div class="c11-status-card ship ${esc(intel.tone)} clickable" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" role="button" tabindex="0"><span class="label">${towerLayout?'SHIP COUNTDOWN':esc(alias)+' TOOL SHIP COUNTDOWN'}</span>${towerLayout?'<div class="cc54-well cc54-countdown">':''}<strong class="c11-hero">${esc(count.big||'NO SHIP DATE')}</strong><span class="sub">${esc(count.small||'SET MANUFACTURING SHIP DATE')}</span>${towerLayout?'</div>':''}</div>`;
   const nextActionCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan"><span class="label">${towerLayout?'NEXT ACTION':esc(alias)+' NEXT SYSTEM TASKS'}</span>${towerLayout?'<div class="cc54-well cc54-action"><span class="cc54-icon" aria-hidden="true">→</span>':''}<div class="c11-tasks">${tasks.length?tasks.slice(0,5).map((x,i)=>`<div class="c11-task"><i>${i+1}</i><span>${esc(x.text)}</span></div>`).join(''):'<div class="c11-task"><i>✓</i><span>NO OPEN SYSTEM TASKS</span></div>'}</div>${towerLayout?'</div>':''}</div>`;
   const workflowBadges=towerLayout?[
     ['CA SOURCE','sourceWorkflow',source],['STR','strWorkflow',str]
   ].map(([label,key,workflow])=>{
-    const status=workflow.sub.replace(/^YES · /,'').replace(/^SOURCE COMPLETE$/,'COMPLETE').replace(/^TESTING$/,'IN TESTING');
-    return `<button type="button" class="c11-badge b761-uniform-badge cc74-workflow" data-quick-field="${key}" data-quick-tool="${esc(t.id)}"><span>${label}</span><strong>${esc(status)}</strong></button>`;
+    const status=workflow.sub.replace(/^YES · /,'').replace(/^SOURCE COMPLETE$/,'COMPLETE').replace(/^TESTING$/,'IN TESTING').replace(/^REQUIREMENT NOT DETERMINED$/,'UNDETERMINED');
+    return `<button type="button" class="c11-badge b761-uniform-badge cc74-workflow" data-quick-field="${key}" data-quick-tool="${esc(t.id)}"><span class="badge-face-label">${label}</span><strong class="badge-face-state" title="${esc(workflow.sub)}">${esc(status)}</strong></button>`;
   }).join(''):'';
   const badgesPanel=`<div class="c11-badge-region"><div class="c11-badges b761-badge-grid">${badgeHtml}${workflowBadges}</div></div>`;
   const toolId=esc(t.id);
@@ -1870,7 +1944,7 @@ function v11ToolCard(towerLayout=false){
   const sectionUpdate=(label,fields)=>`<button type="button" class="c11-update cc78-section-update" ${fields}>${label} →</button>`;
   const quickField=key=>`data-quick-field="${key}" data-quick-tool="${toolId}"`;
   const latestStatusCard=towerLayout
-    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
+    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${liveSystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
     : `<div class="c11-status-card cc44-daily-status clickable" ${quickField('latestStatus')} role="button" tabindex="0" aria-label="Update latest daily system status for ${toolId}"><span class="label">${esc(alias)} LATEST SYSTEM STATUS</span>${cc44DailySystemStatus(t)}</div>`;
   const leadNotesCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan ${towerLayout?'cc78-editable-card':'clickable'}" ${towerLayout?'':`${quickField('leadNotes')} role="button" tabindex="0"`}><span class="label">${towerLayout?'LEAD NOTES / REMINDERS':esc(alias)+' LEAD NOTES / REMINDERS'}</span><div class="${towerLayout?'cc54-well cc79-notes':'c11-lines'}">${esc(t.notes||'No lead notes entered.')}</div>${towerLayout?sectionUpdate('UPDATE LEAD NOTES',quickField('leadNotes')):''}</div>`;
   const statusColumn=`<section class="c11-column c11-status-column">
@@ -1880,7 +1954,7 @@ function v11ToolCard(towerLayout=false){
       </section>`;
   return `<section class="c11-tool-card cc41-live-card ${towerLayout?'cc53-live cc58-live cc74-live':''}" data-universal-tool-card="${esc(t.id)}">
     <div class="c11-card-grid b1224-universal-grid ${towerLayout?'cc53-grid':'b1226-three-column'}">
-      ${towerLayout?`<section class="cc75-signal-column" aria-label="System Intelligence"><section class="cc53-tower cc55-card"><h3 class="cc74-tower-heading">SYSTEM INTELLIGENCE</h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div></section><section class="cc75-brain cc78-editable-card" aria-label="Command Center Brain"><h3 class="cc79-brain-title"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">COMMAND CENTER BRAIN</button></h3><span class="cc54-well">${esc(towerSignal.reason)}</span>${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section></section>`:''}
+      ${towerLayout?`<section class="cc75-signal-column" aria-label="System Intelligence"><section class="cc53-tower cc55-card"><h3 class="cc74-tower-heading">SYSTEM INTELLIGENCE</h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div></section><section class="cc75-brain cc78-editable-card" aria-label="Command Center Brain"><h3 class="cc79-brain-title"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">COMMAND CENTER BRAIN</button></h3><span class="cc54-well">${esc(liveBrainAction(t,towerSignal,tasks))}</span>${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section></section>`:''}
       <section class="c11-column c11-identity-column">
         ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title">TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo">${photoBadges}<img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
         ${towerLayout?'<div class="cc55-well cc55-tool-details">':''}
@@ -1894,8 +1968,8 @@ function v11ToolCard(towerLayout=false){
           <div class="c11-id-badge b761-uniform-badge" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">QUARTER</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(toolHomeQuarter(t))}</strong></div>
           <button type="button" class="c11-id-badge b761-uniform-badge ${!t.shipDate?'missing':''}" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" title="SHIP DATE — click to update" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">SHIP DATE</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(t.shipDate?fmtDate(t.shipDate):'NO SHIP DATE')}</strong></button>
         </div>
-        ${fiDateBadgeRow(t)}
-        <button type="button" class="c11-reduced ${t.reducedProcess?'active':''}" data-direct-indicator="reduced" data-indicator-tool="${esc(t.id)}">${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</button>
+        ${fiDateBadgeRow(t,towerLayout)}
+        <button type="button" class="c11-reduced ${t.reducedProcess?'active':''}" data-direct-indicator="reduced" data-indicator-tool="${esc(t.id)}">${towerLayout?'<span>FI PROCESS</span> ':''}${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</button>
         ${carry?`<div class="c11-carry">⚠ QUARTER CARRYOVER — SHIP ASAP ⚠</div>`:`<div class="c11-carry c11-carry-placeholder" aria-hidden="true"></div>`}
         ${towerLayout?`</div></div>${sectionUpdate('UPDATE TOOL STATUS',`data-tool="${toolId}"`)}</div>${latestStatusCard}`:`${badgesPanel}${updateButton}`}
       </section>
@@ -1905,10 +1979,10 @@ function v11ToolCard(towerLayout=false){
         
           ${c11ProgressRow('FI PROGRESS',fi,'neutral',checklistLabel(t,t.currentChecklist),t,'currentChecklist','',true)}
           ${c11ProgressRow('MICRO SCHEDULE',mi,'neutral',checklistLabel(t,t.microSchedule),t,'microSchedule','',true)}
-          ${c11ProgressRow('CYCLE TIME',cp,'neutral',liveCycleSummary(t,cyc,target),t,'targetCycle',`${cyc} / ${target} DAYS`,true)}
-          ${c11ProgressRow('LEAD / ADMIN',lead,'neutral',t.currentLeadTask||(lead>=100?'Lead / Admin complete':'No current lead task'),t,'currentLeadTask','',true)}
+          ${liveCycleCard(t,cyc,target)}
+          ${liveLeadCard(t,lead)}
           ${packingRow}
-          ${c11ProgressRow('OVERALL PROGRESS',overallToolProgress(t).pct,'neutral',liveReadinessSummary(t,towerSignal),t,'','',true)}
+          ${c11ProgressRow('OVERALL PROGRESS',overallToolProgress(t).pct,'neutral',readiness,t,'',overallToolProgress(t).pct+'%'+risk,true)}
         `:`
         <div class="cc41-tool-system clickable" data-quick-field="toolStatus" data-quick-tool="${esc(t.id)}" role="button" tabindex="0" aria-label="Update system status for ${esc(t.id)}"><div class="cc41-system-heading">${towerLayout?'CURRENT STATE':'⚙ TOOL SYSTEM STATUS'}</div>${towerLayout?'<div class="cc54-well cc54-status"><span class="cc54-icon" aria-hidden="true">✓</span><div>':''}<strong class="cc41-system-phase">${esc(statusLabel)}</strong><span class="cc41-system-schedule">${currentStatus!==statusLabel?esc(currentStatus):''}</span><p>${esc(t.latestStatus||'No live system status entered.')}</p><span class="cc41-system-next">NEXT: ${esc(tasks[0]?.text||nextStepLabel(t)||'Review remaining requirements')}</span>${towerLayout?'</div></div>':''}</div>
         ${c11ProgressRow((towerLayout?'FI PROGRESS':`${alias} FI PROGRESS`),fi,'cyan',checklistLabel(t,t.currentChecklist),t,'currentChecklist','',towerLayout)}
@@ -1940,8 +2014,6 @@ function resilientLiveToolCard(towerLayout=false){
 function modernSafeRender(fn,label){try{return fn()}catch(err){console.error('V9 '+label+' render failed',err);return `<section class="v9-modern-error"><b>${esc(label)}</b><span>Component rendering failed. Open browser developer tools (F12 → Console) to see the error; do not reset or delete data.</span></section>`}}
 function modernLiveOperations(){
   const card=modernSafeRender(()=>resilientLiveToolCard(true),'TOOL CARD');
-  const intel=modernSafeRender(()=>modernFleetIntelligence(),'FLEET INTELLIGENCE');
-  const fleet=modernSafeRender(()=>modernActiveFleetStrip(),'ACTIVE FLEET');
   return `<div class="v92-live-page"><div class="v9-live-main">${card}</div></div>`;
 }
 function modernCycleGraphics(){
@@ -2487,7 +2559,7 @@ function exitPresentation(){
 }
 function exitDisplayMode(){if(document.body.classList.contains('presentation-mode'))return exitPresentation();return exitScreenshot()}
 function closeModal(){document.querySelector('#modal').classList.add('hidden');document.querySelector('#modalBody').innerHTML=''}
-function handoffModal(id){let t=state.tools.find(x=>x.id===id);if(!t)return;const alias=t.alias||t.id;modal(`<div class="modal-form handoff-modal"><h2>PACKING / SHIPPING MILESTONES — ${esc(t.id)}</h2><p class="helper">Update the live Packing / Shipping milestones. MST Installation appears only for REGERA and CELESTIQ.</p><div class="field"><label>${esc(alias)} CURRENT SYSTEM STATUS</label><select id="handoff-tool-status">${selectOptions(['FI','Powered Down','Packing','Shipped'],t.toolStatus)}</select></div><div class="shipping-milestone-editor modal-milestones">${shippingKeys(t).map(([k,l])=>milestoneEditor(t,k,l)).join('')}</div><label class="modal-notes-label">Shipping Notes<textarea id="handoff-notes">${esc(t.shipping.notes||'')}</textarea></label><div class="modal-actions"><button class="btn" data-modal-cancel>CANCEL</button><button class="btn save" data-save-handoffs="${esc(t.id)}">SAVE MILESTONES</button></div></div>`)}
+function handoffModal(id,step){let t=state.tools.find(x=>x.id===id);if(!t)return;const alias=t.alias||t.id;modal(`<div class="modal-form handoff-modal"><h2>PACKING / SHIPPING MILESTONES — ${esc(t.id)}</h2><p class="helper">Update the live Packing / Shipping milestones. MST Installation appears only for REGERA and CELESTIQ.</p><div class="field"><label>${esc(alias)} CURRENT SYSTEM STATUS</label><select id="handoff-tool-status">${selectOptions(['FI','Powered Down','Packing','Shipped'],t.toolStatus)}</select></div><div class="shipping-milestone-editor modal-milestones">${shippingKeys(t).map(([k,l])=>milestoneEditor(t,k,l)).join('')}</div><label class="modal-notes-label">Shipping Notes<textarea id="handoff-notes">${esc(t.shipping.notes||'')}</textarea></label><div class="modal-actions"><button class="btn" data-modal-cancel>CANCEL</button><button class="btn save" data-save-handoffs="${esc(t.id)}">SAVE MILESTONES</button></div></div>`);if(shippingKeys(t).some(([key])=>key===step))requestAnimationFrame(()=>document.querySelector(`#modalBody [data-ms-complete="${step}"]`)?.focus({preventScroll:true}));}
 function modal(html){const modalEl=document.querySelector('#modal');if(document.fullscreenElement&&!document.fullscreenElement.contains(modalEl)){document.fullscreenElement.appendChild(modalEl)}document.querySelector('#modalBody').innerHTML=html;let x=document.querySelector('#modalClose');if(x){x.textContent='×';x.title='Close';x.setAttribute('aria-label','Close popup')}document.querySelector('#modal').classList.remove('hidden');requestAnimationFrame(()=>{bindEditableComboControls();x?.focus({preventScroll:true})})}
 
 function applyUniversalComboSelection(select){
@@ -2804,7 +2876,7 @@ if(b.dataset.addNcTool){captureDailyEditor();let t=state.tools.find(x=>x.id===b.
   syncLeadAdminAutomation(t);t.leadProgress=leadProgress(t);
   if(!saveState('LEAD / ADMIN CHECKLIST + BADGE CONTROLS SAVED'))return;
   closeModal();render();return
-}if(b.dataset.deleteReference!==undefined){let r=state.references.find(x=>x.id===b.dataset.deleteReference);if(!r)return;if(!confirm(`Delete reference \"${r.title}\"?`))return;state.references=state.references.filter(x=>x.id!==r.id);saveState('REFERENCE DELETED');closeModal();render();return}if(b.dataset.saveReferenceEdit!==undefined){let r=state.references.find(x=>x.id===b.dataset.saveReferenceEdit);if(!r)return;let title=document.querySelector('#er-title')?.value.trim();if(!title){toast('⚠ REQUIRED FIELD MISSING · REFERENCE TITLE');return}r.title=title;r.category=document.querySelector('#er-category')?.value||'General';r.partNumber=document.querySelector('#er-part')?.value||'';r.tags=document.querySelector('#er-tags')?.value||'';r.notes=document.querySelector('#er-notes')?.value||'';r.url=document.querySelector('#er-url')?.value||'';r.favorite=document.querySelector('#er-favorite')?.value==='Yes';r.updated=today();saveState('REFERENCE UPDATED');closeModal();render();return}if(b.dataset.restoreTool){let t=state.tools.find(x=>x.id===b.dataset.restoreTool);if(!t)return;t.toolStatus='OI';t.quarter=state.quarter;t.archivedAt='';saveState('TOOL RESTORED TO CURRENT QUARTER');closeModal();render();return}if(b.dataset.handoffs)return handoffModal(b.dataset.handoffs);if(b.dataset.saveHandoffs){let t=state.tools.find(x=>x.id===b.dataset.saveHandoffs);if(!t)return;let hs=document.querySelector('#handoff-tool-status');if(hs)t.toolStatus=hs.value;t.shipping.completed=t.shipping.completed||{};document.querySelectorAll('.modal-milestones [data-ms-plan]').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');document.querySelectorAll('.modal-milestones [data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');document.querySelectorAll('.modal-milestones [data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});t.shipping.notes=document.querySelector('#handoff-notes')?.value||'';t.shipping.scheduleStatus=t.toolStatus==='Shipped'?'Complete':t.toolStatus==='Packing'?'Active':t.shipping.scheduleStatus;applyRules(t);saveState('SHIPPING MILESTONES SAVED');closeModal();render();return}if(b.dataset.saveActionEdit){let a=state.actions.find(x=>x.id===b.dataset.saveActionEdit);if(!a)return;a.severity=document.querySelector('#ea-severity')?.value||a.severity;a.tool=document.querySelector('#ea-tool')?.value||'';a.owner=document.querySelector('#ea-owner')?.value||'';a.due=document.querySelector('#ea-due')?.value||'';a.text=document.querySelector('#ea-text')?.value||'';a.resolution=document.querySelector('#ea-resolution')?.value||'';a.updatedAt=nowISO();saveState('ACTION SAVED');closeModal();render();return}if(b.dataset.reopenAction){let a=state.actions.find(x=>x.id===b.dataset.reopenAction);if(a){a.status='Open';a.reopenedAt=nowISO();saveState('ACTION REOPENED');closeModal();render()}return}if(b.dataset.deleteAction){if(!confirm('Permanently delete this historical action?'))return;state.actions=state.actions.filter(x=>x.id!==b.dataset.deleteAction);saveState('ACTION DELETED');closeModal();render();return}if(b.dataset.saveActiveQuarter!==undefined){let q=document.querySelector('#admin-active-quarter')?.value||state.quarter;if(q!==state.quarter&&!confirm(`Set ${q} as the CURRENT ACTIVE QUARTER? Live Operations totals, statuses and calculations will switch to ${q}.`))return;state.quarter=q;state.config.toolViewQuarter=q;saveState(`ACTIVE QUARTER SET TO ${q}`);render();return}if(b.dataset.saveCycleAverages!==undefined){state.config.cycleAverages=state.config.cycleAverages||{};document.querySelectorAll('[data-cycle-average]').forEach(el=>state.config.cycleAverages[el.dataset.cycleAverage]=Math.max(0,Number(el.value)||0));if(saveState('CYCLE TIME TARGETS SAVED')){
+}if(b.dataset.deleteReference!==undefined){let r=state.references.find(x=>x.id===b.dataset.deleteReference);if(!r)return;if(!confirm(`Delete reference \"${r.title}\"?`))return;state.references=state.references.filter(x=>x.id!==r.id);saveState('REFERENCE DELETED');closeModal();render();return}if(b.dataset.saveReferenceEdit!==undefined){let r=state.references.find(x=>x.id===b.dataset.saveReferenceEdit);if(!r)return;let title=document.querySelector('#er-title')?.value.trim();if(!title){toast('⚠ REQUIRED FIELD MISSING · REFERENCE TITLE');return}r.title=title;r.category=document.querySelector('#er-category')?.value||'General';r.partNumber=document.querySelector('#er-part')?.value||'';r.tags=document.querySelector('#er-tags')?.value||'';r.notes=document.querySelector('#er-notes')?.value||'';r.url=document.querySelector('#er-url')?.value||'';r.favorite=document.querySelector('#er-favorite')?.value==='Yes';r.updated=today();saveState('REFERENCE UPDATED');closeModal();render();return}if(b.dataset.restoreTool){let t=state.tools.find(x=>x.id===b.dataset.restoreTool);if(!t)return;t.toolStatus='OI';t.quarter=state.quarter;t.archivedAt='';saveState('TOOL RESTORED TO CURRENT QUARTER');closeModal();render();return}if(b.dataset.handoffs)return handoffModal(b.dataset.handoffs,b.dataset.handoffStep);if(b.dataset.saveHandoffs){let t=state.tools.find(x=>x.id===b.dataset.saveHandoffs);if(!t)return;let hs=document.querySelector('#handoff-tool-status');if(hs)t.toolStatus=hs.value;t.shipping.completed=t.shipping.completed||{};document.querySelectorAll('.modal-milestones [data-ms-plan]').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');document.querySelectorAll('.modal-milestones [data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');document.querySelectorAll('.modal-milestones [data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});t.shipping.notes=document.querySelector('#handoff-notes')?.value||'';t.shipping.scheduleStatus=t.toolStatus==='Shipped'?'Complete':t.toolStatus==='Packing'?'Active':t.shipping.scheduleStatus;applyRules(t);saveState('SHIPPING MILESTONES SAVED');closeModal();render();return}if(b.dataset.saveActionEdit){let a=state.actions.find(x=>x.id===b.dataset.saveActionEdit);if(!a)return;a.severity=document.querySelector('#ea-severity')?.value||a.severity;a.tool=document.querySelector('#ea-tool')?.value||'';a.owner=document.querySelector('#ea-owner')?.value||'';a.due=document.querySelector('#ea-due')?.value||'';a.text=document.querySelector('#ea-text')?.value||'';a.resolution=document.querySelector('#ea-resolution')?.value||'';a.updatedAt=nowISO();saveState('ACTION SAVED');closeModal();render();return}if(b.dataset.reopenAction){let a=state.actions.find(x=>x.id===b.dataset.reopenAction);if(a){a.status='Open';a.reopenedAt=nowISO();saveState('ACTION REOPENED');closeModal();render()}return}if(b.dataset.deleteAction){if(!confirm('Permanently delete this historical action?'))return;state.actions=state.actions.filter(x=>x.id!==b.dataset.deleteAction);saveState('ACTION DELETED');closeModal();render();return}if(b.dataset.saveActiveQuarter!==undefined){let q=document.querySelector('#admin-active-quarter')?.value||state.quarter;if(q!==state.quarter&&!confirm(`Set ${q} as the CURRENT ACTIVE QUARTER? Live Operations totals, statuses and calculations will switch to ${q}.`))return;state.quarter=q;state.config.toolViewQuarter=q;saveState(`ACTIVE QUARTER SET TO ${q}`);render();return}if(b.dataset.saveCycleAverages!==undefined){state.config.cycleAverages=state.config.cycleAverages||{};document.querySelectorAll('[data-cycle-average]').forEach(el=>state.config.cycleAverages[el.dataset.cycleAverage]=Math.max(0,Number(el.value)||0));if(saveState('CYCLE TIME TARGETS SAVED')){
   render();
   const panel=document.querySelector('#b7-admin-cycle .admin-actions');
   if(panel){let status=document.createElement('div');status.setAttribute('role','status');status.className='b788-save-confirm';status.textContent='CYCLE TIME TARGETS SAVED LOCALLY — reload to verify; shared sync status is shown in the header.';panel.appendChild(status)}
