@@ -37080,3 +37080,56 @@ html body #app#app#app section.cc74-live .live-brain-detail {
 .cc74-live .live-brain-detail dt {margin:0;font-weight:800}
 .cc74-live .live-brain-detail dd {margin:1px 0 0}
 .cc74-live .c11-reduced>span {margin-right:auto;padding-right:5px}
+
+/* Tool Badges use the same silver title and dark well as the Live Operations sections. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,43%) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:0!important;
+  padding:0 1px 1px!important;
+  border:1px solid #999!important;
+  border-radius:5px!important;
+  background:var(--cc79-silver)!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge>* {
+  display:block!important;
+  grid-column:1/-1!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  align-content:center;
+  padding:0 4px!important;
+  text-overflow:ellipsis;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  font:800 clamp(8px,.68cqw,11px)/1.05 Arial,sans-serif!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge>:first-child {
+  grid-row:1!important;
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+  text-align:left!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge>:not(:first-child) {
+  grid-row:2!important;
+  background:var(--cc79-dark)!important;
+  color:#fff!important;
+  text-align:center!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge {
+  grid-template-columns:minmax(0,58%) minmax(0,42%)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge>:nth-child(2) {
+  grid-column:1!important;
+  font-size:clamp(7px,.61cqw,10px)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge>:nth-child(3) {
+  grid-column:2!important;
+  font-size:clamp(7px,.61cqw,10px)!important;
+  font-style:normal!important;
+}
