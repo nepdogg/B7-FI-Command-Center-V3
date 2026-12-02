@@ -1,6 +1,6 @@
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.93', BUILD='20261201-V14.0.93-LIVE-OPERATIONS';
+const VERSION='14.0.94', BUILD='20261201-V14.0.94-IDENTITY-AND-SAVE-QUEUE';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -295,7 +295,7 @@ function saveState(msg='CHANGES SAVED'){
     if(check!==serialized)throw new Error('Browser storage read-back did not match');
     dirty=false;
     const shared=state.environment==='SCENARIO TEST'&&window.B7Shared?.isActive?.();
-    if(shared){window.B7Shared.queueStateSync(state,msg);toast('SAVED LOCALLY · MICROSOFT LIST SYNC PENDING');}
+    if(shared){window.B7Shared.queueStateSync(serialized,msg);toast('SAVED LOCALLY · MICROSOFT LIST SYNC PENDING');}
     else toast('SAVED LOCALLY · '+msg);
     window.B7Shared?.activity?.((shared?'LOCAL SAVE · SYNC PENDING · ':'LOCAL SAVE · ')+msg,'ok');
     return true;
@@ -1199,7 +1199,7 @@ function waferAdditionalAccounted(t){return waferAdditionalTotal(t)>0&&!!t?.wafe
 function indicatorMessage(t,key){let state=indicatorStateForSlot(t,key).state;return key==='systemWafers'?state+'\n'+waferTally(t):state}
 function indicatorLamp(t,key){let x=indicatorStateForSlot(t,key),editable=true;if(key==='lamp'){editable=true;let req=lampRequestBrainState(t);if(req.active&&x.tone==='complete')x={...x,state:`${x.state} · REQUEST LAMP`,tone:'critical'};}let attrs=key==='lamp'?` data-quick-field="lampHours" data-quick-tool="${esc(t.id)}" role="button" tabindex="0" aria-label="Update lamp status and hours"`:editable?` data-direct-indicator="${esc(key)}" data-indicator-tool="${esc(t.id)}" role="button" tabindex="0" aria-label="Update ${esc(x.label)}"`:` aria-label="${esc(x.label)} automatic status"`;if(key==='systemWafers'){let total=waferAdditionalTotal(t),lower=total===0?'clear':waferAdditionalAccounted(t)?'accounted':'outstanding';return `<div class="fi-indicator-lamp wafer-dual ${x.active?'on':'off'} direct-editable" title="SYSTEM WAFERS — click to update additional wafer counters"${attrs}><span class="wafer-kit-half ${x.tone}"><span class="fi-indicator-message">${esc(x.state)}</span></span><span class="wafer-extra-half ${lower}"><span class="fi-indicator-message">${esc(waferTally(t))}${lower==='accounted'?' ✓':''}</span></span></div>`;}return `<div class="fi-indicator-lamp ${x.active?'on':'off'} ${x.tone} ${editable?'direct-editable':'automatic-badge'}" title="${esc(x.label)}${editable?' — click to open source / badge control':''}"${attrs}><span class="fi-indicator-message">${esc(indicatorMessage(t,key))}</span></div>`}
 function fiMilestoneBadge(t,key,label){let date=key==='fiHandoffDate'?t.fiHandoffDate:t.fiPoweredDownDate;return `<div class="fi-indicator-lamp fi-milestone-badge ${date?'complete':'idle'} direct-editable" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" role="button" tabindex="0" title="Edit ${label} in Tool Editor"><span class="fi-indicator-message"><b>${label}</b><small>${date?esc(date):'NOT RECORDED'}</small></span></div>`}
-function fiDateBadgeRow(t,live=false){return `<div class="b783-date-row" aria-label="FI milestone dates">${[['fiHandoffDate','FI HANDOFF DATE'],['fiPoweredDownDate',live?'POWERED DOWN DATE':'FI POWERED DOWN DATE']].map(([key,label])=>{const value=key==='fiHandoffDate'?t.fiHandoffDate:(t.fiPoweredDownDate||t.poweredDownDate);return `<button type="button" class="b783-date-badge b761-uniform-badge ${value?'recorded':'pending'}" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" title="Edit ${label} in Tool Editor" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><span style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">${label}</span><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${value?esc(fmtDate(value)):'NOT RECORDED'}</strong></button>`}).join('')}</div>`}
+function fiDateBadgeRow(t,live=false){return `<div class="b783-date-row" aria-label="FI milestone dates">${[['fiHandoffDate','FI HANDOFF DATE'],['fiPoweredDownDate',live?'POWERED DOWN DATE':'FI POWERED DOWN DATE']].map(([key,label])=>{const value=key==='fiHandoffDate'?t.fiHandoffDate:(t.fiPoweredDownDate||t.poweredDownDate);return `<button type="button" class="b783-date-badge b761-uniform-badge ${value?'recorded':'pending'}" data-fi-milestone="${key}" data-fi-milestone-tool="${esc(t.id)}" title="Edit ${label} in Tool Editor" ${live?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><span ${live?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>${label}</span><strong ${live?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${value?esc(fmtDate(value)):'NOT RECORDED'}</strong></button>`}).join('')}</div>`}
 function indicatorDisplayPanel(t){return `<section class="utc-indicator-display"><div class="utc-indicator-grid">${INDICATOR_SLOT_KEYS.map(k=>indicatorLamp(t,k)).join('')}${equipmentBadges(t,'utc')}</div></section>`}
 function nextSystemTasksAuto(t){
   let ev=evaluateTool(t),rows=[],seen=new Set(),add=(key,tone,text,source='')=>{let norm=String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(!norm||seen.has(norm))return;seen.add(norm);rows.push({key,tone,text,source})};
@@ -1809,7 +1809,7 @@ function v10ProgressRow(label,pct,tone,sub,tool,key='',display=''){
   return `<div class="v10-progress-row ${key?'clickable':''}"${attrs}><div class="v10-progress-head"><b>${esc(label)}</b><strong>${esc(display||Math.round(Number(pct)||0)+'%')}</strong></div><div class="v10-progress-track"><i class="${esc(tone||'cyan')}" style="width:${p}%"></i></div><small>${esc(sub||'')}</small></div>`
 }
 
-function c11IdentityButton(t,key,label,value,missing=false){return `<button type="button" class="c11-id-badge ${missing?'missing':''}" data-direct-identity="${esc(key)}" data-identity-tool="${esc(t.id)}" title="${esc(label)} — click to update" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">${esc(label)}</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(String(value||'—').toUpperCase())}</strong></button>`}
+function c11IdentityButton(t,key,label,value,missing=false,live=false){return `<button type="button" class="c11-id-badge ${missing?'missing':''}" data-direct-identity="${esc(key)}" data-identity-tool="${esc(t.id)}" title="${esc(label)} — click to update" ${live?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><small ${live?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>${esc(label)}</small><strong ${live?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${esc(String(value||'—').toUpperCase())}</strong></button>`}
 function c11ProgressRow(label,pct,tone,sub,tool,key='',display='',styled=false){
   let p=Math.max(0,Math.min(100,Number(pct)||0)),attrs=key==='forecastChecklist'?` data-forecast-checklist="${esc(tool.id)}" role="button" tabindex="0"`:key==='shippingWorkflow'?` data-handoffs="${esc(tool.id)}" role="button" tabindex="0"`:key?` data-quick-field="${esc(key)}" data-quick-tool="${esc(tool.id)}" role="button" tabindex="0"`:'';
   return `<div class="c11-progress-row b7-section-tone-${esc(tone||'cyan')} ${key?'clickable':''}"${attrs}${sub?` title="${esc(sub)}"`:''}><div class="c11-progress-head"><b>${esc(label)}</b><strong>${esc(display||Math.round(Number(pct)||0)+'%')}</strong></div>${styled?'<div class="cc54-meter-well">':''}<div class="c11-progress-track"><i class="${esc(tone||'cyan')}" style="width:${p}%"></i></div><small>${esc(sub||'')}</small>${styled?'</div>':''}</div>`
@@ -1957,17 +1957,17 @@ function v11ToolCard(towerLayout=false){
         ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title">TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo">${photoBadges}<img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
         ${towerLayout?'<div class="cc55-well cc55-tool-details">':''}
         <div class="c11-identity-stack">
-          ${c11IdentityButton(t,'utid','UTID',t.id,!t.id)}
-          ${c11IdentityButton(t,'toolType','TOOL TYPE',t.codename,!t.codename)}
-          ${c11IdentityButton(t,'model','MODEL',t.model,!t.model)}
-          ${c11IdentityButton(t,'customer','CUSTOMER',t.customer||'NO CUSTOMER',!t.customer)}
-          ${c11IdentityButton(t,'salesOrder','SALES ORDER',t.salesOrder||'NO SALES ORDER',!t.salesOrder)}
-          <button type="button" class="c11-id-badge b761-uniform-badge ${!t.driver||/^unassigned$/i.test(t.driver)?'missing':''}" data-direct-indicator="driver" data-indicator-tool="${esc(t.id)}" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">DRIVER</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(t.driver||'UNASSIGNED')}</strong></button>
-          <div class="c11-id-badge b761-uniform-badge" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">QUARTER</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(toolHomeQuarter(t))}</strong></div>
-          <button type="button" class="c11-id-badge b761-uniform-badge ${!t.shipDate?'missing':''}" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" title="SHIP DATE — click to update" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">SHIP DATE</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(t.shipDate?fmtDate(t.shipDate):'NO SHIP DATE')}</strong></button>
+          ${c11IdentityButton(t,'utid','UTID',t.id,!t.id,towerLayout)}
+          ${c11IdentityButton(t,'toolType','TOOL TYPE',t.codename,!t.codename,towerLayout)}
+          ${c11IdentityButton(t,'model','MODEL',t.model,!t.model,towerLayout)}
+          ${c11IdentityButton(t,'customer','CUSTOMER',t.customer||'NO CUSTOMER',!t.customer,towerLayout)}
+          ${c11IdentityButton(t,'salesOrder','SALES ORDER',t.salesOrder||'NO SALES ORDER',!t.salesOrder,towerLayout)}
+          <button type="button" class="c11-id-badge b761-uniform-badge ${!t.driver||/^unassigned$/i.test(t.driver)?'missing':''}" data-direct-indicator="driver" data-indicator-tool="${esc(t.id)}" ${towerLayout?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><small ${towerLayout?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>DRIVER</small><strong ${towerLayout?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${esc(t.driver||'UNASSIGNED')}</strong></button>
+          <div class="c11-id-badge b761-uniform-badge" ${towerLayout?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><small ${towerLayout?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>QUARTER</small><strong ${towerLayout?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${esc(toolHomeQuarter(t))}</strong></div>
+          <button type="button" class="c11-id-badge b761-uniform-badge ${!t.shipDate?'missing':''}" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" title="SHIP DATE — click to update" ${towerLayout?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><small ${towerLayout?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>SHIP DATE</small><strong ${towerLayout?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${esc(t.shipDate?fmtDate(t.shipDate):'NO SHIP DATE')}</strong></button>
         </div>
         ${fiDateBadgeRow(t,towerLayout)}
-        <button type="button" class="c11-reduced ${t.reducedProcess?'active':''}" data-direct-indicator="reduced" data-indicator-tool="${esc(t.id)}">${towerLayout?'<span>FI PROCESS</span> ':''}${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</button>
+        <button type="button" class="c11-reduced ${t.reducedProcess?'active':''}" data-direct-indicator="reduced" data-indicator-tool="${esc(t.id)}">${towerLayout?'<span>FI PROCESS</span><strong>':''}${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}${towerLayout?'</strong>':''}</button>
         ${carry?`<div class="c11-carry">⚠ QUARTER CARRYOVER — SHIP ASAP ⚠</div>`:`<div class="c11-carry c11-carry-placeholder" aria-hidden="true"></div>`}
         ${towerLayout?`</div></div>${sectionUpdate('UPDATE TOOL STATUS',`data-tool="${toolId}"`)}</div>${latestStatusCard}`:`${badgesPanel}${updateButton}`}
       </section>
@@ -3127,7 +3127,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.90 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.94 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=connect;p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
 }
@@ -3147,15 +3147,24 @@ async function graph(path,opt={}){
   for(let attempt=0;;attempt++){
     let pause=graphCooldownUntil-Date.now();if(pause>0)await waitGraph(pause);
     let t=await token();let r;
-    try{r=await fetch(CFG.graph+path,{...opt,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}})}catch(e){if(retryable&&attempt<3){await waitGraph(Math.min(30000,1500*2**attempt));continue}throw e}
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    let txt;
+    try{
+      r=await fetch(CFG.graph+path,{...opt,signal:controller.signal,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
+      txt=await r.text();
+    }catch(e){
+      if(retryable&&attempt<1&&!controller.signal.aborted){await waitGraph(1500);continue}
+      if(controller.signal.aborted)throw new Error('Microsoft List request timed out. Reconnect to verify or retry the local changes.');
+      throw e;
+    }finally{clearTimeout(timeout)}
     if((r.status===429||r.status===503||r.status===504)){
       let retryAfter=r.headers.get('Retry-After');let seconds=Number(retryAfter);
       let dateDelay=retryAfter&&!Number.isFinite(seconds)?Date.parse(retryAfter)-Date.now():0;
       let delay=Math.max(2000,Math.min(120000,Number.isFinite(seconds)&&retryAfter?seconds*1000:dateDelay>0?dateDelay:3000*2**attempt));
       graphCooldownUntil=Math.max(graphCooldownUntil,Date.now()+delay);
-      if(retryable&&attempt<4){console.warn('Graph throttled; waiting',delay,'ms');await waitGraph(delay);continue}
+      if(retryable&&attempt<1&&delay<=5000){await waitGraph(delay);continue}
     }
-    let txt=await r.text(),data=null;try{data=txt?JSON.parse(txt):null}catch{}
+    let data=null;try{data=txt?JSON.parse(txt):null}catch{}
     if(!r.ok){let msg=data?.error?.message||txt||`${r.status} ${r.statusText}`;throw new Error(`${r.status} — ${msg}`)}return data;
   }
 }
@@ -3249,44 +3258,110 @@ async function syncChangedTools(nextState,baselineState){
  if(base&&!remote)throw new Error('SYNC CONFLICT: '+id+' was deleted remotely. It will not be recreated.');
  if(!base&&remote&&canonicalValue(remote)!==canonicalValue(t))throw new Error('SYNC CONFLICT: UTID '+id+' already exists remotely.');
  const merged=base?mergeSharedChanges(normal(base),t,remote,id):t;
- writes.push({tool:merged,row});}
+ if(!row||canonicalValue(merged)!==canonicalValue(remote))writes.push({tool:merged,row});}
  const localMeta=sharedMeta(nextState),baseMeta=sharedMeta(previous),remoteMeta=decodedSharedMeta();
  const metaChanged=canonicalValue(localMeta)!==canonicalValue(baseMeta);
  const mergedMeta=metaChanged?(remoteMeta?mergeSharedChanges(baseMeta,localMeta,remoteMeta,'Command Center'):localMeta):null;
+ const writeMeta=mergedMeta&&canonicalValue(mergedMeta)!==canonicalValue(remoteMeta);
  // Preflight all conflicts before any write; ETags guard races after the read.
  for(const w of writes){if(w.row)await patchRow(w.row.id,toolRowFields(w.tool),w.row.eTag||w.row['@odata.etag']);else await createRow(toolRowFields(w.tool));}
- if(mergedMeta){const row=sharedMetaRow(),fields={};setField(fields,'Title',SHARED_STATE_TITLE);setField(fields,TOOL_DATA_LABEL,JSON.stringify({_recordType:'commandState',value:mergedMeta}));if(row)await patchRow(row.id,fields,row.eTag||row['@odata.etag']);else await createRow(fields)}
- await refreshAllItems();const verified=decodeSharedTools();
+ if(writeMeta){const row=sharedMetaRow(),fields={};setField(fields,'Title',SHARED_STATE_TITLE);setField(fields,TOOL_DATA_LABEL,JSON.stringify({_recordType:'commandState',value:mergedMeta}));if(row)await patchRow(row.id,fields,row.eTag||row['@odata.etag']);else await createRow(fields)}
+ if(writes.length||writeMeta)await refreshAllItems();
+ const verified=decodeSharedTools();
  for(const w of writes){const actual=verified.find(t=>String(t.id)===String(w.tool.id));if(canonicalValue(actual)!==canonicalValue(normal(w.tool)))throw new Error('LIST READ-BACK FAILED: '+w.tool.id+' differs from the saved record')}
  if(mergedMeta&&canonicalValue(decodedSharedMeta())!==canonicalValue(mergedMeta))throw new Error('LIST READ-BACK FAILED: shared settings differ');
  const out=sharedSnapshot(verified);lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=toolSignature(verified)+'|'+canonicalValue(decodedSharedMeta());updateFooter('SCENARIO TEST');return out;
 }
 
-let syncChain=Promise.resolve(),pendingWrites=0,failedSyncSnapshot=null;
-function queueStateSync(st,msg){
-  if(!sharedActive||!list){alert('MICROSOFT LIST IS NOT CONNECTED. Change saved locally only.');return Promise.resolve(false);}
-  let snap=JSON.parse(JSON.stringify(st)),baseline=JSON.parse(JSON.stringify(lastSharedState||{tools:[]}));syncState='SYNCING';updateFooter('SCENARIO TEST');
-  pendingWrites++;
-  syncChain=syncChain.then(async()=>{
-    const verified=await syncChangedTools(snap,baseline);failedSyncSnapshot=null;if(pendingWrites===1&&!window.B7HasUnsavedChanges?.())window.B7ApplySharedScenario?.(verified);
+let syncChain=Promise.resolve(true), syncTimer=null, activeSave=null, nextSave=null, failedSyncSnapshot=null;
+let pendingWrites=0;
+const OUTBOX_KEY='b7fi-shared-save-outbox-v1';
+
+function sharedSaveScope(){
+  return [site?.id,list?.id,sharedKind(),account?.username||''].join('|');
+}
+function storeSharedOutbox(){
+  try{
+    if(activeSave||nextSave)sessionStorage.setItem(OUTBOX_KEY,JSON.stringify({scope:(activeSave||nextSave).scope,activeSave,nextSave}));
+    else sessionStorage.removeItem(OUTBOX_KEY);
+  }catch(error){console.warn('Unable to store shared outbox in this tab:',error)}
+}
+function restoreSharedOutbox(){
+  if(activeSave||nextSave)return (activeSave||nextSave).scope===sharedSaveScope();
+  try{
+    const cached=JSON.parse(sessionStorage.getItem(OUTBOX_KEY)||'null');
+    if(cached?.scope!==sharedSaveScope())return false;
+    activeSave=cached.activeSave;
+    nextSave=cached.nextSave;
+    failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
+    return !!failedSyncSnapshot;
+  }catch{return false}
+}
+function queueStateSync(serialized,msg){
+  if(!sharedActive||!list)return;
+  const scope=sharedSaveScope();
+  if((activeSave||nextSave)&&(activeSave||nextSave).scope!==scope){
+    activity('SHARED SAVE PAUSED · ANOTHER LIST HAS UNSENT CHANGES','err');
+    return;
+  }
+  const snapshot=JSON.parse(serialized);
+  nextSave={scope,snapshot,msg,baseline:nextSave?.baseline||activeSave?.snapshot||lastSharedState||{tools:[]}};
+  storeSharedOutbox();
+  if(failedSyncSnapshot){failedSyncSnapshot=snapshot;return}
+  if(!pendingWrites){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(flushSharedSaves,350);
+  }
+}
+function flushSharedSaves(){
+  if(pendingWrites)return syncChain;
+  clearTimeout(syncTimer);
+  syncTimer=null;
+  if(!activeSave&&!nextSave)return Promise.resolve(true);
+  pendingWrites=1;
+  syncChain=drainSharedSaves().finally(()=>{pendingWrites=0});
+  return syncChain;
+}
+async function drainSharedSaves(){
+  let verified,msg;
+  try{
+    while(activeSave||nextSave){
+      if(!activeSave){activeSave=nextSave;nextSave=null;storeSharedOutbox()}
+      if(!sharedActive||!list||activeSave.scope!==sharedSaveScope())throw new Error('Reconnect to the original Microsoft List to retry these edits.');
+      if(Date.now()<graphCooldownUntil)throw new Error('Microsoft List is limiting requests. Wait briefly, then click KLA to retry.');
+      while(autoSyncBusy)await waitGraph(100);
+      syncState='SYNCING';
+      updateFooter('SCENARIO TEST');
+      verified=await syncChangedTools(activeSave.snapshot,activeSave.baseline);
+      if(!verified)throw new Error('Microsoft List disconnected before the save was verified.');
+      msg=activeSave.msg;
+      activeSave=null;
+      storeSharedOutbox();
+    }
+    failedSyncSnapshot=null;
     lastSyncSuccess=Date.now();lastSyncChange=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');
-    activity(`MICROSOFT LIST VERIFIED · ${msg||'CHANGES SAVED'}`,'ok');
+    if(!editingIsActive())window.B7ApplySharedScenario?.(verified);
+    else lastAutoSyncSignature='';
+    activity('MICROSOFT LIST VERIFIED · '+(msg||'CHANGES SAVED'),'ok');
     status('MICROSOFT LIST SAVE VERIFIED — '+(msg||'CHANGES SAVED'),'ok');
     return true;
-  }).catch(e=>{
-    failedSyncSnapshot=snap;try{localStorage.setItem('b7fi-unsynced-recovery',JSON.stringify(snap))}catch{}console.error(e);syncState='ERROR';setFooterStatus('LIST SYNC ERROR · LOCAL COPY SAVED');
-    updateFooter('SCENARIO TEST');status('MICROSOFT LIST SAVE FAILED — '+friendly(e),'err');
-    alert('MICROSOFT LIST SAVE NOT CONFIRMED.\n\n'+friendly(e)+'\n\nYour local browser copy was saved. Do not assume other laptops received the change.');
+  }catch(error){
+    failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
+    storeSharedOutbox();
+    console.warn('Microsoft List save paused:',error);
+    syncState='ERROR';updateFooter('SCENARIO TEST');
+    status('MICROSOFT LIST SAVE PAUSED — '+friendly(error),'err');
+    activity('LOCAL COPY SAVED · LIST SYNC PAUSED · '+friendly(error),'err');
     return false;
-  }).finally(()=>{pendingWrites=Math.max(0,pendingWrites-1)});return syncChain;
+  }
 }
 // V11.17.53: Explicit, server-verified single-tool deletion. Never infer deletes from snapshots.
 async function deleteSharedTool(toolId){
   if(!sharedActive||!list)throw new Error('Microsoft List is not connected. Deletion cancelled.');
-  const id=String(toolId), pending=syncChain;
+  const id=String(toolId), pending=flushSharedSaves();
   syncState='SYNCING';updateFooter('SCENARIO TEST');
   try{
-    await pending; // drain queued writes so a stale save cannot recreate the deleted tool
+    if(!await pending)throw new Error('Retry pending Microsoft List saves before deleting a tool.');
     await refreshAllItems();
     const rows=items.filter(it=>toolIdFromRow(it)===id && isToolRow(it));
     for(const row of rows)await deleteRow(row.id);
@@ -3349,10 +3424,9 @@ function activity(msg,type='ok'){
 }
 function updateFooter(env){
   let au=document.querySelector('#activeUsers'),health=document.querySelector('#footerDataHealth'),sync=document.querySelector('#footerLastSync');
-  renderPresenceBadges();
   let tm=lastSyncSuccess?new Date(lastSyncSuccess).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}):'—';
   if(env==='PRODUCTION'){
-    setFooterStatus('LOCAL DATA');if(au)au.textContent='USERS: —/7';if(health)health.textContent=`DATA HEALTH: ${window.state?.tools?.length||0} LOCAL TOOLS`;if(sync)sync.textContent='LOCAL MODE · SYNC NOT REQUIRED';let topSync=document.querySelector('#commandCenterActivityTime');if(topSync&&!window.B7ActivityState)topSync.textContent='↻ LOCAL';setModeIdentity('local','offline');return;
+    setFooterStatus('LOCAL DATA');if(au)au.textContent='USERS: —/7';if(health)health.textContent=`DATA HEALTH: ${window.state?.tools?.length||0} LOCAL TOOLS`;if(sync)sync.textContent='LOCAL MODE · SYNC NOT REQUIRED';let topSync=document.querySelector('#commandCenterActivityTime');if(topSync&&!window.B7ActivityState)topSync.textContent='↻ LOCAL';setModeIdentity('local','offline');renderPresenceBadges();return;
   }
   setFooterStatus(!sharedActive?'LIST DISCONNECTED':syncState==='ERROR'?'LIST SYNC ERROR · RETRY PENDING':syncState==='SYNCING'?'LIST SYNCING':'LIST CONNECTED · 1 ROW/TOOL');
   if(au)au.textContent=sharedActive?`USERS: ${activeUsers().length}/8`:'USERS: 0/8';
@@ -3385,7 +3459,7 @@ async function publishLocalProduction(localState){
 }
 async function clearEntireList(){await ensureConnected();let doomed=[...items],deleted=0,failed=[];status(`SHARED MASTER RESET — deleting ${doomed.length} Microsoft List row(s)…`);for(const it of doomed){try{await deleteRow(it.id);deleted++}catch(e){failed.push({id:it.id,error:friendly(e)})}}await refreshAllItems();let remaining=items.length;if(remaining||failed.length){setFooterStatus(`LIST CLEAR INCOMPLETE · ${remaining} ROWS REMAIN`);throw new Error(`MASTER RESET INCOMPLETE — deleted ${deleted}; ${remaining} remain; ${failed.length} failed.`)}lastSharedState=null;sharedActive=false;localStorage.removeItem(SHARED_MODE_KEY);localStorage.removeItem(SHARED_KIND_KEY);let empty={environment:'SCENARIO TEST',tools:[]};if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(empty);updateFooter('SCENARIO TEST');setFooterStatus('SHARED SCENARIO TEST · LIST EMPTY');status(`PASS — SHARED MASTER RESET VERIFIED: ${deleted} row(s) deleted, 0 remain.`,'ok');return deleted}
 async function resetSharedScenario(){return clearEntireList()}
-async function refreshScenario(){if(failedSyncSnapshot&&!confirm('Refresh replaces the displayed local edits with Microsoft List data. The unsynced snapshot is retained in this browser for recovery. Continue?'))return null;if(!sharedActive)throw new Error('Start Shared Scenario first.');requireToolDataColumn();let seed=lastSharedState||{environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(!tools.length&&(seed.tools||[]).length){setFooterStatus(`SCENARIO TEST · SYNC WARNING · ${(seed.tools||[]).length} TOOLS RETAINED`);status('SYNC WARNING — List returned no valid tools. Last-known-good cards were retained.','err');return JSON.parse(JSON.stringify(seed))}let out=JSON.parse(JSON.stringify(seed));Object.assign(out,sharedSnapshot(tools));failedSyncSnapshot=null;lastSharedState=JSON.parse(JSON.stringify(out));updateFooter('SCENARIO TEST');status(`PASS — Refreshed ${tools.length} tool(s) from ${items.filter(isToolRow).length} Microsoft List tool row(s).`,'ok');return out}
+async function refreshScenario(){if((activeSave||nextSave)&&!await flushSharedSaves())throw new Error('Refresh paused. Local changes are still waiting for Microsoft List verification.');if(!sharedActive)throw new Error('Start Shared Scenario first.');requireToolDataColumn();let seed=lastSharedState||{environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(!tools.length&&(seed.tools||[]).length){setFooterStatus(`SCENARIO TEST · SYNC WARNING · ${(seed.tools||[]).length} TOOLS RETAINED`);status('SYNC WARNING — List returned no valid tools. Last-known-good cards were retained.','err');return JSON.parse(JSON.stringify(seed))}let out=JSON.parse(JSON.stringify(seed));Object.assign(out,sharedSnapshot(tools));failedSyncSnapshot=null;lastSharedState=JSON.parse(JSON.stringify(out));updateFooter('SCENARIO TEST');status(`PASS — Refreshed ${tools.length} tool(s) from ${items.filter(isToolRow).length} Microsoft List tool row(s).`,'ok');return out}
 async function enterScenario(localState){await ensureConnected();requireToolDataColumn();localStorage.setItem(SHARED_KIND_KEY,'TEST');sharedActive=true;localStorage.setItem(SHARED_MODE_KEY,'1');let out=await loadSharedScenario(localState);updateFooter('SCENARIO TEST');status(`PASS — SHARED SCENARIO ACTIVE · ONE TOOL = ONE ROW · ${out.tools.length} tool(s).`,'ok');return out}
 function leaveScenario(){sharedActive=false;localStorage.removeItem(SHARED_MODE_KEY);localStorage.removeItem(SHARED_KIND_KEY);updateFooter('PRODUCTION')}
 // V7.6.12 — production one-click connection + background synchronization.
@@ -3397,6 +3471,7 @@ async function oneClickConnect(){
     await initMsal();if(account){try{await msalApp.acquireTokenSilent({account,scopes:CFG.scopes})}catch(e){const result=await msalApp.acquireTokenPopup({account,scopes:CFG.scopes});account=result.account||account}}
     setModeIdentity('shared','connecting');status('Signing in and connecting to the B7 FI Command Center List…');
     await ensureConnected();sharedActive=true;localStorage.setItem(SHARED_MODE_KEY,'1');
+    if(restoreSharedOutbox())return await flushSharedSaves();
     await refreshAllItems();let tools=decodeSharedTools();
     let out=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
     lastSyncSuccess=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');startPresence();if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(out);
@@ -3404,12 +3479,12 @@ async function oneClickConnect(){
   }catch(e){setModeIdentity('shared','offline');status('ONE-CLICK CONNECTION FAILED — '+friendly(e),'err');throw e}
 }
 async function autoSync(){
-  if(!sharedActive||!account||!list||autoSyncBusy||Date.now()<graphCooldownUntil||pendingWrites>0||failedSyncSnapshot)return;
+  if(!sharedActive||!account||!list||autoSyncBusy||Date.now()<graphCooldownUntil||pendingWrites>0||nextSave||activeSave||failedSyncSnapshot)return;
   lastSyncCheck=Date.now();
   if(editingIsActive()){syncState='PAUSED';updateFooter('SCENARIO TEST');return}
   autoSyncBusy=true;syncState='SYNCING';updateFooter('SCENARIO TEST');
   try{
-    await refreshAllItems();if(pendingWrites>0||window.B7HasUnsavedChanges?.())return;renderPresenceBadges();applyLatestSharedActivity();let tools=decodeSharedTools(),sig=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
+    await refreshAllItems();if(pendingWrites>0||nextSave||activeSave||window.B7HasUnsavedChanges?.())return;renderPresenceBadges();applyLatestSharedActivity();let tools=decodeSharedTools(),sig=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
     // A transient empty/invalid read must not erase a previously populated dashboard.
     if(!tools.length && (lastSharedState?.tools||[]).length && items.some(isToolRow))
       throw new Error('SYNC BLOCKED: List has tool rows but returned no valid tool records. Keeping local data.');
@@ -3423,7 +3498,7 @@ function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(
 window.B7Shared={enterScenario,leaveScenario,oneClickConnect,autoSync,queueStateSync,deleteSharedTool,isActive:()=>sharedActive,updateFooter,activity,resetSharedScenario,clearEntireList,refreshScenario,showActiveUsers,activeUsers,exportSharedBackup,restoreSharedBackup,replaceSharedScenario,publishLocalProduction,datasetKind:sharedKind};
 setInterval(autoSync,10000);
 
-document.addEventListener('DOMContentLoaded',async()=>{inject();bindHeaderLogin();document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);try{await initMsal();let resume=localStorage.getItem(SHARED_MODE_KEY)==='1';if(resume){setModeIdentity('shared','connecting');if(!account){try{let r=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});account=r.account;msalApp.setActiveAccount?.(account);setSignedIn()}catch(e){}}if(account){await connect();sharedActive=true;let seed={environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(items.some(isToolRow)&&tools.length===0)throw new Error(`SHARED LOAD BLOCKED — ${items.length} List row(s) were found but none contained valid Tool Data. Local cards were retained.`);seed=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(seed));lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());lastSyncSuccess=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');startPresence();if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(seed);status(`PASS — Multi-User session restored automatically · ${tools.length} tool(s) loaded from Microsoft List.`,'ok')}else{syncState='PAUSED';updateFooter('SCENARIO TEST');status('SIGN-IN REQUIRED — Microsoft could not silently restore this session. Click the KLA logo to sign in.','err')}}else{updateFooter('PRODUCTION');if(account)status('Existing Microsoft sign-in detected. Local data remains active until Shared Multi-User is started.','ok')}}catch(e){syncState='ERROR';setModeIdentity('shared','offline');updateFooter('SCENARIO TEST');status('Authentication / shared restore warning — '+friendly(e),'err')}});
+document.addEventListener('DOMContentLoaded',async()=>{inject();bindHeaderLogin();document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);try{await initMsal();let resume=localStorage.getItem(SHARED_MODE_KEY)==='1';if(resume){setModeIdentity('shared','connecting');if(!account){try{let r=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});account=r.account;msalApp.setActiveAccount?.(account);setSignedIn()}catch(e){}}if(account){await connect();sharedActive=true;if(restoreSharedOutbox()){syncState='ERROR';updateFooter('SCENARIO TEST');activity('LOCAL COPY SAVED · CLICK KLA TO RETRY PENDING LIST SAVES','err');return}let seed={environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(items.some(isToolRow)&&tools.length===0)throw new Error(`SHARED LOAD BLOCKED — ${items.length} List row(s) were found but none contained valid Tool Data. Local cards were retained.`);seed=sharedSnapshot(tools);lastSharedState=JSON.parse(JSON.stringify(seed));lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());lastSyncSuccess=Date.now();syncState='SYNCED';updateFooter('SCENARIO TEST');startPresence();if(window.B7ApplySharedScenario)window.B7ApplySharedScenario(seed);status(`PASS — Multi-User session restored automatically · ${tools.length} tool(s) loaded from Microsoft List.`,'ok')}else{syncState='PAUSED';updateFooter('SCENARIO TEST');status('SIGN-IN REQUIRED — Microsoft could not silently restore this session. Click the KLA logo to sign in.','err')}}else{updateFooter('PRODUCTION');if(account)status('Existing Microsoft sign-in detected. Local data remains active until Shared Multi-User is started.','ok')}}catch(e){syncState='ERROR';setModeIdentity('shared','offline');updateFooter('SCENARIO TEST');status('Authentication / shared restore warning — '+friendly(e),'err')}});
 })();
 
 ;

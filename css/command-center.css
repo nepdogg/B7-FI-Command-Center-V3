@@ -37133,3 +37133,42 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   font-size:clamp(7px,.61cqw,10px)!important;
   font-style:normal!important;
 }
+
+/* Identity badges match the Tool Badges without changing the photo or grid. */
+html body #app#app#app section.cc74-live .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced) {
+  display:grid!important;
+  grid-auto-flow:row!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,43%) minmax(0,1fr)!important;
+  gap:0!important;
+  padding:0 1px 1px!important;
+  border:1px solid #999!important;
+  border-radius:5px!important;
+  background:var(--cc79-silver)!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc74-live .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced)>* {
+  display:block;
+  grid-row:2!important;
+  grid-column:1/-1!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  width:auto!important;
+  min-width:0!important;
+  padding:0 4px!important;
+  margin:0!important;
+  align-content:center;
+  background:var(--cc79-dark)!important;
+  color:#fff!important;
+  font:800 clamp(8px,.68cqw,11px)/1.05 Arial,sans-serif!important;
+  text-align:center!important;
+  text-overflow:ellipsis;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc74-live .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced)>:first-child {
+  grid-row:1!important;
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+  text-align:left!important;
+}
