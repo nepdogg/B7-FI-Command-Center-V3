@@ -37082,7 +37082,7 @@ html body #app#app#app section.cc74-live .live-brain-detail {
 .cc74-live .c11-reduced>span {margin-right:auto;padding-right:5px}
 
 /* Tool Badges use the same silver title and dark well as the Live Operations sections. */
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>button.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced)) {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button) {
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
   grid-template-rows:minmax(0,43%) minmax(0,1fr)!important;
@@ -37094,7 +37094,7 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   background:var(--cc79-silver)!important;
   overflow:hidden!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>button.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced))>* {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>* {
   display:block!important;
   grid-column:1/-1!important;
   width:100%!important;
@@ -37111,13 +37111,13 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   overflow:hidden!important;
   font:800 clamp(8px,.68cqw,11px)/1.05 Arial,sans-serif!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>button.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced))>:first-child {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>:first-child {
   grid-row:1!important;
   background:var(--cc79-silver)!important;
   color:#080808!important;
   text-align:left!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>button.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced))>:not(:first-child) {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>:not(:first-child) {
   grid-row:2!important;
   background:var(--cc79-dark)!important;
   color:#fff!important;
@@ -37148,7 +37148,7 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc71-mini-look .cc55-tool-details>.c11-identity-stack {
   grid-template-rows:repeat(4,var(--identity-badge-height))!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>button.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced)):focus-visible {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button):focus-visible {
   outline:1px solid #fff;
   outline-offset:-2px;
 }
@@ -37156,4 +37156,24 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   height:var(--identity-badge-height)!important;
   min-height:var(--identity-badge-height)!important;
   max-height:var(--identity-badge-height)!important;
+}
+
+
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc71-mini-look .cc57-photo {
+  grid-template-rows:var(--live-badge-height,27px) minmax(0,1fr)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc71-mini-look .cc57-photo>.b133-priority-alias,
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc71-mini-look .cc57-photo>.b133-priority-alias>button {
+  height:var(--live-badge-height,27px)!important;
+  min-height:0!important;
+  max-height:none!important;
+  text-shadow:none!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>.reserved-tool-badge {
+  grid-column:auto!important;
+  min-height:0!important;
+  height:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  cursor:default!important;
 }
