@@ -1,6 +1,6 @@
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.91', BUILD='20261201-V14.0.91-LIVE-OPERATIONS';
+const VERSION='14.0.92', BUILD='20261201-V14.0.92-LIVE-OPERATIONS';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1834,14 +1834,14 @@ function liveCycleCard(t, elapsed, target) {
     const comparison = remaining < 0 ? duration + ' over target'
       : remaining === 0 ? 'On target'
       : duration + (t.toolStatus === 'Shipped' ? ' under target' : ' to target');
-    detail = target + '-day target · ' + comparison;
+    detail = comparison;
   }
-  return liveMetricCard(t, 'FI CYCLE TIME', 'targetCycle', display, detail);
+  return liveMetricCard(t, 'FI CYCLE TIME', 'targetCycle', display, detail, 'TARGET ' + target + (target === 1 ? ' DAY' : ' DAYS'));
 }
 
-function liveMetricCard(t, label, key, display, detail = '') {
+function liveMetricCard(t, label, key, display, detail = '', headerValue = '') {
   return `<button type="button" class="c11-progress-row live-metric-card clickable" data-quick-field="${esc(key)}" data-quick-tool="${esc(t.id)}">
-    <span class="c11-progress-head"><b>${esc(label)}</b></span>
+    <span class="c11-progress-head"><b>${esc(label)}</b>${headerValue ? `<strong>${esc(headerValue)}</strong>` : ''}</span>
     <span class="cc54-meter-well live-metric-body"><strong>${esc(display)}</strong>${detail ? `<span>${esc(detail)}</span>` : ''}</span>
   </button>`;
 }
@@ -1864,10 +1864,7 @@ function livePackingCard(t) {
   const active = t.toolStatus === 'Packing';
   const completed = t.shipping?.completed || {};
   const milestones = [['is', 'IS'], ['subsystems', 'Subsystems'], ['cables', 'Cables'], ['accessories', 'Accessories'], ['mat', 'MST']];
-  const count = milestones.filter(([key]) => required.has(key) && (shipped || (active && completed[key]))).length;
   const progress = shippingProgress(t);
-  const status = shipped ? 'Shipped' : progress === 100 ? 'Packing complete'
-    : active ? 'Packing in progress' : t.toolStatus === 'Powered Down' ? 'Ready to start packing' : 'Packing not started';
   const buttons = milestones.map(([key, label]) => {
     const applicable = required.has(key);
     const done = applicable && (shipped || (active && !!completed[key]));
@@ -1878,26 +1875,27 @@ function livePackingCard(t) {
     <div class="cc54-meter-well live-packing-body">
       <div class="live-packing-steps">${buttons}</div>
       <div class="c11-progress-track" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>
-      <div class="live-packing-summary"><span>${status}</span><span>${count} of ${required.size} complete</span></div>
     </div>
   </section>`;
 }
 
-function liveSystemStatus(t) {
-  const code = t.currentChecklist;
-  const task = routeFor(t).find(([key]) => key === code)?.[1] || code || 'No FI checklist selected';
-  const lamp = 'Lamp: ' + (Number(t.lamp) || 0) + ' hrs' + (String(t.lampState).toUpperCase() === 'OFF' ? ' (off)' : '');
-  const details = [code && task !== code ? code : '', lamp].filter(Boolean).join(' · ');
-  const open = (t.ncs || []).filter(n => !['closed','complete','completed','resolved'].includes(String(n.state || n.status || '').toLowerCase()));
-  return `<div class="live-status-content"><strong>${esc(task)}</strong><small>${esc(details)}</small>
-    ${t.latestStatus ? `<div>${esc(t.latestStatus)}</div>` : ''}
-    ${open.length ? `<small>${open.length} open NC${open.length === 1 ? '' : 's'} · ${esc(open.map(n=>[displayNcId(n.id),n.description].filter(Boolean).join(' / ')))}</small>` : ''}
-  </div>`;
-}
-
-function liveBrainAction(t, signal, tasks) {
-  if (t.toolStatus !== 'Shipped' && engineDaysToShip(t) < 0) return 'Confirm the revised ship date with the driver.';
-  return tasks[0]?.text || nextStepLabel(t) || signal.reason;
+function liveBrainContent(t, signal, tasks, fi, micro) {
+  const remaining = leadRemaining(t);
+  const days = engineDaysToShip(t);
+  const plan = t.toolStatus === 'Shipped'
+    ? (remaining.length ? `Complete Lead / Admin closeout (${remaining.length} remaining).` : 'Review the tool for archive.')
+    : days < 0 ? 'Confirm the revised ship date with the driver.'
+    : t.toolStatus === 'Packing' && shippingProgress(t) === 100 ? 'Confirm shipment.'
+    : ['Packing', 'Powered Down'].includes(t.toolStatus) ? shippingStep(t)
+    : tasks[0]?.text || nextStepLabel(t);
+  const details = [
+    ['Assessment', signal.reason],
+    ['Next action', plan === 'TBD' ? 'Review the tool record.' : plan],
+    ['FI / Micro Schedule', fi + '% / ' + micro + '%'],
+  ];
+  if (t.toolStatus !== 'Shipped') details.push(['Ship date', t.shipDate ? fmtDate(t.shipDate) : 'Not recorded']);
+  return `<div class="cc54-well live-brain-detail"><dl>${details.map(([label,value]) =>
+    `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div>`;
 }
 
 function liveReadinessSummary(t,signal){
@@ -1944,7 +1942,7 @@ function v11ToolCard(towerLayout=false){
   const sectionUpdate=(label,fields)=>`<button type="button" class="c11-update cc78-section-update" ${fields}>${label} →</button>`;
   const quickField=key=>`data-quick-field="${key}" data-quick-tool="${toolId}"`;
   const latestStatusCard=towerLayout
-    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${liveSystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
+    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
     : `<div class="c11-status-card cc44-daily-status clickable" ${quickField('latestStatus')} role="button" tabindex="0" aria-label="Update latest daily system status for ${toolId}"><span class="label">${esc(alias)} LATEST SYSTEM STATUS</span>${cc44DailySystemStatus(t)}</div>`;
   const leadNotesCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan ${towerLayout?'cc78-editable-card':'clickable'}" ${towerLayout?'':`${quickField('leadNotes')} role="button" tabindex="0"`}><span class="label">${towerLayout?'LEAD NOTES / REMINDERS':esc(alias)+' LEAD NOTES / REMINDERS'}</span><div class="${towerLayout?'cc54-well cc79-notes':'c11-lines'}">${esc(t.notes||'No lead notes entered.')}</div>${towerLayout?sectionUpdate('UPDATE LEAD NOTES',quickField('leadNotes')):''}</div>`;
   const statusColumn=`<section class="c11-column c11-status-column">
@@ -1954,7 +1952,7 @@ function v11ToolCard(towerLayout=false){
       </section>`;
   return `<section class="c11-tool-card cc41-live-card ${towerLayout?'cc53-live cc58-live cc74-live':''}" data-universal-tool-card="${esc(t.id)}">
     <div class="c11-card-grid b1224-universal-grid ${towerLayout?'cc53-grid':'b1226-three-column'}">
-      ${towerLayout?`<section class="cc75-signal-column" aria-label="System Intelligence"><section class="cc53-tower cc55-card"><h3 class="cc74-tower-heading">SYSTEM INTELLIGENCE</h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div></section><section class="cc75-brain cc78-editable-card" aria-label="Command Center Brain"><h3 class="cc79-brain-title"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">COMMAND CENTER BRAIN</button></h3><span class="cc54-well">${esc(liveBrainAction(t,towerSignal,tasks))}</span>${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section></section>`:''}
+      ${towerLayout?`<section class="cc75-signal-column" aria-label="System Intelligence"><section class="cc53-tower cc55-card"><h3 class="cc74-tower-heading">SYSTEM INTELLIGENCE</h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div></section><section class="cc75-brain cc78-editable-card" aria-label="Command Center Brain"><h3 class="cc79-brain-title"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">COMMAND CENTER BRAIN</button></h3>${liveBrainContent(t,towerSignal,tasks,fi,mi)}${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section></section>`:''}
       <section class="c11-column c11-identity-column">
         ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title">TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo">${photoBadges}<img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
         ${towerLayout?'<div class="cc55-well cc55-tool-details">':''}

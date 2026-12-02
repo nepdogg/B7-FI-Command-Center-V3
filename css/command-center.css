@@ -35681,6 +35681,7 @@ html body #app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc5
 }
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badge-region>.c11-badges {
   --cc63-badge-height:clamp(32px,5.1cqh,50px);
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
   grid-auto-rows:minmax(0,var(--cc63-badge-height))!important;
   gap:2px!important;
 }
@@ -37006,9 +37007,9 @@ html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#commandCente
   height:auto!important;
 }
 
-/* Live Operations layout from the V14.0.91 design. */
+/* Live Operations metrics, packing milestones and Brain details. */
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>.cc53-grid>.c11-progress-column {
-  grid-template-rows:minmax(0,1.12fr) repeat(3,minmax(0,1fr)) minmax(0,.82fr) minmax(0,1.76fr) minmax(0,1.27fr)!important;
+  grid-template-rows:minmax(0,1.12fr) repeat(4,minmax(0,1fr)) minmax(0,1.58fr) minmax(0,1.27fr)!important;
 }
 .cc74-live .live-metric-card {
   width:100%;
@@ -37026,7 +37027,7 @@ html body #app#app#app section.cc74-live .live-metric-body {
   overflow-wrap:anywhere;
 }
 html body #app#app#app section.cc74-live .live-packing-body {
-  grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-rows:minmax(0,1fr) auto;
   align-content:stretch!important;
 }
 .cc74-live .live-packing-steps {
@@ -37059,90 +37060,23 @@ html body #app#app#app section.cc74-live .live-packing-body {
   font-size:clamp(7px,.66cqw,11px);
   white-space:nowrap;
 }
-.cc74-live .live-packing-step.done {background:var(--cc79-silver);color:#080808}
+html body #app#app#app section.cc74-live .live-packing-steps>button.live-packing-step.done {
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+}
 .cc74-live .live-packing-step:disabled {color:#bbb;cursor:default}
 .cc74-live :is(.live-packing-step,.live-metric-card):focus-visible {
   outline:2px solid #fff;
   outline-offset:-2px;
 }
-.cc74-live .live-packing-summary {
-  display:flex;
-  justify-content:space-between;
-  gap:4px;
-  color:#fff;
-  font:700 clamp(8px,.81cqw,13px)/1.1 Arial,sans-serif;
-}
-.cc74-live .live-status-content {
-  display:block;
-  gap:5px;
-  padding:5px 7px;
-  min-width:0;
-  color:#fff;
+html body #app#app#app section.cc74-live .live-brain-detail {
+  padding:6px 8px!important;
+  overflow:auto!important;
+  scrollbar-width:none;
   overflow-wrap:anywhere;
-  white-space:pre-line;
-  align-self:center;
-  max-height:100%;
+  font:400 clamp(10px,.85cqw,15px)/1.2 Arial,sans-serif;
 }
-.cc74-live .live-status-content>* {display:block;margin-bottom:5px}
-.cc74-live .live-status-content>strong {font:800 clamp(12px,1.45cqw,24px)/1.12 Arial,sans-serif}
-.cc74-live .live-status-content :is(small,div) {font:400 clamp(10px,.9cqw,14px)/1.15 Arial,sans-serif}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badge-region>.c11-badges {
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;
-  gap:3px 5px!important;
-  grid-auto-rows:minmax(0,1fr)!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge {
-  display:grid!important;
-  border:1px solid #929292!important;
-  border-radius:5px!important;
-  grid-column:auto!important;
-  grid-template-columns:minmax(0,58%) minmax(0,42%)!important;
-  align-items:stretch!important;
-  padding:0!important;
-  overflow:hidden!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge :is(.badge-face-label,.badge-face-state) {
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  min-width:0!important;
-  min-height:0!important;
-  padding:1px 4px!important;
-  margin:0!important;
-  line-height:1.05!important;
-  font-size:clamp(8px,.73cqw,12px)!important;
-  overflow-wrap:anywhere;
-  white-space:normal!important;
-  text-align:left!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-label {
-  color:#080808!important;
-  background:var(--cc79-silver)!important;
-  font-weight:800!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state {
-  color:#fff!important;
-  justify-content:flex-end!important;
-  text-align:right!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge {
-  grid-column:1/-1!important;
-  grid-template-columns:minmax(0,32%) minmax(0,68%)!important;
-  grid-template-rows:repeat(2,minmax(0,1fr))!important;
-  align-items:center!important;
-  padding:0 4px!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge>:first-child {
-  grid-column:1!important;
-  grid-row:1/3!important;
-  text-align:left!important;
-}
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc59-badges .c11-badges>button.c11-wafer-badge>:not(:first-child) {
-  grid-column:2!important;
-  line-height:1!important;
-  font-size:clamp(7px,.66cqw,11px)!important;
-  padding:0 2px!important;
-  text-align:right!important;
-}
+.cc74-live .live-brain-detail dl {display:grid;gap:5px;margin:0}
+.cc74-live .live-brain-detail dt {margin:0;font-weight:800}
+.cc74-live .live-brain-detail dd {margin:1px 0 0}
 .cc74-live .c11-reduced>span {margin-right:auto;padding-right:5px}
