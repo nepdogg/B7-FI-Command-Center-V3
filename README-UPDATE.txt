@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.102
+FI COMMAND CENTER V14.0.103
+
+Normal pages have matching navigation gaps. Live Operations gives the six
+status sections equal heights, with extra room for Packing / Shipping and
+taller progress meters. Quarter Summary bars have an inset below them.
 
 Progress bars use the V14.0.100 appearance. Quarter Summary and the
 Tools Center status counters share the silver header and dark count design.
@@ -29,4 +33,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.102 after reloading.
+Keep existing assets and confirm V14.0.103 after reloading.

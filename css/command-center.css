@@ -35390,6 +35390,7 @@ html body #app#app section.c11-tool-card.cc41-live-card.cc58-live>.cc53-grid>.cc
 :root {
   --cc67-page-width:1560px;
   --cc89-section-gap:6px;
+  --cc103-nav-gap:8px;
 }
 html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame {
   box-sizing:border-box!important;
@@ -36889,7 +36890,7 @@ html body[data-raiders-center] #app#app .action-summary>.summary-box {
   border-radius:7px!important;
 }
 
-/* The measured sticky shell ends at the navigation. The workspace adds one gap. */
+/* Match the top and bottom navigation insets on every regular page. */
 html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
   margin-block:0!important;
   padding:0!important;
@@ -36907,7 +36908,7 @@ html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell#stickyShell
 }
 html body:not(.presentation-mode):not(.screenshot-mode) .app-frame>#stickyShell#stickyShell>nav#mainNav {
   margin:0!important;
-  padding:var(--cc89-section-gap) var(--cc89-section-gap) 0!important;
+  padding:var(--cc103-nav-gap) var(--cc89-section-gap) 0!important;
   gap:var(--cc89-section-gap)!important;
   border:0!important;
 }
@@ -36921,7 +36922,7 @@ html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell#stickyShell
 html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell {
   box-sizing:border-box!important;
   margin:0!important;
-  padding:var(--cc89-section-gap) var(--cc89-section-gap) 0!important;
+  padding:var(--cc103-nav-gap) var(--cc89-section-gap) 0!important;
 }
 html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell>#app#app {
   display:flex!important;
@@ -37009,7 +37010,7 @@ html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#commandCente
 
 /* Live Operations metrics, packing milestones and Brain details. */
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>.cc53-grid>.c11-progress-column {
-  grid-template-rows:minmax(0,1.12fr) repeat(4,minmax(0,1fr)) minmax(0,1.58fr) minmax(0,1.27fr)!important;
+  grid-template-rows:repeat(5,minmax(0,1fr)) minmax(0,1.97fr) minmax(0,1fr)!important;
 }
 .cc74-live .live-metric-card {
   width:100%;
@@ -37029,6 +37030,8 @@ html body #app#app#app section.cc74-live .live-metric-body {
 html body #app#app#app section.cc74-live .live-packing-body {
   grid-template-rows:minmax(0,1fr) auto;
   align-content:stretch!important;
+  gap:9px!important;
+  padding:5px 7px 7px!important;
 }
 .cc74-live .live-packing-steps {
   display:grid;
@@ -37600,4 +37603,41 @@ html body #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badg
 html body #app#app#app .summary-grid>.quarter-status-badge:is(:hover,:focus-visible) {
   border-color:#eee!important;
   box-shadow:inset 0 0 0 1px #eee!important;
+}
+
+/* Give the Live Operations meters more room without changing their fill treatment. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .cc54-meter-well>.c11-progress-track {
+  --cc103-meter-height:clamp(17px,2dvh,23px);
+  height:var(--cc103-meter-height)!important;
+  min-height:var(--cc103-meter-height)!important;
+  max-height:var(--cc103-meter-height)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-packing-body>.c11-progress-track {
+  --cc103-meter-height:clamp(19px,2.2dvh,25px);
+}
+
+/* Inset the existing Quarter Summary bars and labels from their panel edges. */
+html body #app#app#app .cc84-presentation-overview .cc82-countdown-well>.hero-progress {
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0 3px 6px!important;
+  background:transparent!important;
+}
+html body #app#app#app .cc84-presentation-overview .cc82-countdown-well>.hero-progress>.track {
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+}
+html body #app#app#app .quarter-summary-master .family-cell.family-progress {
+  box-sizing:border-box!important;
+  align-items:stretch!important;
+  padding:5px 7px 6px!important;
+}
+html body #app#app#app .quarter-summary-master .family-progress>.track.labeled-track {
+  align-self:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
 }
