@@ -1,8 +1,9 @@
-FI COMMAND CENTER V14.0.98
+FI COMMAND CENTER V14.0.99
 
-All Tools and the quarter-filtered Tool Center use the Hybrid mini tool card,
-three across at desktop widths. Each card has an Update Tool Status button.
-The family jump links retain their position in the compact grid.
+All Tools and quarter-filtered Tool Center cards are grouped by type. Each
+Raiders-style divider shows the live In FI, Shipped, Packing and Not in FI
+counts for that type. The Hybrid card grid still fits three across at desktop
+widths within each tool type.
 
 Quarter Summary counts, hover labels and shipped photo markings use current
 tool records for the selected quarter. Quarter-close snapshots remain in Archive.
@@ -19,4 +20,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.98 after reloading.
+Keep existing assets and confirm V14.0.99 after reloading.

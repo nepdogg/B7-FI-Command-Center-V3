@@ -30553,8 +30553,8 @@ html body #app .fleet-badges{display:grid!important;grid-template-columns:repeat
 /* Targeted repair: stable status bars and tool type jump navigation */
 html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell .status-stack{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:100px!important;grid-auto-rows:100px!important;height:100px!important;min-height:100px!important;max-height:100px!important;align-items:stretch!important;gap:8px!important;box-sizing:border-box!important}
 html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell .status-stack>.status-bar{height:100px!important;min-height:100px!important;max-height:100px!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
-html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px;padding:10px;border:1px solid #357b9b;border-radius:8px;background:#0e263a}
-html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a{color:#fff;text-decoration:none;font-weight:750;font-size:12px;padding:8px 12px;border:1px solid #2ba4ce;border-radius:6px;background:#174663}
+html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px;padding:10px;border:1px solid #888;border-radius:8px;background:var(--cc79-dark)}
+html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a{color:#fff;text-decoration:none;font-weight:750;font-size:12px;padding:8px 12px;border:1px solid #aaa;border-radius:6px;background:var(--cc79-dark)}
 html body[data-center="operations"][data-sub="tools"] #app .fleet-family{scroll-margin-top:225px}
 html body[data-center="operations"][data-sub="tools"] #app .fleet-card-grid{align-items:start!important}
 
@@ -37301,3 +37301,56 @@ html body #app .fleet-compact-grid .fleet-compact-update {
 }
 .fleet-compact-grid .fleet-compact-update:hover {filter:brightness(1.15)}
 .fleet-compact-grid .fleet-compact-update:focus-visible {outline:2px solid #fff;outline-offset:2px}
+
+
+/* Black and brushed silver fleet navigation and tool-type sections. */
+html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a:is(:hover,:focus-visible) {
+  background:var(--cc79-silver);
+  color:#080808;
+}
+.fleet-type-section {
+  min-width:0;
+  scroll-margin-top:calc(var(--sticky-shell-height,150px) + 10px);
+}
+.fleet-type-divider {
+  display:grid;
+  grid-template-columns:minmax(140px,1fr) minmax(270px,420px);
+  align-items:center;
+  gap:8px;
+  padding:6px 8px;
+  border:1px solid #999;
+  border-radius:7px;
+  background:var(--cc79-silver);
+  color:#080808;
+}
+.fleet-type-divider>h2 {
+  margin:0;
+  color:#080808;
+  font:900 clamp(13px,1.2vw,18px)/1.12 Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.fleet-type-counts {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+  margin:0;
+}
+.fleet-type-counts>div {
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  gap:2px;
+  min-width:0;
+  min-height:38px;
+  padding:3px 2px;
+  border:1px solid #8a8a8a;
+  border-radius:5px;
+  background:var(--cc79-dark);
+  color:#fff;
+  text-align:center;
+}
+.fleet-type-counts dt {font:800 10px/1.1 Arial,sans-serif}
+.fleet-type-counts dd {margin:0;font:900 16px/1 Arial,sans-serif}
+@media (max-width:600px) {
+  .fleet-type-divider {grid-template-columns:minmax(0,1fr)}
+}
