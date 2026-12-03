@@ -37177,3 +37177,127 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   margin:0!important;
   cursor:default!important;
 }
+
+/* Tool Center uses the Hybrid card in a flowing fleet grid. */
+.fleet-compact-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-block:8px 16px;
+}
+.fleet-compact-grid>.v9-empty {grid-column:1/-1}
+@media (max-width:1050px) {
+  .fleet-compact-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px) {
+  .fleet-compact-grid {grid-template-columns:minmax(0,1fr)}
+}
+.fleet-compact-grid>.b139-mini-card {
+  display:grid;
+  grid-template-columns:minmax(0,22%) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  gap:4px;
+  min-width:0;
+  height:auto;
+  padding:4px;
+  margin:0;
+  color:#fff;
+  scroll-margin-top:calc(var(--sticky-shell-height,150px) + 10px);
+  cursor:pointer;
+}
+.fleet-compact-grid .cc62-mini-tower {
+  display:grid;
+  grid-template-rows:25px minmax(0,1fr);
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.fleet-compact-grid .cc62-mini-tower>div {
+  position:relative;
+  min-height:0;
+}
+.fleet-compact-grid .cc62-mini-tower .b1229-tower {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+}
+.fleet-compact-grid .cc62-mini-tower :is(.b1229-tower,svg) {
+  min-width:0;
+  min-height:0;
+}
+.fleet-compact-grid .cc62-mini-tower svg {display:block;width:100%;height:100%}
+.fleet-compact-grid .cc62-mini-content {
+  display:grid;
+  grid-template-rows:25px clamp(115px,15vw,230px) auto 23px 23px;
+  gap:3px;
+  min-width:0;
+}
+.fleet-compact-grid .b1312-mini-media,
+.fleet-compact-grid .b139-mini-photo {
+  display:grid;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+.fleet-compact-grid .b139-mini-photo>img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:contain;
+}
+.fleet-compact-grid :is(.b139-mini-head,.b139-mini-info) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px;
+  min-width:0;
+}
+.fleet-compact-grid .b139-mini-info>div {
+  display:grid;
+  grid-template-columns:minmax(0,49%) minmax(0,1fr);
+  align-items:center;
+  gap:2px;
+  min-height:24px;
+  min-width:0;
+  padding:1px 3px;
+  font:700 clamp(8px,.72vw,11px)/1.05 Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.fleet-compact-grid .b139-mini-info>div>strong {text-align:right}
+.fleet-compact-grid :is(.b139-mini-card,.cc62-mini-tower,.b139-mini-head>span,.b139-mini-photo,.b139-mini-info>div,.cc47-mini-process,.cc47-mini-carry) {
+  box-sizing:border-box;
+  border:1px solid transparent;
+  border-radius:5px;
+  background:var(--cc79-dark) padding-box,var(--cc79-silver) border-box;
+}
+.fleet-compact-grid :is(.cc62-mini-tower>strong,.b139-mini-head>*,.cc47-mini-process,.cc47-mini-carry,.fleet-compact-update) {
+  display:grid;
+  place-items:center;
+  padding:2px 3px;
+  min-width:0;
+  min-height:0;
+  text-align:center;
+  font:900 clamp(8px,.8vw,13px)/1.05 Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.fleet-compact-grid :is(.cc62-mini-tower>strong,.b139-mini-head>strong) {
+  border-radius:5px;
+  background:var(--cc79-silver);
+  color:#080808;
+}
+html body #app .fleet-compact-grid .fleet-compact-update {
+  grid-column:1/-1;
+  min-height:27px;
+  border:1px solid #aaa;
+  border-radius:5px;
+  background:var(--cc79-silver);
+  color:#080808;
+  cursor:pointer;
+}
+.fleet-compact-grid .fleet-compact-update:hover {filter:brightness(1.15)}
+.fleet-compact-grid .fleet-compact-update:focus-visible {outline:2px solid #fff;outline-offset:2px}

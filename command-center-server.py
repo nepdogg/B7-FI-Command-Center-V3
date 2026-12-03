@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 import webbrowser
 
-VERSION = '14.0.96'
+VERSION = '14.0.98'
 ROOT = Path(__file__).resolve().parent
 URL = 'http://localhost:5500/'
 REQUIRED = ('index.html', 'css/command-center.css', 'js/command-center.js',
@@ -22,7 +22,7 @@ LOG_ROOT = Path(os.environ.get('LOCALAPPDATA') or
                 os.environ.get('XDG_STATE_HOME') or (Path.home() / '.local' / 'state'))
 LOG_DIR = LOG_ROOT / 'B7-FI-Command-Center' / 'logs'
 LOG_LOCK = threading.Lock()
-LOG_EVENTS = {'APP_START', 'LOCAL_SAVE', 'LOCAL_SAVE_FAILED', 'LIST_SAVE_PENDING',
+LOG_EVENTS = {'APP_START', 'ACTION_ATTEMPT', 'APP_ERROR', 'LOCAL_SAVE', 'LOCAL_SAVE_FAILED', 'LIST_SAVE_PENDING',
               'LIST_SAVE_START', 'LIST_SAVE_VERIFIED', 'LIST_SAVE_PAUSED',
               'LIST_HTTP_ERROR', 'LIST_TIMEOUT', 'LIST_TRANSPORT_ERROR',
               'LIST_CONNECTED', 'LIST_CHANGES_RECEIVED', 'LIST_CONNECT_FAILED',
