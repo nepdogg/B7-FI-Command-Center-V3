@@ -37558,8 +37558,8 @@ html body[data-center=cycle] #app#app :is(.cycle-health,.cycle-time-frame .b752-
   border-color:#999!important;
 }
 
-/* Quarter Summary status tiles use the Tool Badge header and value treatment. */
-html body #app#app#app .summary-grid>.quarter-status-badge {
+/* Quarter Summary and Tools status tiles share the Tool Badge treatment. */
+html body #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge) {
   display:grid!important;
   grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(0,52%) minmax(0,1fr);
@@ -37572,7 +37572,7 @@ html body #app#app#app .summary-grid>.quarter-status-badge {
   box-shadow:none!important;
   overflow:hidden!important;
 }
-html body #app#app#app .summary-grid>.quarter-status-badge>:is(span,b) {
+html body #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge)>:is(span,b,dt,dd) {
   display:grid!important;
   place-items:center;
   min-width:0;
@@ -37584,14 +37584,14 @@ html body #app#app#app .summary-grid>.quarter-status-badge>:is(span,b) {
   text-align:center!important;
   text-shadow:none!important;
 }
-html body #app#app#app .summary-grid>.quarter-status-badge>span {
+html body #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge)>:is(span,dt) {
   background:var(--cc79-silver)!important;
   color:#080808!important;
   -webkit-text-fill-color:#080808!important;
   font:900 clamp(8px,.73vw,13px)/1 Arial,sans-serif!important;
   overflow-wrap:anywhere;
 }
-html body #app#app#app .summary-grid>.quarter-status-badge>b {
+html body #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge)>:is(b,dd) {
   background:var(--cc79-dark)!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
@@ -37600,75 +37600,4 @@ html body #app#app#app .summary-grid>.quarter-status-badge>b {
 html body #app#app#app .summary-grid>.quarter-status-badge:is(:hover,:focus-visible) {
   border-color:#eee!important;
   box-shadow:inset 0 0 0 1px #eee!important;
-}
-
-/* High-contrast Raiders meters. Zero keeps a dark track and 100% fills it. */
-html body #app#app#app :is(.track,.c11-progress-track,.v10-progress-track,.cc-brain-track,.v9-track,.quarter-progress-meter) {
-  background:#222!important;
-  border:1px solid #767676!important;
-  box-sizing:border-box;
-  box-shadow:none!important;
-  overflow:hidden!important;
-}
-html body #app#app#app :is(.track,.c11-progress-track,.v10-progress-track,.cc-brain-track,.v9-track,.quarter-progress-meter)>:is(.fill,i:not([aria-hidden])) {
-  background:#e0e0e0!important;
-  border:0!important;
-  min-width:0!important;
-  border-radius:0!important;
-  filter:none!important;
-  mask:none!important;
-  -webkit-mask:none!important;
-  box-shadow:inset -1px 0 #b0b0b0!important;
-}
-html body #app#app#app .track>span,
-html body #app#app#app .track>span span {
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-  -webkit-text-stroke:1px #151515!important;
-  paint-order:stroke fill;
-  text-shadow:0 1px 2px #000!important;
-}
-
-/* Keep Quarter Summary numbers above the meter on a consistently dark surface. */
-html body #app#app#app :is(.hero-progress,.family-cell.family-progress):has(>.quarter-progress-panel) {
-  background:#111!important;
-  box-shadow:none!important;
-}
-.quarter-progress-panel {
-  display:grid;
-  grid-template-rows:minmax(0,1fr) clamp(6px,.8dvh,11px);
-  align-content:center;
-  gap:3px;
-  width:100%;
-  min-width:0;
-  box-sizing:border-box;
-  padding:3px 5px;
-}
-.hero-progress>.quarter-progress-panel {height:100%;min-height:24px}
-.family-progress>.quarter-progress-panel {min-height:26px}
-.quarter-progress-caption {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-width:0;
-  text-align:center;
-  color:#fff;
-  font:900 clamp(9px,.9vw,15px)/1.05 Arial,sans-serif;
-}
-.quarter-progress-caption:has(>span+span)>span {flex:1;min-width:0}
-.quarter-progress-caption>span+span {border-left:1px solid #777;padding-left:4px}
-.quarter-progress-meter {width:100%;height:100%;border-radius:2px}
-.quarter-progress-meter>i {display:block;height:100%}
-html body #app#app#app :is(.hero-progress,.family-progress)>.quarter-progress-panel {
-  background:#111!important;
-  background-image:none!important;
-  box-shadow:none!important;
-  border:0!important;
-  filter:none!important;
-}
-html body #app#app#app .quarter-progress-caption>span {
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-  overflow-wrap:anywhere;
 }
