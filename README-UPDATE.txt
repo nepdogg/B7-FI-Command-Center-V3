@@ -1,4 +1,10 @@
-FI COMMAND CENTER V14.0.99
+FI COMMAND CENTER V14.0.100
+
+Intelligence Center hosts the three automatic status bars, fleet insights
+and operational attention queues. Shipping Center has photo icons, corrected
+monthly and timeline graphs, and an editable Actual Ship Date.
+Archive, Administration, Shipping and Cycle Time use Raiders styling.
+The Tool Type dropdown is the shortcut for the grouped All Tools page.
 
 All Tools and quarter-filtered Tool Center cards are grouped by type. Each
 Raiders-style divider shows the live In FI, Shipped, Packing and Not in FI
@@ -20,4 +26,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.99 after reloading.
+Keep existing assets and confirm V14.0.100 after reloading.

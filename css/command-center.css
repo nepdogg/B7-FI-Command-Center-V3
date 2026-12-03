@@ -37354,3 +37354,206 @@ html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a:i
 @media (max-width:600px) {
   .fleet-type-divider {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Restore the Intelligence displays inside Brain Overview. */
+.intelligence-notices {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:8px 0;
+}
+.intel-notice {
+  min-width:0;
+  border:1px solid #999;
+  border-radius:7px;
+  background:var(--cc79-dark);
+  color:#fff;
+  overflow:hidden;
+}
+.intel-notice h2 {
+  margin:0;
+  padding:6px 8px;
+  background:var(--cc79-silver);
+  color:#080808;
+  font:900 14px/1.1 Arial,sans-serif;
+}
+.intel-notice-message {padding:9px 8px;overflow-wrap:anywhere}
+.intel-notice details {padding:0 8px 8px}
+.intel-notice summary {cursor:pointer;color:#ddd}
+.intel-notice ul {margin:8px 0 0;padding-left:18px}
+.intel-notice li {padding:2px 0;overflow-wrap:anywhere}
+.intel-notice li[data-critical=true] b {color:#fff;text-decoration:underline}
+html body[data-center=intelligence] #app#app :is(.modern-fleet-intel,.mfi-widget,.pipeline-grid>div,.intel-row,.focus-panel .focus-item) {
+  border-color:#888!important;
+  background:var(--cc79-dark)!important;
+  color:#eee!important;
+  box-shadow:none!important;
+}
+html body[data-center=intelligence] #app#app .modern-fleet-intel {
+  display:grid;
+  gap:7px;
+  grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+  margin:8px 0;
+}
+html body[data-center=intelligence] #app#app .mfi-title {grid-column:1/-1}
+html body[data-center=intelligence] #app#app :is(.mfi-title,.mfi-widget-title) {
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+}
+html body[data-center=intelligence] #app#app :is(.pipeline-grid>div,.cycle-health-mini>div) {
+  display:grid;
+  text-align:center;
+  gap:2px;
+}
+html body[data-center=intelligence] #app#app .intel-row {width:100%}
+html body[data-center=intelligence] #app#app :is(.pulse-row,.cycle-health-mini,.intel-empty,.focus-panel .focus-column-head) * {
+  color:#eee!important;
+}
+html body[data-center=intelligence] #app#app .pulse-ring {background:conic-gradient(#ddd var(--p),#555 0)!important}
+
+/* Neutralize the remaining legacy cards and controls in these four centers. */
+html body[data-raiders-center]:is([data-center=archive],[data-center=admin],[data-center=shipping],[data-center=cycle])
+:is(#app#app,#modal#modal) :is(
+  .quarter-archive-card,.quarter-archive-result,.archive-search-results,.archive-quarter,
+  .b782-archive-field,.b782-archive-controls,.search-entry,.search-result-group,.search-result-card,
+  .b7-admin-index-grid>a,.admin-mode-box,.mode-banner,.brain-diagnostic>span,
+  .mystery-admin-card,.tool-photo-admin-card,.tool-photo-preview,.cycle-average-grid>div,
+  .verify-summary>div,.verify-tool-card,.verify-fields>*,.shipping-state,.milestone-pill,
+  .b7-center-heading,.shipping-edit-table,.b782-chart-card,.b782-tool-row,
+  .b782-stage-buttons button,.b752-cycle-chart,.b752-cycle-item
+) {
+  background:var(--cc79-dark)!important;
+  border-color:#929292!important;
+  color:#f2f2f2!important;
+  -webkit-text-fill-color:#f2f2f2!important;
+  box-shadow:none!important;
+}
+html body[data-raiders-center]:is([data-center=archive],[data-center=admin],[data-center=shipping],[data-center=cycle])
+:is(#app#app,#modal#modal) :is(
+  .quarter-archive-result,.verify-summary b,.verify-summary span,.verify-tool-card span,
+  .verify-ok,.brain-diagnostic>b,.admin-mode-box h3,.mystery-admin-card h3,
+  .tool-photo-admin-card h3,.b782-chart-card p,.b782-tool-row small,.b782-tool-row em,
+  .b752-reference span,.b752-cycle-value,.cycle-time-frame .cycle-status,.archive-quarter p
+) {
+  color:#efefef!important;
+  -webkit-text-fill-color:#efefef!important;
+}
+html body[data-raiders-center][data-center=admin] #app#app .b7-admin-index-grid>a:is(:hover,:focus-visible),
+html body[data-raiders-center][data-center=shipping] #app#app .b782-stage-buttons button.selected {
+  background:var(--cc79-silver)!important;
+  border-color:#ccc!important;
+  color:#080808!important;
+  -webkit-text-fill-color:#080808!important;
+  outline-color:#eee!important;
+}
+html body[data-raiders-center][data-center=shipping] #app#app .b782-stage-buttons button.selected>* {
+  color:#080808!important;
+  -webkit-text-fill-color:#080808!important;
+}
+html body[data-center=admin] #mu-panel {
+  background:#101010!important;
+  border-color:#aaa!important;
+  color:#eee!important;
+}
+html body[data-center=admin] #mu-panel :is(.mu-status,.mu-meta>div,.mu-check,.mu-btn,.mu-table :is(th,td,input)) {
+  background:#202020!important;
+  border-color:#888!important;
+  color:#eee!important;
+}
+html body[data-center=admin] #mu-panel :is(.mu-note,.mu-user,.mu-pass,.mu-warn) {color:#ddd!important}
+
+/* Quarter Summary-style shipping photo icons. */
+html body[data-center=shipping] #app .shipping-tool-fleet {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  padding-top:5px;
+}
+html body[data-center=shipping] #app .shipping-tool-fleet>.family-tool-icon {
+  position:relative;
+  width:66px;
+  height:53px;
+  padding:3px;
+  border:1px solid #999;
+  border-radius:5px;
+  background:#101010!important;
+}
+html body[data-center=shipping] #app .shipping-tool-fleet img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+html body[data-center=shipping] #app .shipping-tool-fleet .family-tool-x {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* Match the graph scale to its plotted height and the time axis to its rows. */
+html body[data-center=shipping] #app#app .shipping-monthly-chart {
+  grid-template-columns:32px minmax(0,1fr);
+  padding-top:20px;
+}
+html body[data-center=shipping] #app#app .shipping-monthly-chart .b782-y-axis {
+  position:relative;
+  padding-bottom:27px;
+  transform:translateY(-6px);
+}
+html body[data-center=shipping] #app#app .shipping-monthly-chart .b782-pair {
+  background:repeating-linear-gradient(to top,#ffffff2e 0 1px,transparent 1px calc(100% / var(--shipping-ticks)))!important;
+}
+html body[data-center=shipping] #app#app .b782-column[style="height:0%"] {min-height:0}
+html body[data-center=shipping] #app#app :is(.b782-time-axis,.b782-tool-row) {
+  grid-template-columns:minmax(120px,190px) minmax(0,1fr) minmax(65px,95px);
+  gap:10px;
+  padding-inline:9px;
+}
+html body[data-center=shipping] #app#app .b782-time-axis>div {
+  display:block;
+  position:relative;
+  min-height:14px;
+}
+html body[data-center=shipping] #app#app .b782-time-axis b {
+  position:absolute;
+  font-size:9px;
+  white-space:nowrap;
+  transform:translateX(-50%);
+}
+html body[data-center=shipping] #app#app .b782-time-axis b:first-child {transform:none}
+html body[data-center=shipping] #app#app .shipping-timeline-guide {
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:#666;
+}
+html body[data-center=shipping] #app#app .b782-marker {background:#999!important;z-index:1}
+html body[data-center=shipping] #app#app .b782-actual {background:#fff!important;z-index:2}
+html body[data-center=cycle] #app#app :is(.b752-cycle-plot,.b752-cycle-bar-area) {
+  background:repeating-linear-gradient(to top,#171717 0 44px,#555 45px 46px)!important;
+}
+html body[data-center=cycle] #app#app .b752-cycle-bar.within {background:#b2b2b2!important}
+html body[data-center=cycle] #app#app .b752-cycle-bar.approaching {background:#e7e7e7!important}
+html body[data-center=cycle] #app#app .b752-cycle-bar.over {
+  background:repeating-linear-gradient(135deg,#dedede 0 4px,#565656 4px 8px)!important;
+}
+html body[data-center=cycle] #app#app :is(.b752-tool-target,.b752-reference) {border-color:#c0c0c0!important}
+@media(max-width:760px) {
+  .intelligence-notices {grid-template-columns:minmax(0,1fr)}
+  html body[data-center=shipping] #app#app :is(.b782-time-axis,.b782-tool-row) {
+    grid-template-columns:minmax(85px,120px) minmax(0,1fr) 58px;
+    gap:5px;
+  }
+  html body[data-center=shipping] #app#app .b782-time-axis b:nth-child(even) {display:none}
+}
+.intelligence-fleet {display:flex;flex-wrap:wrap;gap:6px}
+.intelligence-fleet>.family-tool-icon {width:68px;height:54px;background:#101010}
+.intelligence-fleet>.family-tool-icon img {width:100%;height:100%;object-fit:contain}
+html body[data-center=intelligence] #app#app .focus-panel {height:auto}
+html body[data-center=cycle] #app#app :is(.cycle-health,.cycle-time-frame .b752-legend,.b752-kpi) {
+  color:#efefef!important;
+  -webkit-text-fill-color:#efefef!important;
+  border-color:#999!important;
+}
