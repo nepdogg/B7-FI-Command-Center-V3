@@ -37010,7 +37010,7 @@ html body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#commandCente
 
 /* Live Operations metrics, packing milestones and Brain details. */
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>.cc53-grid>.c11-progress-column {
-  grid-template-rows:repeat(5,minmax(0,1fr)) minmax(0,1.97fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1.45fr) repeat(4,minmax(0,1fr)) minmax(0,1.52fr) minmax(0,1fr)!important;
 }
 .cc74-live .live-metric-card {
   width:100%;
@@ -37039,35 +37039,8 @@ html body #app#app#app section.cc74-live .live-packing-body {
   gap:3px;
   min-height:0;
 }
-.cc74-live .live-packing-step {
-  display:grid;
-  align-content:center;
-  justify-items:center;
-  gap:2px;
-  min-width:0;
-  min-height:0;
-  padding:2px 1px;
-  border:1px solid #a3a3a3;
-  border-radius:6px;
-  background:#080808;
-  color:#fff;
-  font:700 clamp(8px,.78cqw,13px)/1.05 'Arial Narrow',Arial,sans-serif;
-  cursor:pointer;
-}
-.cc74-live .live-packing-step>b {
-  max-width:100%;
-  overflow-wrap:anywhere;
-  text-align:center;
-}
-.cc74-live .live-packing-step>small {
-  font-size:clamp(7px,.66cqw,11px);
-  white-space:nowrap;
-}
-html body #app#app#app section.cc74-live .live-packing-steps>button.live-packing-step.done {
-  background:var(--cc79-silver)!important;
-  color:#080808!important;
-}
-.cc74-live .live-packing-step:disabled {color:#bbb;cursor:default}
+.cc74-live .live-packing-step {min-width:0;min-height:0;cursor:pointer}
+.cc74-live .live-packing-step:disabled {cursor:default}
 .cc74-live :is(.live-packing-step,.live-metric-card):focus-visible {
   outline:2px solid #fff;
   outline-offset:-2px;
@@ -37085,7 +37058,7 @@ html body #app#app#app section.cc74-live .live-brain-detail {
 .cc74-live .c11-reduced>span {margin-right:auto;padding-right:5px}
 
 /* Tool Badges use the same silver title and dark well as the Live Operations sections. */
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button) {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button, .live-packing-steps>button.live-packing-step) {
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
   grid-template-rows:minmax(0,43%) minmax(0,1fr)!important;
@@ -37097,7 +37070,7 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   background:var(--cc79-silver)!important;
   overflow:hidden!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>* {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button, .live-packing-steps>button.live-packing-step)>* {
   display:block!important;
   grid-column:1/-1!important;
   width:100%!important;
@@ -37114,13 +37087,13 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   overflow:hidden!important;
   font:800 clamp(8px,.68cqw,11px)/1.05 Arial,sans-serif!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>:first-child {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button, .live-packing-steps>button.live-packing-step)>:first-child {
   grid-row:1!important;
   background:var(--cc79-silver)!important;
   color:#080808!important;
   text-align:left!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button)>:not(:first-child) {
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button, .live-packing-steps>button.live-packing-step)>:not(:first-child) {
   grid-row:2!important;
   background:var(--cc79-dark)!important;
   color:#fff!important;
@@ -37640,4 +37613,20 @@ html body #app#app#app .quarter-summary-master .family-progress>.track.labeled-t
   min-height:0!important;
   max-height:none!important;
   margin:0!important;
+}
+
+/* Shipping milestones share the Tool Badge frame and reserve a line for the status. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-packing-steps>button.live-packing-step {
+  box-sizing:border-box!important;
+  grid-template-rows:minmax(0,42%) minmax(0,1fr)!important;
+  text-shadow:none!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-packing-steps>button.live-packing-step>* {
+  padding-inline:2px!important;
+  font-size:clamp(7.5px,.63vw,11px)!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-packing-steps>button.live-packing-step.done>small {
+  background:#303030!important;
 }
