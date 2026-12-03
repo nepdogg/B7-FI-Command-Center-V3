@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.100
+FI COMMAND CENTER V14.0.101
+
+Quarter Summary status boxes match Tool Badges. Progress bars use a
+charcoal track and a solid silver fill. Quarter Summary captions sit above
+the meter so they stay readable at every progress value.
 
 Intelligence Center hosts the three automatic status bars, fleet insights
 and operational attention queues. Shipping Center has photo icons, corrected
@@ -26,4 +30,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.100 after reloading.
+Keep existing assets and confirm V14.0.101 after reloading.
