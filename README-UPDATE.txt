@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.113
+FI COMMAND CENTER V14.0.114
+
+The center header status strip has its own silver background so it remains
+legible above the inset KLA logo well.
 
 The three header panels use the Ship Countdown silver frame and inset dark
 well. Titles and connection text share a measured single-line size.
@@ -61,4 +64,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.113 after reloading.
+Keep existing assets and confirm V14.0.114 after reloading.

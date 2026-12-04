@@ -37852,7 +37852,7 @@ html body #stickyShell#stickyShell#stickyShell header.section-style-header>#head
   padding:0!important;
   border:1px solid #bcbcbc!important;
   border-radius:8px!important;
-  background:var(--cc79-dark)!important;
+  background:#c8c8c8!important;
   box-shadow:none!important;
 }
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip {
@@ -37982,7 +37982,7 @@ html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42
 html body #stickyShell#stickyShell#stickyShell>header.section-style-header {
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
 }
-html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,#headerModeCenter#headerModeCenter,.prototype-header-right) {
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,#headerModeCenter#headerModeCenter.prototype-header-center,.prototype-header-right) {
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
   grid-template-rows:clamp(23px,3.1dvh,32px) minmax(0,1fr)!important;
@@ -37990,7 +37990,8 @@ html body #stickyShell#stickyShell#stickyShell>header.section-style-header>secti
   align-items:stretch!important;
   border:1px solid #c8c8c8!important;
   border-radius:8px!important;
-  background:var(--cc79-silver)!important;
+  background-color:#c8c8c8!important;
+  background-image:var(--cc79-silver)!important;
 }
 html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.header-section-title,
 html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip {
@@ -38031,4 +38032,12 @@ html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42
   white-space:nowrap!important;
   overflow-wrap:normal!important;
   font-size:var(--v1408-title-size,clamp(9px,1.55vw,27px))!important;
+}
+
+/* Give the status its own silver paint so its contrast is independent of the logo well. */
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter.prototype-header-center>.header-connection-strip {
+  background-color:#c8c8c8!important;
+  background-image:var(--cc79-silver)!important;
+  color:#080808!important;
+  border-radius:5px 5px 0 0!important;
 }
