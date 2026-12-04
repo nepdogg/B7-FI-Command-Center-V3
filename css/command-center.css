@@ -37734,8 +37734,8 @@ html body #stickyShell#stickyShell#stickyShell header.section-style-header .cc42
   max-width:51px!important;
   min-height:0!important;
 }
-.section-style-header .prototype-header-left .cc42-header-title>img {grid-area:1/1}
-.section-style-header .prototype-header-right .cc42-header-title>img {grid-area:1/3}
+.section-style-header .cc42-header-title>img:first-child {grid-area:1/1}
+.section-style-header .cc42-header-title>img:last-child {grid-area:1/3}
 @media (max-width:760px) {
   html body #stickyShell#stickyShell#stickyShell header.section-style-header>.prototype-header-right {min-width:0!important}
   html body #stickyShell#stickyShell#stickyShell header.section-style-header #headerModeCenter>.header-section-title {

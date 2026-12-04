@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.116
+FI COMMAND CENTER V14.0.117
+
+The left and right header panels each use matching Raiders shields on
+both sides of their centered text.
 
 Bold text is the default throughout. System Intelligence uses a static
 heading and an Update System Intelligence button. The normal Quarter
@@ -70,4 +73,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.116 after reloading.
+Keep existing assets and confirm V14.0.117 after reloading.
