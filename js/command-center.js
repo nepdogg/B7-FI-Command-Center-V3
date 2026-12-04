@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.104', BUILD='20261202-V14.0.104-SHIPPING-BADGES';
+const VERSION='14.0.109', BUILD='20261203-V14.0.109-STATUS-AND-TYPE';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -682,7 +682,7 @@ function setToolStatus(t,value){
 }
 function shippingProgress(t){if(t.toolStatus==='Shipped')return 100;if(t.toolStatus!=='Packing')return 0;let c=t.shipping?.completed||{},steps=shippingKeys(t).map(x=>x[0]),done=steps.filter(k=>!!c[k]).length;return Math.round(done/steps.length*100)}
 function shippingStep(t){if(t.toolStatus==='Shipped')return 'SHIPPED';if(['OPI','OI','FI','Engineering'].includes(t.toolStatus))return 'PACKING NOT STARTED';if(t.toolStatus==='Powered Down')return 'READY TO START PACKING';let c=t.shipping?.completed||{};for(let [k,label] of shippingKeys(t))if(!c[k])return label;return t.toolStatus==='Packing'?'FINAL PACKING':'PACKING NOT STARTED'}
-function shippingLabel(t){if(t.toolStatus==='Shipped')return{label:'SHIPPED',css:'shipped'};if(t.toolStatus==='Packing')return{label:'PACKING ACTIVE',css:'active'};if(t.toolStatus==='Powered Down')return{label:'POWERED DOWN',css:'testing'};if(['OPI','OI'].includes(t.toolStatus))return{label:'WAITING FI',css:'waiting'};return{label:'IN FI',css:'testing'}}
+function shippingLabel(t){if(t.toolStatus==='Shipped')return{label:'SHIPPED',css:'shipped'};if(t.toolStatus==='Packing')return{label:'PACKING ACTIVE',css:'active'};if(t.toolStatus==='Powered Down')return{label:'POWERED DOWN',css:'testing'};if(['OPI','OI'].includes(t.toolStatus))return{label:'NOT IN FI',css:'waiting'};return{label:'IN FI',css:'testing'}}
 function toolTone(t,pf){if(t.toolStatus==='Shipped')return 'shipped';if(t.toolStatus==='Packing')return 'packing';if(t.toolStatus==='Powered Down')return 'infi';if(['OPI','OI'].includes(t.toolStatus))return 'waiting';if(t.ncs.some(n=>String(n.state||n.status||'').toLowerCase()==='escalated'&&n.blocking))return 'critical';if(pf==='BEHIND')return 'behind';if(pf==='AHEAD')return 'ahead';return 'infi'}
 function cardProgress(name,p,color,step){return `<div class="card-progress"><label><span>${name}</span></label><div class="track labeled-track"><div class="fill ${color}" style="width:${p}%"></div><span>${p}% COMPLETE</span></div><small class="card-step">${esc(step)}</small></div>`}
 function quarterChoices(){let m=String(state.quarter).match(/^CY(\d{2})Q([1-4])$/);if(!m)return[state.quarter];let y=Number(m[1]),q=Number(m[2]),arr=[];for(let d=-2;d<=2;d++){let nq=q+d,ny=y;while(nq<1){nq+=4;ny--}while(nq>4){nq-=4;ny++}arr.push(`CY${String(ny).padStart(2,'0')}Q${nq}`)}return[...new Set(arr)]}
@@ -737,13 +737,26 @@ function familyImage(t){
 }
 function individualToolPhoto(t){return String(t?.toolPhoto||'').trim()}
 function normalizeConsolidatedRoute(){if(route.center==='update'){route.center='operations';if(!['tools','tool','daily'].includes(route.sub))route.sub='tools'}if(route.center==='operations'&&(!route.sub||(route.sub==='hybrid'&&!document.body.classList.contains('presentation-mode'))))route.sub='live'}
-function cc42SetPageTitle(value){const panel=document.getElementById('pageTitle');if(!panel)return;let title=panel.querySelector('.b1241-quarter-title');if(!title||!panel.querySelector('.cc42-header-title')){const box=document.createElement('div');box.className='cc42-header-title';box.innerHTML='<span class="b1241-quarter-title"></span><img class="b1241-right-logo" src="assets/raiders-header-logo.webp" alt="Raiders logo">';const existing=panel.querySelector('.cc41-header-alert-slot');panel.replaceChildren(box);if(existing)panel.appendChild(existing);title=box.querySelector('.b1241-quarter-title');}title.textContent=value;}
+function cc42SetPageTitle(centerName){
+  const quarter = document.getElementById('headerQuarter');
+  const page = document.querySelector('#pageTitle .b1241-quarter-title');
+  const operationsPages = {
+    live: 'LIVE OPERATIONS', summary: 'QUARTER SUMMARY', tools: 'ALL TOOLS',
+    hybrid: 'HYBRID PRESENTATION', daily: 'UPDATE COMMAND CENTER', archive: 'TOOL ARCHIVE',
+  };
+  if (quarter) quarter.textContent = state.quarter;
+  if (!page) return;
+  const sub = route.sub || 'live';
+  let title = route.center === 'operations' ? operationsPages[sub] : SUB[route.center]?.find(([key]) => key === sub)?.[1];
+  if (route.center === 'operations' && sub === 'tool') title = route.toolId === 'new' ? 'ADD TOOL' : `TOOL STATUS · ${route.toolId}`;
+  page.textContent = title || centerName;
+}
 function setTheme(){let [name,color,rgb]=THEMES[route.center]||THEMES.operations;
   const live=route.center==='operations'&&(!route.sub||route.sub==='live');
   const raiders=!live&&!document.body.classList.contains('presentation-mode');
   if(raiders){color='#bcbcbc';rgb='188,188,188'}
   document.body.toggleAttribute('data-raiders-center',raiders);
-  document.body.dataset.center=route.center;document.body.dataset.sub=route.sub||'';document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--accent-rgb',rgb);let title=`${name} — ${state.quarter}`;if(route.center==='operations'&&route.sub==='tool'){if(route.toolId==='new')title=`ADD TOOL — ${state.quarter}`;else{let t=(draft&&String(draft.id)===String(route.toolId))?draft:state.tools.find(x=>x.id===route.toolId);title=`${route.toolId}${t?.codename?` — ${String(t.codename).toUpperCase()}`:''} — ${state.quarter}`}}cc42SetPageTitle(title);document.title=`B7 FI Command Center V${VERSION}`;{let versionLabel=document.querySelector('#versionLabel');if(versionLabel)versionLabel.textContent=`V${VERSION}`;}let envLabel=document.querySelector('#environmentLabel');if(envLabel)envLabel.textContent=`DATA: ${state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':String(state.environment||'PRODUCTION').toUpperCase()}`;window.B7Shared?.updateFooter?.(state.environment)}
+  document.body.dataset.center=route.center;document.body.dataset.sub=route.sub||'';document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--accent-rgb',rgb);cc42SetPageTitle(name);document.title=`B7 FI Command Center V${VERSION}`;{let versionLabel=document.querySelector('#versionLabel');if(versionLabel)versionLabel.textContent=`V${VERSION}`;}let envLabel=document.querySelector('#environmentLabel');if(envLabel)envLabel.textContent=`DATA: ${state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':String(state.environment||'PRODUCTION').toUpperCase()}`;window.B7Shared?.updateFooter?.(state.environment)}
 function toolTypeName(tool){return String(tool.codename||tool.family||'').trim()||'Unknown'}
 function toolTypeAnchor(name){return 'tool-family-'+encodeURIComponent(name.toLowerCase()).replace(/%/g,'_')}
 function toolTypeFamiliesForCurrentView(){
@@ -891,7 +904,20 @@ function enhanceSectionWorkspaces(){
       const keyFor=(x,i)=>{let h=(x.querySelector('h2')?.textContent||'').toUpperCase();if(h.includes('MODE'))return'system';if(h.includes('QUARTER PLANNING')||h.includes('ACTIVE QUARTER'))return'quarter';if(h.includes('BRAIN'))return'rules';if(h.includes('MYSTERY'))return'mystery';if(h.includes('PHOTO'))return'photos';if(h.includes('INTEGRITY'))return'diagnostics';return'other'};
       panels.forEach((x,i)=>x.dataset.adminSection=keyFor(x,i));const defs=[['system','SYSTEM / DATA'],['quarter','QUARTER / CYCLE'],['rules','BRAIN / RULES'],['mystery','MYSTERY BOXES'],['photos','TOOL PHOTOS'],['diagnostics','DIAGNOSTICS'],['other','OTHER']].filter(([k])=>panels.some(x=>x.dataset.adminSection===k));if(!defs.some(x=>x[0]===adminSectionKey))adminSectionKey=defs[0]?.[0]||'system';
       const shell=document.createElement('div');shell.className='admin-section-workspace section-workspace';const nav=document.createElement('aside');nav.className='section-workspace-nav';nav.innerHTML=defs.map(([k,l])=>`<button type="button" data-admin-section-button="${k}" class="${k===adminSectionKey?'active':''}">${l}</button>`).join('');const body=document.createElement('div');body.className='section-workspace-body';panels.forEach(x=>body.appendChild(x));shell.append(nav,body);document.querySelector('#app').appendChild(shell);
-      const show=k=>{adminSectionKey=k;body.querySelectorAll('[data-admin-section]').forEach(x=>x.hidden=x.dataset.adminSection!==k);nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.adminSectionButton===k));};show(adminSectionKey);nav.addEventListener('click',e=>{const b=e.target.closest('[data-admin-section-button]');if(b)show(b.dataset.adminSectionButton)});
+      const show=k=>{adminSectionKey=k;body.querySelectorAll('[data-admin-section]').forEach(x=>x.hidden=x.dataset.adminSection!==k);nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.adminSectionButton===k));};show(adminSectionKey);
+      nav.addEventListener('click',e=>{const b=e.target.closest('[data-admin-section-button]');if(b)show(b.dataset.adminSectionButton)});
+      body.addEventListener('click', event=>{
+        const link=event.target.closest('.b7-admin-index-grid a[href^="#"]');
+        if(!link)return;
+        const panel=document.getElementById(link.hash.slice(1));
+        if(!panel?.dataset.adminSection)return;
+        event.preventDefault();
+        show(panel.dataset.adminSection);
+        const heading=panel.querySelector('h2')||panel;
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+        panel.scrollIntoView({block:'nearest'});
+      });
     }
   }
 }
@@ -1029,7 +1055,7 @@ function quarterPanel(q=summaryViewQuarter(),gridOnly=false){
       ${box('summary-pulled',`PULLED INTO ${q}`,pulled,pulled>0,'pulled')}
       ${box('summary-pushed','PUSHED OUT',pushed,pushed>0,'pushed')}
       ${box('summary-planned',`UPDATED ${q} TOOLS`,updated,base>0,'planned')}
-      ${box('status-waiting','WAITING FI',c('Waiting'),true,'waiting')}
+      ${box('status-waiting','NOT IN FI',c('Waiting'),true,'waiting')}
       ${box('status-infi','IN FI',a.filter(t=>fiSummaryStatus(t)==='In FI').length,true,'infi')}
       ${box('status-packing','PACKING',c('Packing'),true,'packing')}
       ${box('status-shipped','SHIPPED',sh,true,'shipped')}
@@ -1066,7 +1092,7 @@ function quarterStatusToolSet(key,q=summaryViewQuarter()){
   if(key==='shipped')return a.filter(t=>fiSummaryStatus(t)==='Shipped');
   return [];
 }
-function quarterStatusDrilldownTitle(key,q=summaryViewQuarter()){let m={quarter:`${q} TOOLS`,pulled:`PULLED INTO ${q}`,pushed:'PUSHED OUT',planned:`UPDATED ${q} TOOLS`,waiting:'WAITING FI',infi:'IN FI',packing:'PACKING',shipped:'SHIPPED'};return m[key]||'TOOLS'}
+function quarterStatusDrilldownTitle(key,q=summaryViewQuarter()){let m={quarter:`${q} TOOLS`,pulled:`PULLED INTO ${q}`,pushed:'PUSHED OUT',planned:`UPDATED ${q} TOOLS`,waiting:'NOT IN FI',infi:'IN FI',packing:'PACKING',shipped:'SHIPPED'};return m[key]||'TOOLS'}
 function quarterStatusDrilldown(key,q=summaryViewQuarter()){
   let tools=quarterStatusToolSet(key,q),title=quarterStatusDrilldownTitle(key,q),base=Number(state.config?.plannedCount)||0,pulled=quarterStatusToolSet('pulled',q).length,pushed=quarterStatusToolSet('pushed',q).length,updated=base>0?Math.max(0,base+pulled-pushed):0;
   let note=key==='planned'&&base>0&&updated!==tools.length?`<div class="status-drilldown-note">UPDATED PLAN COUNT: <b>${updated}</b> · CURRENT ${q} TOOL RECORDS: <b>${tools.length}</b></div>`:'';
@@ -1092,7 +1118,7 @@ function presentationQuarterPanel(){
       ${box('summary-pulled',`PULLED INTO ${state.quarter}`,pulled,pulled>0,'pulled')}
       ${box('summary-pushed','PUSHED OUT',pushed,pushed>0,'pushed')}
       ${box('summary-planned',`UPDATED ${state.quarter} TOOLS`,updated,base>0,'planned')}
-      ${box('status-waiting','WAITING FI',c('Waiting'),true,'waiting')}
+      ${box('status-waiting','NOT IN FI',c('Waiting'),true,'waiting')}
       ${box('status-infi','IN FI',a.filter(t=>fiSummaryStatus(t)==='In FI').length,true,'infi')}
       ${box('status-packing','PACKING',c('Packing'),true,'packing')}
       ${box('status-shipped','SHIPPED',sh,true,'shipped')}
@@ -1165,7 +1191,7 @@ function toolPhotoIcon(t,detail=''){
   const attrs=t.toolStatus==='Archived'?'data-archived-tool':'data-tool';
   return `<button type="button" class="family-tool-icon ${shipped?'is-shipped':''}" ${attrs}="${esc(t.id)}" title="${esc(label)}" aria-label="Open ${esc(label)}"><img src="${esc(img)}" alt="">${shipped?'<span class="family-tool-x" aria-hidden="true">×</span>':''}</button>`;
 }
-function familyPanel(q=summaryViewQuarter()){let rows=familyNames(q).map(f=>{let a=summaryTools(q).filter(t=>String(t.codename||'').toLowerCase()===f.toLowerCase()),c=s=>a.filter(t=>fiSummaryStatus(t)===s).length,p=a.length?Math.round(c('Shipped')/a.length*100):0,ok=a.length&&p===100;let fleet=a.map(t=>toolPhotoIcon(t)).join('');return `<div class="family-matrix"><div class="family-cell name"><span>${esc(f).toUpperCase()}</span><div class="family-tool-fleet" style="--fleet-count:${a.length}">${fleet}</div></div><div class="family-cell family-total">${a.length}</div><div class="family-cell status-waiting">${c('Waiting')}</div><div class="family-cell status-infi">${a.filter(t=>fiSummaryStatus(t)==='In FI').length}</div><div class="family-cell status-packing">${c('Packing')}</div><div class="family-cell status-shipped">${c('Shipped')}</div><div class="family-cell family-progress"><div class="track labeled-track"><div class="fill green" style="width:${p}%"></div><span>${c('Shipped')} OF ${a.length} SHIPPED</span></div></div><button type="button" class="reveal-btn ${ok?'unlocked':'locked'}" data-reveal="${esc(f)}" data-reveal-quarter="${esc(q)}" title="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}" aria-label="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}">${ok?'🎁':'🔒'}</button></div>`}).join('');return `<section class="panel family-panel-v526"><div class="family-matrix header"><b>SYSTEM</b><b>TOTAL</b><b>WAITING FI</b><b>IN FI</b><b>PACKING</b><b>SHIPPED</b><b>SHIPPING PROGRESS</b><b>REVEAL</b></div><div class="family-rows-scroll">${rows||'<p class="muted">No active tool families.</p>'}</div></section>`}
+function familyPanel(q=summaryViewQuarter()){let rows=familyNames(q).map(f=>{let a=summaryTools(q).filter(t=>String(t.codename||'').toLowerCase()===f.toLowerCase()),c=s=>a.filter(t=>fiSummaryStatus(t)===s).length,p=a.length?Math.round(c('Shipped')/a.length*100):0,ok=a.length&&p===100;let fleet=a.map(t=>toolPhotoIcon(t)).join('');return `<div class="family-matrix"><div class="family-cell name"><span>${esc(f).toUpperCase()}</span><div class="family-tool-fleet" style="--fleet-count:${a.length}">${fleet}</div></div><div class="family-cell family-total">${a.length}</div><div class="family-cell status-waiting">${c('Waiting')}</div><div class="family-cell status-infi">${a.filter(t=>fiSummaryStatus(t)==='In FI').length}</div><div class="family-cell status-packing">${c('Packing')}</div><div class="family-cell status-shipped">${c('Shipped')}</div><div class="family-cell family-progress"><div class="track labeled-track"><div class="fill green" style="width:${p}%"></div><span>${c('Shipped')} OF ${a.length} SHIPPED</span></div></div><button type="button" class="reveal-btn ${ok?'unlocked':'locked'}" data-reveal="${esc(f)}" data-reveal-quarter="${esc(q)}" title="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}" aria-label="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}">${ok?'🎁':'🔒'}</button></div>`}).join('');return `<section class="panel family-panel-v526"><div class="family-matrix header"><b>SYSTEM</b><b>TOTAL</b><b>NOT IN FI</b><b>IN FI</b><b>PACKING</b><b>SHIPPED</b><b>SHIPPING PROGRESS</b><b>REVEAL</b></div><div class="family-rows-scroll">${rows||'<p class="muted">No active tool families.</p>'}</div></section>`}
 function statusSnapshot(){let d=fmtDate(today()),views=[{name:`SYSTEM STATUS · ${d}`,source:['status','weekday'],html:`<div class="snapshot-scroll snapshot-status">${snapshotDisplay(statusEmail('Weekday'))}</div>`},{name:`SYSTEM PRIORITIES · ${d}`,source:['priority','weekday'],html:`<div class="snapshot-scroll">${snapshotDisplay(priorityView('weekday',false))}</div>`},{name:`SYSTEM SHIPPING SCHEDULE · ${d}`,source:['shipping','home'],html:`<div class="snapshot-scroll">${snapshotDisplay(shippingView(true))}</div>`},{name:`SYSTEMS REQUIRING ATTENTION · ${d}`,source:['action','open'],html:`<div class="snapshot-scroll snapshot-focus">${snapshotDisplay(operationalFocus())}</div>`},{name:'',hideTitle:true,source:['operations','summary'],html:`<div class="snapshot-scroll snapshot-quarter-summary">${snapshotDisplay(quarterSummaryView(false,state.quarter))}</div>`},{name:`FI CYCLE TIME STATUS · ${d}`,source:['cycle','home'],html:`<div class="snapshot-scroll snapshot-cycle">${cycleTimeView()}</div>`}];snapshotIndex=((snapshotIndex%views.length)+views.length)%views.length;let v=views[snapshotIndex],clickable=Array.isArray(v.source);return `<section class="panel snapshot-panel ${clickable?'snapshot-source':'snapshot-static'}">${clickable?`<button class="snapshot-source-button" data-source-center="${v.source[0]}" data-source-sub="${v.source[1]}" title="Open source center">↗</button>`:''}${v.hideTitle?'':`<div class="snapshot-title">${esc(v.name)}</div>`}<div class="snapshot-body ${v.hideTitle?'snapshot-body-no-title':''}">${v.html}</div></section>`}
 function cycleAverageDays(t){return Math.max(0,Number(state.config?.cycleAverages?.[t.codename])||0)}
 function daysBetween(a,b=today()){if(!a)return 0;let x=new Date(a+'T12:00:00'),y=new Date((b||today())+'T12:00:00');if(isNaN(x)||isNaN(y))return 0;return Math.max(0,Math.floor((y-x)/86400000))}
@@ -1594,7 +1620,7 @@ function toolCard(t){return liveToolCard(t)}
 function toolsDashboard(){
   const q=toolViewQuarter(),visible=q==='ALL'?nonArchivedTools():toolsForQuarter(q);
   const rank=commandCenterPriorityRanks();
-  const phases=[['In FI','IN FI'],['Shipped','SHIPPED'],['Packing','PACKING'],['Waiting','NOT IN FI']];
+  const phases=[['Waiting','NOT IN FI'],['In FI','IN FI'],['Packing','PACKING'],['Shipped','SHIPPED']];
   const totals=new Map(phases.map(([phase])=>[phase,0]));
   const groups=new Map();
   for(const tool of visible){
@@ -1751,8 +1777,8 @@ function shippingCenterTools(){
 }
 function shippingView(operationsMode=false){
   let a=operationsMode?dailyOrderedTools():shippingCenterTools(),waiting=a.filter(t=>['Waiting','In FI'].includes(fiSummaryStatus(t))),packing=a.filter(t=>fiSummaryStatus(t)==='Packing'),shipped=a.filter(t=>fiSummaryStatus(t)==='Shipped');
-  const flow=operationsMode?'':`<div class="v10-shipping-flow">${[['WAITING / IN FI',waiting],['PACKING',packing],['SHIPPED',shipped]].map(([label,tools],index)=>`${index?'<i aria-hidden="true">→</i>':''}<section><header>${label} <b>${tools.length}</b></header><div class="shipping-tool-fleet">${tools.map(t=>toolPhotoIcon(t,shipCountdown(t).big)).join('')||'<p>None</p>'}</div></section>`).join('')}</div>`;
-  return `${operationsMode?'':centerPageTitle(centerQuarter('shipping')+' FI SHIPPING CENTER')}${operationsMode?'':b752ShippingGraphs(a)}${flow}<div class="b7-center-heading"><h2>SHIPPING CONTROL · TOOL STATUS</h2><p>Tool status, packing handoffs and next shipping action. Select a tool to inspect or update its record.</p></div><section class="panel shipping-frame"><table class="data-table shipping-overview"><thead><tr><th>Tool</th><th>Model</th><th>FI Status</th><th>Ship Date</th><th>Shipping Status</th><th>Shipping Progress</th><th>Packing Progress</th>${operationsMode?'':'<th>Notes</th><th>Update</th>'}</tr></thead><tbody>${a.map(t=>{const displayed=fiSummaryStatus(t)==='Shipped'?{...t,toolStatus:'Shipped'}:t;let p=shippingProgress(displayed),ss=shippingLabel(displayed),enabled=t.toolStatus==='Packing';return `<tr class="clickrow" ${t.toolStatus==='Archived'?'data-archived-tool':'data-tool'}="${esc(t.id)}"><td><b>${esc(t.id)}</b></td><td>${esc(t.model)}</td><td>${esc(t.toolStatus)}</td><td>${esc(shipDayDate(t.shipDate)||'—')}</td><td><span class="shipping-state ${ss.css}">${ss.label}</span></td><td>${['WAITING FI','IN FI','POWERED DOWN'].includes(ss.label)?(t.toolStatus==='Powered Down'?'0%':'—'):`<div class="track"><div class="fill green" style="width:${p}%"></div><span class="bar-value">${p}% COMPLETE</span></div>`}</td><td><div class="milestone-strip">${packingMilestoneSummary(t)}</div></td>${operationsMode?'':`<td class="shipping-notes-cell" title="${esc(t.shipping?.notes||'')}">${esc(t.shipping?.notes||'—')}</td><td>${enabled?`<button class="btn handoff-open" data-handoffs="${esc(t.id)}">UPDATE PROGRESS</button>`:`<span class="muted">${esc(shippingStep(t))}</span>`}</td>`}</tr>`}).join('')}</tbody></table></section>`;
+  const flow=operationsMode?'':`<div class="v10-shipping-flow">${[['BEFORE PACKING',waiting],['PACKING',packing],['SHIPPED',shipped]].map(([label,tools],index)=>`${index?'<i aria-hidden="true">→</i>':''}<section><header>${label} <b>${tools.length}</b></header><div class="shipping-tool-fleet">${tools.map(t=>toolPhotoIcon(t,shipCountdown(t).big)).join('')||'<p>None</p>'}</div></section>`).join('')}</div>`;
+  return `${operationsMode?'':centerPageTitle(centerQuarter('shipping')+' FI SHIPPING CENTER')}${operationsMode?'':b752ShippingGraphs(a)}${flow}<div class="b7-center-heading"><h2>SHIPPING CONTROL · TOOL STATUS</h2><p>Tool status, packing handoffs and next shipping action. Select a tool to inspect or update its record.</p></div><section class="panel shipping-frame"><table class="data-table shipping-overview"><thead><tr><th>Tool</th><th>Model</th><th>FI Status</th><th>Ship Date</th><th>Shipping Status</th><th>Shipping Progress</th><th>Packing Progress</th>${operationsMode?'':'<th>Notes</th><th>Update</th>'}</tr></thead><tbody>${a.map(t=>{const displayed=fiSummaryStatus(t)==='Shipped'?{...t,toolStatus:'Shipped'}:t;let p=shippingProgress(displayed),ss=shippingLabel(displayed),enabled=t.toolStatus==='Packing';return `<tr class="clickrow" ${t.toolStatus==='Archived'?'data-archived-tool':'data-tool'}="${esc(t.id)}"><td><b>${esc(t.id)}</b></td><td>${esc(t.model)}</td><td>${esc(t.toolStatus)}</td><td>${esc(shipDayDate(t.shipDate)||'—')}</td><td><span class="shipping-state ${ss.css}">${ss.label}</span></td><td>${['NOT IN FI','IN FI','POWERED DOWN'].includes(ss.label)?(t.toolStatus==='Powered Down'?'0%':'—'):`<div class="track"><div class="fill green" style="width:${p}%"></div><span class="bar-value">${p}% COMPLETE</span></div>`}</td><td><div class="milestone-strip">${packingMilestoneSummary(t)}</div></td>${operationsMode?'':`<td class="shipping-notes-cell" title="${esc(t.shipping?.notes||'')}">${esc(t.shipping?.notes||'—')}</td><td>${enabled?`<button class="btn handoff-open" data-handoffs="${esc(t.id)}">UPDATE PROGRESS</button>`:`<span class="muted">${esc(shippingStep(t))}</span>`}</td>`}</tr>`}).join('')}</tbody></table></section>`;
 }
 function shippingEdit(){let a=shippingCenterTools().filter(t=>t.toolStatus!=='Archived');return `<section class="panel shipping-frame"><table class="data-table shipping-edit-table"><thead><tr><th>Tool</th><th>Schedule Status</th><th>Sent</th><th>Actual Ship Date</th><th>Milestones</th><th>Notes</th></tr></thead><tbody>${a.map(t=>`<tr data-shipping="${esc(t.id)}"><td><b>${esc(t.id)}</b><br><small>${esc(t.toolStatus)}</small></td><td><select data-sf="scheduleStatus">${selectOptions(['Not Started','Created','Sent','Active','Complete'],t.shipping.scheduleStatus)}</select></td><td><select data-sf="scheduleSent">${selectOptions(['No','Yes'],t.shipping.scheduleSent?'Yes':'No')}</select></td><td><input type="date" data-sf="actualShipDate" aria-label="Actual ship date for ${esc(t.id)}" value="${esc(confirmedShipDate(t))}"></td><td><div class="shipping-milestone-editor">${shippingKeys(t).map(([k,l])=>milestoneEditor(t,k,l)).join('')}</div></td><td><textarea data-sf="notes">${esc(t.shipping.notes||'')}</textarea></td></tr>`).join('')}</tbody></table></section>`}
 function milestoneEditor(t,k,label){let c=t.shipping?.completed||{},planned=t.shipping?.[k]||'',actual=c[k]||'';return `<div class="milestone-edit-row"><label class="milestone-check"><input type="checkbox" data-ms-complete="${k}" ${actual?'checked':''}> ${esc(label)}</label><label>Planned <input type="date" data-ms-plan="${k}" value="${esc(planned)}"></label><label>Actual <input type="date" data-ms-actual="${k}" value="${esc(actual)}"></label></div>`}
@@ -1865,7 +1891,7 @@ function modernFleetIntelligence(){
   return `<aside class="modern-fleet-intel">
     <div class="mfi-title"><b>FLEET INTELLIGENCE</b><span>${esc(state.quarter)}</span></div>
     <section class="mfi-widget quarter-pulse"><div class="mfi-widget-title">QUARTER PULSE</div><div class="pulse-row"><div class="pulse-ring" style="--p:${pct}"><strong>${pct}%</strong></div><div class="pulse-copy"><b>${shipped} / ${total} SHIPPED</b><span>${carry} CARRYOVER</span><span>${Math.max(0,total-shipped)} ACTIVE / REMAINING</span><span>${esc(quarterTimeProgress(state.quarter).text)}</span></div></div></section>
-    <section class="mfi-widget"><div class="mfi-widget-title">FI PIPELINE · ALL TOOLS</div><div class="pipeline-grid"><div><b>${waiting}</b><span>WAITING FI</span></div><div><b>${inFi}</b><span>IN FI</span></div><div><b>${packing}</b><span>PACKING</span></div><div><b>${shipped}</b><span>SHIPPED</span></div></div></section>
+    <section class="mfi-widget"><div class="mfi-widget-title">FI PIPELINE · ALL TOOLS</div><div class="pipeline-grid"><div><b>${waiting}</b><span>NOT IN FI</span></div><div><b>${inFi}</b><span>IN FI</span></div><div><b>${packing}</b><span>PACKING</span></div><div><b>${shipped}</b><span>SHIPPED</span></div></div></section>
     <section class="mfi-widget"><div class="mfi-widget-title">CYCLE TIME HEALTH</div><div class="cycle-health-mini"><div><i class="good"></i>${on} On Target</div><div><i class="warn"></i>${near} Approaching</div><div><i class="bad"></i>${over} Over Target</div><strong>${cyc.length?Math.round(cyc.reduce((n,t)=>n+actualCycleDays(t),0)/cyc.length):0}<small> AVG DAYS</small></strong></div></section>
     <section class="mfi-widget"><div class="mfi-widget-title">TOP PRIORITIES <button data-go-center="priority">VIEW ALL →</button></div>${priorities.map(t=>`<button type="button" class="intel-row" data-tool="${esc(t.id)}"><b>#${esc(t.priority||'—')}</b><span>${esc(t.codename||'TOOL')} · ${esc(t.model||'')}</span><em>${esc(shipCountdown(t).big)}</em></button>`).join('')||'<div class="intel-empty">No active priorities</div>'}</section>
     <section class="mfi-widget"><div class="mfi-widget-title">UPCOMING SHIPS <button data-go-center="shipping">VIEW ALL →</button></div>${ships.map(t=>`<button type="button" class="intel-row" data-tool="${esc(t.id)}"><b>${esc(t.codename||'TOOL')}</b><span>${esc(t.model||t.id)}</span><em>${esc(fmtDate(t.shipDate))}</em></button>`).join('')||'<div class="intel-empty">No upcoming ship dates</div>'}</section>
@@ -2078,7 +2104,7 @@ function v11ToolCard(towerLayout=false){
       </section>`;
   return `<section class="c11-tool-card cc41-live-card ${towerLayout?'cc53-live cc58-live cc74-live':''}" data-universal-tool-card="${esc(t.id)}">
     <div class="c11-card-grid b1224-universal-grid ${towerLayout?'cc53-grid':'b1226-three-column'}">
-      ${towerLayout?`<section class="cc75-signal-column" aria-label="System Intelligence"><section class="cc53-tower cc55-card"><h3 class="cc74-tower-heading">SYSTEM INTELLIGENCE</h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div></section><section class="cc75-brain cc78-editable-card" aria-label="Command Center Brain"><h3 class="cc79-brain-title"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">COMMAND CENTER BRAIN</button></h3>${liveBrainContent(t,towerSignal,tasks,fi,mi)}${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section></section>`:''}
+      ${towerLayout?`<section class="cc75-signal-column system-intelligence" aria-label="System Intelligence"><h3 class="cc74-tower-heading"><button type="button" class="cc78-brain-link" data-brain-entry="${toolId}" title="Open Intelligence Center">SYSTEM INTELLIGENCE</button></h3><div class="cc77-signal-inset"><h2 class="cc64-tower-badge" style="--cc64-signal-color:${towerSignalColor(towerSignal.tone)};--cc78-label-length:${towerLabel.length}"><span class="cc79-tower-text">${esc(towerLabel)}</span></h2><div class="cc57-tower-media">${b1224Tower(t,false,false)}</div></div>${liveBrainContent(t,towerSignal,tasks,fi,mi)}${sectionUpdate('UPDATE BRAIN INPUTS',`data-tool="${toolId}" title="Edit the tool data that drives the Brain"`)}</section>`:''}
       <section class="c11-column c11-identity-column">
         ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title">TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo">${photoBadges}<img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
         ${towerLayout?'<div class="cc55-well cc55-tool-details">':''}
@@ -2187,7 +2213,7 @@ function b752ShippingGraphs(all=shippingCenterTools()){
       return [isoDate(addDays(bounds.start,offset)),b782ShippingScale==='weekly'?'WK '+(offset/7+1):fmtDate(isoDate(addDays(bounds.start,offset))).slice(0,5)];
     });
   const stageOf=t=>({Shipped:'shipped',Packing:'packing'})[fiSummaryStatus(t)]||'waiting';
-  const stages=[['all','ALL'],['waiting','WAITING / FI'],['packing','PACKING'],['shipped','SHIPPED']];
+  const stages=[['all','ALL'],['waiting','BEFORE PACKING'],['packing','PACKING'],['shipped','SHIPPED']];
   const shown=all.filter(t=>b782ShippingStage==='all'||stageOf(t)===b782ShippingStage)
     .sort((a,b)=>(plannedDate(a)||'9999').localeCompare(plannedDate(b)||'9999')||morningCompare(a,b));
   const timeline=`<div class="b782-timeline-head"><h3>INDIVIDUAL TOOL SHIPPING TIMELINE</h3><div class="b782-scales">${['daily','weekly','monthly'].map(v=>`<button type="button" class="btn ${b782ShippingScale===v?'primary':''}" aria-pressed="${b782ShippingScale===v}" data-b782-scale="${v}">${v.toUpperCase()}</button>`).join('')}</div></div>
@@ -2266,14 +2292,14 @@ function b1224Tower(t,compact=false,showBadge=true){
 function b1217CompactCard(t,{showUpdate=false}={}){
   // V13.0.12: true compact Universal Tool mini-card: tower, image, badges and identity fields.
   const p=priorityBadgeInfo(t),signal=b1217Signal(t),img=individualToolPhoto(t)||familyImage(t);
-  const fields=[['UTID',t.id],['TOOL TYPE',t.codename],['MODEL',t.model],['CUSTOMER',t.customer],['SALES ORDER',t.salesOrder||'—'],['DRIVER',t.driver||'—'],['QUARTER',t.quarter],['SHIP DATE',t.shipDate?fmtDate(t.shipDate):'NOT RECORDED'],['FI HANDOFF DATE',t.fiHandoffDate?fmtDate(t.fiHandoffDate):'NOT RECORDED'],['FI POWERED DOWN DATE',(t.fiPoweredDownDate||t.poweredDownDate)?fmtDate(t.fiPoweredDownDate||t.poweredDownDate):'NOT RECORDED']];
+  const fields=[['UTID',t.id],['TOOL TYPE',t.codename],['MODEL',t.model],['CUSTOMER',t.customer],['SALES ORDER',t.salesOrder||'—'],['DRIVER',t.driver||'—'],['QUARTER',t.quarter],['SHIP DATE',t.shipDate?fmtDate(t.shipDate):'NOT RECORDED'],['FI HANDOFF DATE',t.fiHandoffDate?fmtDate(t.fiHandoffDate):'NOT RECORDED'],['POWERED DOWN DATE',(t.fiPoweredDownDate||t.poweredDownDate)?fmtDate(t.fiPoweredDownDate||t.poweredDownDate):'NOT RECORDED']];
   return `<article class="b139-mini-card b1312-mini-card b1223-${signal.tone}" data-photo-open-tool="${esc(t.id)}" title="${esc(t.id)} — ${esc(signal.text)}">
     <section class="cc62-mini-tower" aria-label="Signal tower"><strong>${esc(signal.tone==='off'?'POWERED OFF':signal.text)}</strong><div>${b1224Tower(t,true,false)}</div></section>
     <div class="cc62-mini-content">
-    <div class="b139-mini-head"><span>#${esc(p.rank||t.priority||'—')} PRIORITY</span><strong>${esc(String(t.alias||'NO ALIAS').toUpperCase())}</strong></div>
+    <div class="b139-mini-head"><div class="compact-tool-badge"><span>PRIORITY</span><strong>#${esc(p.rank||t.priority||'—')}</strong></div><div class="compact-tool-badge"><span>ALIAS</span><strong>${esc(String(t.alias||'NO ALIAS').toUpperCase())}</strong></div></div>
     <div class="b1312-mini-media"><div class="b139-mini-photo"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div>
-    <div class="b139-mini-info">${fields.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(String(value||'—'))}</strong></div>`).join('')}</div>
-    <div class="cc47-mini-process">${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</div>
+    <div class="b139-mini-info">${fields.map(([label,value])=>`<div class="compact-tool-badge" title="${esc(label)} — ${esc(value||'—')}"><span>${esc(label)}</span><strong>${esc(String(value||'—'))}</strong></div>`).join('')}</div>
+    <div class="cc47-mini-process compact-tool-badge"><span>FI PROCESS</span><strong>${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</strong></div>
     <div class="cc47-mini-carry">${isCarryoverTool(t)?'⚠ QUARTER CARRYOVER — SHIP ASAP ⚠':''}</div>
     </div>
     ${showUpdate?`<button type="button" class="fleet-compact-update" data-tool="${esc(t.id)}" aria-label="Update tool status for ${esc(t.id)}">UPDATE TOOL STATUS →</button>`:''}
@@ -3357,7 +3383,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.104 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.109 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{try{await connect();await loadItems()}catch(error){console.warn('List diagnostics:',error)}};p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
 }
@@ -3517,7 +3543,28 @@ function parseToolData(it){
 function isToolRow(it){const title=titleOf(it);return !title.startsWith(ACTIVITY_PREFIX)&&!title.startsWith(PRESENCE_PREFIX)&&!!parseToolData(it)}
 function toolIdFromRow(it){const d=parseToolData(it);return d?String(d.id):''}
 function requireToolDataColumn(){let c=col(TOOL_DATA_LABEL);if(!c||c.readOnly)throw new Error('ONE-ROW SCHEMA REQUIRED — Add a Microsoft List column named “Tool Data” with type Multiple lines of text, then reconnect. V7.6.8 will not create chunk rows.');return c}
-async function refreshAllItems(){let all=[],path=`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items?$expand=fields&$top=200`;while(path){let d=await graph(path.replace(CFG.graph,''));all.push(...(d.value||[]));path=d['@odata.nextLink']||''}items=all;return items}
+let verifiedSettingsRead=null;
+async function refreshAllItems(){
+  const all=[];
+  let path=`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items?$expand=fields&$top=200`;
+  while(path){
+    const data=await graph(path.replace(CFG.graph,''));
+    all.push(...(data.value||[]));
+    path=data['@odata.nextLink']||'';
+  }
+  items=all;
+  const cached=verifiedSettingsRead;
+  if(cached&&cached.listId===list.id&&cached.siteId===site.id&&cached.expires>Date.now()){
+    const listed=sharedMetaRow();
+    const payload=listed?metaData(listed)?.value:null;
+    if(canonicalValue(payload)===cached.previous){
+      items=[...all.filter(row=>String(row.id)!==String(cached.row.id)),cached.row];
+      return items;
+    }
+  }
+  verifiedSettingsRead=null;
+  return items;
+}
 function toolRowFields(tool){if(!validToolRecord(tool))throw new Error('SAVE BLOCKED: not a valid physical tool record.');requireToolDataColumn();let b={},cleanTool=JSON.parse(JSON.stringify(tool));delete cleanTool._sharedRowId;setField(b,'Title',TOOL_PREFIX+String(cleanTool.id));setField(b,TOOL_DATA_LABEL,JSON.stringify(cleanTool));setField(b,'UTID',cleanTool.id);setField(b,'Code Name',cleanTool.codename||'');setField(b,'FI Status',cleanTool.toolStatus||'');setField(b,'Model',cleanTool.model||'');setField(b,'Customer',cleanTool.customer||'');setField(b,'Sales Order',cleanTool.salesOrder||'');setField(b,'MFG Ship Date',cleanTool.shipDate?cleanDate(cleanTool.shipDate):null);setField(b,'Quarter',cleanTool.quarter||'');setField(b,'Family',cleanTool.family||'');setField(b,'Last Updated By',account?.username||account?.name||'');setField(b,'Revision',String((Number(tool._sharedRevision)||0)+1));return b}
 async function createRow(fields){return graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items`,{method:'POST',body:JSON.stringify({fields})})}
 async function patchRow(id,fields,etag){return graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items/${encodeURIComponent(id)}/fields`,{method:'PATCH',headers:etag?{'If-Match':etag}:{},body:JSON.stringify(fields)})}
@@ -3550,7 +3597,13 @@ function mergeSharedChanges(base,local,remote,path='record'){
 }
 const SHARED_STATE_TITLE='B7STATE:COMMAND';
 function sharedMeta(st){const out={};for(const key of ['priorities','priorityMeta','actions','references','meetings','statusRecords','alerts'])if(st?.[key]!==undefined)out[key]=st[key];if(st?.config){out.config={...st.config};for(const k of ['toolViewQuarter','summaryViewQuarter','shippingViewQuarter','cycleViewQuarter'])delete out.config[k]}return out}
-function sharedMetaRow(){return items.find(it=>titleOf(it)===SHARED_STATE_TITLE)}
+function sharedMetaRow(){
+  const rows=items.filter(it=>titleOf(it)===SHARED_STATE_TITLE);
+  return rows.sort((a,b)=>
+    (Date.parse(b.lastModifiedDateTime)||0)-(Date.parse(a.lastModifiedDateTime)||0)
+    || Number(b.id)-Number(a.id)
+  )[0];
+}
 function decodedSharedMeta(){const row=sharedMetaRow(),data=row?metaData(row):null;return data?._recordType==='commandState'?data.value:null}
 function sharedSnapshot(tools){return {...(decodedSharedMeta()||{}),environment:'SCENARIO TEST',tools}}
 function verifiesSharedChanges(base,expected,actual){
@@ -3578,18 +3631,52 @@ async function syncChangedTools(nextState,baselineState){
  const writeMeta=mergedMeta&&canonicalValue(mergedMeta)!==canonicalValue(remoteMeta);
  // Preflight all conflicts before any write; ETags guard races after the read.
  for(const w of writes){if(w.row)await patchRow(w.row.id,toolRowFields(w.tool),w.row.eTag||w.row['@odata.etag']);else await createRow(toolRowFields(w.tool));}
- if(writeMeta){const row=sharedMetaRow(),fields={};setField(fields,'Title',SHARED_STATE_TITLE);setField(fields,TOOL_DATA_LABEL,JSON.stringify({_recordType:'commandState',value:mergedMeta}));if(row)await patchRow(row.id,fields,row.eTag||row['@odata.etag']);else await createRow(fields)}
- let verified,mismatch='';
+ let settingsRowId;
+ if(writeMeta){
+   const row=sharedMetaRow(),fields={};
+   setField(fields,'Title',SHARED_STATE_TITLE);
+   setField(fields,TOOL_DATA_LABEL,JSON.stringify({_recordType:'commandState',value:mergedMeta}));
+   if(row){
+     await patchRow(row.id,fields,row.eTag||row['@odata.etag']);
+     settingsRowId=row.id;
+   }else{
+     const created=await createRow(fields);
+     settingsRowId=created?.id;
+   }
+ }
+ let verified,mismatch='',verifiedSettingsRow;
  for(let attempt=0;attempt<3;attempt++){
-   if(writes.length||writeMeta)await refreshAllItems();
+   if(writes.length)await refreshAllItems();
+   if(settingsRowId&&!verifiedSettingsRow){
+     // Read the exact item written. The collection can still contain an older copy.
+     const path=`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items/${encodeURIComponent(settingsRowId)}?$expand=fields`;
+     const row=await graph(path);
+     const payload=metaData(row);
+     const actual=payload?._recordType==='commandState'?payload.value:null;
+     if(verifiesSharedChanges(remoteMeta,mergedMeta,actual)){
+       verifiedSettingsRow=row;
+       verifiedSettingsRead={
+         listId:list.id,siteId:site.id,row,previous:canonicalValue(remoteMeta),expires:Date.now()+60000,
+       };
+     }
+   }else if(writeMeta&&!settingsRowId&&!writes.length){
+     await refreshAllItems();
+   }
+   if(verifiedSettingsRow){
+     items=[...items.filter(item=>String(item.id)!==String(verifiedSettingsRow.id)),verifiedSettingsRow];
+   }
    verified=decodeSharedTools();
    const byId=new Map(verified.map(t=>[String(t.id),t]));
    const unverified=writes.find(w=>!verifiesSharedChanges(w.remote,normal(w.tool),byId.get(String(w.tool.id))));
-   mismatch=unverified?String(unverified.tool.id):mergedMeta&&!verifiesSharedChanges(remoteMeta,mergedMeta,decodedSharedMeta())?'shared settings':'';
+   const settingsMatch=settingsRowId?Boolean(verifiedSettingsRow):verifiesSharedChanges(remoteMeta,mergedMeta,decodedSharedMeta());
+   mismatch=unverified?String(unverified.tool.id):mergedMeta&&!settingsMatch?'shared settings':'';
    if(!mismatch)break;
    if(attempt<2)await waitGraph(500*2**attempt);
  }
- if(mismatch)throw new Error('LIST READ-BACK FAILED: '+mismatch+' differs from the saved record');
+ if(mismatch){
+   if(mismatch==='shared settings')window.B7Log?.('LIST_SETTINGS_READBACK_MISMATCH',{rowId:settingsRowId||'',result:'Saved settings unavailable from List'});
+   throw Object.assign(new Error('LIST READ-BACK FAILED: '+mismatch+' differs from the saved record'),{transient:true});
+ }
  const out=sharedSnapshot(verified);lastSharedState=JSON.parse(JSON.stringify(out));lastAutoSyncSignature=toolSignature(verified)+'|'+canonicalValue(decodedSharedMeta());updateFooter('SCENARIO TEST');return out;
 }
 
@@ -3695,7 +3782,7 @@ async function deleteSharedTool(toolId){
     await refreshAllItems();
     if(items.some(it=>toolIdFromRow(it)===id && isToolRow(it)))throw new Error('Microsoft List still contains tool '+id);
     const verified=decodeSharedTools();
-    lastSharedState={environment:'SCENARIO TEST',tools:verified};
+    lastSharedState=sharedSnapshot(verified);
     lastAutoSyncSignature=toolSignature(verified);
     lastSyncSuccess=Date.now();lastSyncChange=lastSyncSuccess;
     syncState='SYNCED';updateFooter('SCENARIO TEST');
@@ -3703,7 +3790,17 @@ async function deleteSharedTool(toolId){
     return true;
   }catch(e){syncState='ERROR';updateFooter('SCENARIO TEST');status('DELETE FAILED — '+friendly(e),'err');throw e}
 }
-function metaData(it){let raw=String(itemVal(it,TOOL_DATA_LABEL)||'').trim();if(!raw)return null;try{let x=JSON.parse(raw);return x&&x._recordType?x:null}catch(e){return null}}
+function metaData(it){
+  let raw=String(itemVal(it,TOOL_DATA_LABEL)||'').trim();
+  if(raw.startsWith('<')||raw.startsWith('&')){
+    raw=new DOMParser().parseFromString(raw,'text/html').body.textContent.trim();
+  }
+  if(!raw)return null;
+  try{
+    const value=JSON.parse(raw);
+    return value?._recordType?value:null;
+  }catch{return null}
+}
 function presenceRows(){let now=Date.now();return items.map(it=>({it,data:metaData(it)})).filter(x=>x.data?._recordType==='presence'&&now-Date.parse(x.data.lastSeen||0)<300000)}
 function activityRows(){return items.map(it=>({it,data:metaData(it)})).filter(x=>x.data?._recordType==='activity').sort((a,b)=>Date.parse(b.data.at||0)-Date.parse(a.data.at||0))}
 async function publishPresence(){
@@ -3729,7 +3826,8 @@ function activeUserDetails(){return presenceRows().map(x=>x.data)}
 function activeUsers(){let n=activeUserDetails().map(x=>String(x.user||x.username||'').trim()).filter(Boolean);let me=account?String(account.name||account.username||'').trim():'';if(me&&!n.includes(me))n.unshift(me);return [...new Set(n)]}
 function setFooterStatus(txt){let e=document.querySelector('#sharedStatus');if(e)e.textContent=txt}
 function sharedKind(){return localStorage.getItem(SHARED_KIND_KEY)==='PRODUCTION'?'PRODUCTION':'TEST'}
-function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'SIGN-IN REQUIRED':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
+function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'SIGN-IN REQUIRED':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;
+if(h)h.dataset.connectionTone=!shared?'local':authRequired||connection==='offline'?'offline':connected?'connected':connecting||syncing||error||paused||connection==='retrying'?'pending':'offline';let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
 function displayUserName(n){return String(n||'').trim().replace(/\s+/g,' ')}
 function renderPresenceBadges(){
  const names=activeUsers().filter(Boolean),me=account?(account.name||account.username||''):'',others=names.filter(n=>n.toLowerCase()!==me.toLowerCase());
@@ -4093,7 +4191,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.104':label+' · V14.0.104';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.109':label+' · V14.0.109';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

@@ -1,10 +1,25 @@
-FI COMMAND CENTER V14.0.104
+FI COMMAND CENTER V14.0.109
+
+Tool type counters follow Not in FI, In FI, Packing, and Shipped.
+Raiders headings use black text, dark details use white, and footer
+actions highlight like the navigation bar.
+
+Planned count and cycle targets are verified directly against the shared
+settings row. Administration Directory links open and focus their panels.
+
+The three header cards show the app version, live List connection and
+active page below silver title strips. Live Operations combines the signal
+tower and assessment in one System Intelligence card.
+
+All Tools and Hybrid Presentation cards use Live Operations-style badges
+for Priority, Alias, tool details and FI Process.
 
 Ship Countdown is taller and Packing / Shipping is shorter. The five
 packing milestones use the Tool Badge design with silver headers and dark
 status panels.
 
-Progress bars use the V14.0.100 appearance. Quarter Summary and the
+Quarter Summary bars show a charcoal fill against a light silver track.
+Quarter Summary and the
 Tools Center status counters share the silver header and dark count design.
 
 Intelligence Center hosts the three automatic status bars, fleet insights
@@ -33,4 +48,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.104 after reloading.
+Keep existing assets and confirm V14.0.109 after reloading.
