@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.111
+FI COMMAND CENTER V14.0.112
+
+Outer header titles fit on one line and silver strips reach the top rim.
 
 Header status has black type on a clean silver strip in shared and local
 modes. The outer panels use larger mirrored shields and white titles.
@@ -56,4 +58,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.111 after reloading.
+Keep existing assets and confirm V14.0.112 after reloading.
