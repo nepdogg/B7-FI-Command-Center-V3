@@ -36835,12 +36835,12 @@ html body[data-raiders-center][data-sub=summary] #app#app .cc88-quarter-summary 
   grid-template-rows:repeat(var(--family-count,1),minmax(40px,1fr))!important;
   overflow-y:auto!important;
 }
-html body[data-raiders-center][data-sub=summary] #app#app .cc88-quarter-summary .family-matrix.header {
+html body:is([data-raiders-center],.presentation-mode)[data-center=operations][data-sub=summary] #app#app .quarter-summary-master .family-matrix.header {
   border:1px solid #c8c8c8!important;
   border-radius:5px!important;
   background:var(--cc79-silver)!important;
 }
-html body[data-raiders-center][data-sub=summary] #app#app .cc88-quarter-summary .family-matrix.header>b {
+html body:is([data-raiders-center],.presentation-mode)[data-center=operations][data-sub=summary] #app#app .quarter-summary-master .family-matrix.header>b {
   color:#080808!important;
   -webkit-text-fill-color:#080808!important;
   text-shadow:none!important;
