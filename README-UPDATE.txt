@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.115
+FI COMMAND CENTER V14.0.116
+
+Bold text is the default throughout. System Intelligence uses a static
+heading and an Update System Intelligence button. The normal Quarter
+Summary uses the full width between the header and footer gutters.
 
 Both Quarter Summary modes use the same silver tool breakdown headings.
 
@@ -66,4 +70,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.115 after reloading.
+Keep existing assets and confirm V14.0.116 after reloading.
