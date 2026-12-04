@@ -37978,33 +37978,57 @@ html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42
   }
 }
 
-/* Fill the first row to the upper rim and size text within the actual grid slot. */
-html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,.prototype-header-right) {
-  --header-strip-height:clamp(24px,3.25dvh,34px);
-  grid-template-rows:var(--header-strip-height) minmax(0,1fr)!important;
-  background:var(--cc79-silver) top/100% var(--header-strip-height) no-repeat,#080808!important;
+/* Use the Ship Countdown card's silver shell and inset dark well in the header. */
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
 }
-html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,.prototype-header-right)>.header-section-title {
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,#headerModeCenter#headerModeCenter,.prototype-header-right) {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:clamp(23px,3.1dvh,32px) minmax(0,1fr)!important;
+  padding:0 3px 3px!important;
+  align-items:stretch!important;
+  border:1px solid #c8c8c8!important;
+  border-radius:8px!important;
+  background:var(--cc79-silver)!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.header-section-title,
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip {
   align-self:stretch!important;
   justify-self:stretch!important;
+  box-sizing:border-box!important;
   width:100%!important;
   height:100%!important;
+  min-width:0!important;
   max-height:none!important;
   margin:0!important;
-  border-radius:0!important;
+  padding:0 5px!important;
+  border:0!important;
   background:transparent!important;
-  font-size:var(--v1408-title-size,clamp(10px,1.35vw,24px))!important;
-  white-space:nowrap!important;
+  flex-flow:row nowrap!important;
   overflow:hidden!important;
+  white-space:nowrap!important;
+  font:900 var(--header-shared-title-size,clamp(7px,1.15vw,20px))/1 Arial,sans-serif!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip>span {
+  flex:0 0 auto!important;
+  font:inherit!important;
+  white-space:nowrap!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.cc42-header-title,
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.kla-presence-box {
+  border:1px solid #666!important;
+  border-radius:6px!important;
+  background:linear-gradient(#141414,#080808)!important;
 }
 html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42-header-title>span {
   display:block!important;
   justify-self:stretch!important;
   width:100%!important;
   min-width:0!important;
-  text-align:center!important;
   padding:0!important;
+  text-align:center!important;
   white-space:nowrap!important;
   overflow-wrap:normal!important;
-  font-size:var(--v1408-title-size,clamp(10px,1.7vw,28px))!important;
+  font-size:var(--v1408-title-size,clamp(9px,1.55vw,27px))!important;
 }

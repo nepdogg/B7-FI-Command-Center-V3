@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.112
+FI COMMAND CENTER V14.0.113
+
+The three header panels use the Ship Countdown silver frame and inset dark
+well. Titles and connection text share a measured single-line size.
 
 Outer header titles fit on one line and silver strips reach the top rim.
 
@@ -58,4 +61,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.112 after reloading.
+Keep existing assets and confirm V14.0.113 after reloading.
