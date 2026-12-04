@@ -1,4 +1,9 @@
-FI COMMAND CENTER V14.0.109
+FI COMMAND CENTER V14.0.110
+
+The center header places live List status on silver above the KLA logo.
+Administration Center > Customize edits page and section titles, badge
+names and labels, and Signal Tower messages, lamp colors and text colors.
+Clear an override and save to restore its default.
 
 Tool type counters follow Not in FI, In FI, Packing, and Shipped.
 Raiders headings use black text, dark details use white, and footer
@@ -48,4 +53,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.109 after reloading.
+Keep existing assets and confirm V14.0.110 after reloading.
