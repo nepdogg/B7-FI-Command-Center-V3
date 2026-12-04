@@ -37924,3 +37924,56 @@ html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell#stickyShell
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>section:is(.prototype-header-left,.prototype-header-right) {
   grid-template-rows:clamp(24px,3.25dvh,34px) minmax(0,1fr)!important;
 }
+
+/* Header panels share a silver frame, compact strip and centered dark body. */
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header {
+  grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) minmax(0,1.11fr)!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section:is(.prototype-header-left,#headerModeCenter#headerModeCenter,.prototype-header-right) {
+  border:2px solid #c8c8c8!important;
+  border-radius:9px!important;
+  background:linear-gradient(#151515,#060606)!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.header-section-title {
+  border-radius:6px 6px 0 0!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip {
+  gap:clamp(2px,.32vw,6px)!important;
+  overflow:visible!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip>span {
+  display:inline!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#080808!important;
+  -webkit-text-fill-color:#080808!important;
+  font:900 min(var(--v1408-status-size,14px),1.25vw)/1.06 Arial,sans-serif!important;
+  white-space:normal!important;
+  text-shadow:none!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.cc42-header-title {
+  grid-template-columns:clamp(32px,5.1vw,82px) minmax(0,1fr) clamp(32px,5.1vw,82px)!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42-header-title>img {
+  max-width:64px!important;
+  max-height:67px!important;
+}
+html body #stickyShell#stickyShell#stickyShell>header.section-style-header .cc42-header-title>span {
+  background:transparent!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(11px,1.94vw,34px)!important;
+  text-shadow:none!important;
+}
+@media(max-width:760px) {
+  html body #stickyShell#stickyShell#stickyShell>header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip>span {
+    font-size:clamp(7px,1.45vw,11px)!important;
+  }
+  html body #stickyShell#stickyShell#stickyShell>header.section-style-header>section>.cc42-header-title {
+    grid-template-columns:clamp(14px,4vw,32px) minmax(0,1fr) clamp(14px,4vw,32px)!important;
+  }
+}

@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.110
+FI COMMAND CENTER V14.0.111
+
+Header status has black type on a clean silver strip in shared and local
+modes. The outer panels use larger mirrored shields and white titles.
 
 The center header places live List status on silver above the KLA logo.
 Administration Center > Customize edits page and section titles, badge
@@ -53,4 +56,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.110 after reloading.
+Keep existing assets and confirm V14.0.111 after reloading.
