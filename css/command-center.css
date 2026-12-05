@@ -38076,10 +38076,12 @@ html body #app#app#app .b1312-mini-card {
   grid-template-rows:minmax(0,1fr) var(--compact-update-height)!important;
 }
 html body #app#app#app .b1312-mini-card>.cc62-mini-tower {
-  grid-area:1/1!important;
+  grid-area:1/1/3/2!important;
   display:grid!important;
   container-type:inline-size;
   grid-template-rows:auto minmax(0,1fr)!important;
+  border:0!important;
+  box-shadow:none!important;
   background:#080808!important;
 }
 html body #app#app#app .b1312-mini-card .compact-tower-status {
@@ -38133,7 +38135,7 @@ html body.presentation-mode #app#app#app .b1312-mini-card {
   --compact-update-height:clamp(23px,3.6dvh,34px);
 }
 html body #app#app#app .b1312-mini-card>.fleet-compact-update {
-  grid-area:2/1/3/-1!important;
+  grid-area:2/2/3/3!important;
   width:100%!important;
   min-height:0!important;
   border:1px solid #aaa!important;
@@ -38147,3 +38149,27 @@ html body #app#app#app .b1312-mini-card>.fleet-compact-update {
 }
 .b1312-mini-card>.fleet-compact-update:hover {filter:brightness(1.16)}
 .b1312-mini-card>.fleet-compact-update:focus-visible {outline:2px solid #fff;outline-offset:2px}
+
+/* Use the same outer gutter as the header and footer at every desktop zoom. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]
+>.app-frame>.body-shell>#app#app :is(.v92-live-page,.v9-live-main,.cc58-live.cc74-live,.cc53-grid) {
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin-inline:0!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]
+#app#app#app .cc53-grid>:is(.cc75-signal-column,.c11-column),
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]
+#app#app#app .c11-status-column :is(.cc59-badges,.c11-badge-region,.c11-badges) {
+  box-sizing:border-box!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+@media (min-width:1100px) {
+  html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]
+  #app#app#app .v9-live-main>section.cc58-live.cc74-live>.cc53-grid {
+    grid-template-columns:var(--cc80-tool-columns)!important;
+  }
+}

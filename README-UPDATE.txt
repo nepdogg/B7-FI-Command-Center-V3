@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.121
+FI COMMAND CENTER V14.0.122
+
+Both compact cards move Update Tool Status under the details column
+and extend the borderless tower beside it. Live Operations sizes to
+the available viewport and shared outer gutters.
 
 All Tools and Hybrid cards have color-coded tower text, taller badges,
 and a silver Update Tool Status action on the active card.
@@ -84,4 +88,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.121 after reloading.
+Keep existing assets and confirm V14.0.122 after reloading.
