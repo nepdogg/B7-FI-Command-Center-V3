@@ -1,4 +1,12 @@
-FI COMMAND CENTER V14.0.117
+FI COMMAND CENTER V14.0.120
+
+Tool badge names are centered. Dashboard text and meters display in
+uppercase while saved values retain their original case.
+
+Six Live Operations section titles are centered in bold type.
+
+System Intelligence has a heavier heading and a bulleted detail list
+beneath the signal tower, with the divider removed.
 
 The left and right header panels each use matching Raiders shields on
 both sides of their centered text.
@@ -73,4 +81,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.117 after reloading.
+Keep existing assets and confirm V14.0.120 after reloading.

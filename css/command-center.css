@@ -37034,9 +37034,16 @@ html body #app#app#app section.cc74-live .live-brain-detail {
   overflow-wrap:anywhere;
   font:700 clamp(10px,.85cqw,15px)/1.2 Arial,sans-serif;
 }
-.cc74-live .live-brain-detail dl {display:grid;gap:5px;margin:0}
-.cc74-live .live-brain-detail dt {margin:0;font-weight:800}
-.cc74-live .live-brain-detail dd {margin:1px 0 0}
+.cc74-live .live-brain-detail ul {
+  display:grid;
+  gap:5px;
+  margin:0;
+  padding-inline-start:1.2em;
+  list-style:disc outside;
+}
+.cc74-live .live-brain-detail li {display:list-item}
+.cc74-live .live-brain-detail li>strong {display:block;font-weight:900}
+.cc74-live .live-brain-detail li>span {display:block;margin-top:1px}
 .cc74-live .c11-reduced>span {margin-right:auto;padding-right:5px}
 
 /* Tool Badges use the same silver title and dark well as the Live Operations sections. */
@@ -37073,7 +37080,7 @@ html body #app#app#app :is(section.c11-tool-card.cc41-live-card.cc58-live.cc74-l
   grid-row:1!important;
   background:var(--cc79-silver)!important;
   color:#080808!important;
-  text-align:left!important;
+  text-align:center!important;
 }
 html body #app#app#app :is(section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc71-mini-look .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced), .cc71-mini-look .cc57-photo>.b133-priority-alias>button, .live-packing-steps>button.live-packing-step), article.b139-mini-card.b1312-mini-card .compact-tool-badge)>:not(:first-child) {
   grid-row:2!important;
@@ -37757,17 +37764,23 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>
   background:var(--cc54-silver)!important;
   overflow:hidden!important;
 }
-html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .system-intelligence>.cc74-tower-heading {padding:0 7px!important}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .system-intelligence>.cc74-tower-heading {
+  padding:0 7px!important;
+  font-weight:900!important;
+}
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .system-intelligence>.cc77-signal-inset {
   border-radius:6px 6px 0 0!important;
   border-bottom:0!important;
+  background:#080808!important;
   grid-template-rows:clamp(33px,6dvh,63px) minmax(0,1fr);
 }
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .system-intelligence>.live-brain-detail {
   max-height:clamp(112px,28dvh,220px)!important;
   box-sizing:border-box!important;
   border-radius:0 0 6px 6px!important;
-  border-top:1px solid #777!important;
+  border-top:0!important;
+  background:#080808!important;
+  box-shadow:none!important;
 }
 
 /* Keep Raiders text bold and legible on both section surfaces. */
@@ -37793,7 +37806,7 @@ html body #app#app#app :is(
 }
 html body #app#app#app :is(
   .fleet-count-badge>:is(b,dd),.quarter-status-badge>b,
-  .live-brain-detail,.live-brain-detail :is(dt,dd),
+  .live-brain-detail,.live-brain-detail :is(li,strong,span),
   .intel-notice :is(.intel-notice-message,summary,li),
   .cc77-daily-status .email-subline,.cc79-notes
 ) {
@@ -38028,4 +38041,30 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live 
   font-size:clamp(8px,.86vw,12px)!important;
   line-height:1!important;
   white-space:normal!important;
+}
+
+/* Center the six Live Operations section titles within their silver strips. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live :is(
+  .system-intelligence>.cc74-tower-heading,
+  .cc44-daily-status>.label,
+  .cc58-information>.cc55-title,
+  .c11-status-card.ship>.label,
+  .c11-status-card.c11-bottom-card>.label,
+  .cc59-badges>.cc55-title
+) {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding-inline:7px!important;
+  font-weight:900!important;
+  text-align:center!important;
+}
+
+/* Keep uppercase a display treatment so saved names, notes and values retain their case. */
+html body,
+html body :where(button,input,select,textarea,option,optgroup,svg text) {
+  text-transform:uppercase;
+}
+html body #app#app#app :is(.badge-face-label,.fi-indicator-message>b,.fi-milestone-badge b,.equipment-badge>strong) {
+  text-align:center!important;
 }
