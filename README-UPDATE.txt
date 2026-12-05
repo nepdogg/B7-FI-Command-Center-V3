@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.120
+FI COMMAND CENTER V14.0.121
+
+All Tools and Hybrid cards have color-coded tower text, taller badges,
+and a silver Update Tool Status action on the active card.
 
 Tool badge names are centered. Dashboard text and meters display in
 uppercase while saved values retain their original case.
@@ -81,4 +84,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.120 after reloading.
+Keep existing assets and confirm V14.0.121 after reloading.
