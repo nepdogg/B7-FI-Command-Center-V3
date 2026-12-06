@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.124
+FI COMMAND CENTER V14.0.125
+
+Live Operations Packing / Shipping uses SUBS and ACCS badge labels.
 
 Manual List connection can recover from a silent Microsoft sign-in timeout
 using the existing interactive Microsoft sign-in window.
@@ -94,4 +96,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.124 after reloading.
+Keep existing assets and confirm V14.0.125 after reloading.
