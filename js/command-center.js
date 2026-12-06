@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.123', BUILD='20261203-V14.0.123-CENTER-SECTIONS';
+const VERSION='14.0.124', BUILD='20261203-V14.0.124-LIST-SIGN-IN';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -3491,9 +3491,13 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.123 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.124 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
- p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{try{await connect();await loadItems()}catch(error){console.warn('List diagnostics:',error)}};p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
+ p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
+  if(sessionConnect)return;
+  try{await initMsal();await authenticateList(true);await connect();await loadItems()}
+  catch(error){status('CONNECT + READ FAILED — '+friendly(error),'err')}
+ };p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
 }
 let authInit=null,authRequired=false,nextAuthCheck=0;
 function initMsal(){
@@ -3519,7 +3523,7 @@ function useAccount(value){
 }
 function isInteractionRequired(error){
   return error?.name==='InteractionRequiredAuthError'||
-    ['interaction_required','login_required','consent_required','no_account_error','no_tokens_found','refresh_token_expired'].includes(error?.errorCode);
+    ['interaction_required','login_required','consent_required','no_account_error','no_tokens_found','refresh_token_expired','monitor_window_timeout'].includes(error?.errorCode||error?.code);
 }
 function requireSignIn(cause){
   if(!authRequired)window.B7Log?.('AUTH_REQUIRED',{result:cause?.errorCode||cause?.code||'Microsoft rejected credentials'});
@@ -3533,7 +3537,7 @@ function renderChecks(){let e=document.querySelector('#mu-checks');if(!e)return;
 function pass(k){checks[k]=true;renderChecks()}
 async function signIn(){
   try{await oneClickConnect(true)}
-  catch(error){status('SIGN-IN FAILED — '+friendly(error),'err')}
+  catch(error){status('MICROSOFT LIST CONNECTION FAILED — '+friendly(error),'err')}
 }
 async function signOut(){
   try{
@@ -4018,27 +4022,37 @@ function oneClickConnect(interactive=true){
   sessionConnect=connectSession(interactive).finally(()=>{sessionConnect=null});
   return sessionConnect;
 }
+let interactiveListAuth=null;
+function authenticateList(interactive){
+  if(interactiveListAuth)return interactiveListAuth;
+  if(!interactive)return authenticateListCore(false);
+  interactiveListAuth=authenticateListCore(true).finally(()=>{interactiveListAuth=null});
+  return interactiveListAuth;
+}
+async function authenticateListCore(interactive){
+  if(!account){
+    if(interactive){
+      const result=await msalApp.loginPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
+      useAccount(result.account);
+    }else{
+      try{
+        const result=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
+        useAccount(result.account);
+      }catch(error){if(isInteractionRequired(error))throw requireSignIn(error);throw error}
+    }
+  }else{
+    try{await token()}
+    catch(error){
+      if(!interactive||error.code!=='AUTH_REQUIRED')throw error;
+      const result=await msalApp.acquireTokenPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri,account});
+      useAccount(result.account||account);
+    }
+  }
+}
 async function connectSession(interactive){
   try{
     await initMsal();
-    if(!account){
-      if(interactive){
-        const result=await msalApp.loginPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
-        useAccount(result.account);
-      }else{
-        try{
-          const result=await msalApp.ssoSilent({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
-          useAccount(result.account);
-        }catch(error){if(isInteractionRequired(error))throw requireSignIn();throw error}
-      }
-    }else{
-      try{await token()}
-      catch(error){
-        if(!interactive||error.code!=='AUTH_REQUIRED')throw error;
-        const result=await msalApp.acquireTokenPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri,account});
-        useAccount(result.account||account);
-      }
-    }
+    await authenticateList(interactive);
     window.B7Log?.('AUTH_RESTORED',{result:interactive?'KLA header or diagnostics':'silent startup'});
     localStorage.setItem(SHARED_MODE_KEY,'1');
     if(!sharedActive)setModeIdentity('shared','connecting');
@@ -4299,7 +4313,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.123':label+' · V14.0.123';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.124':label+' · V14.0.124';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
