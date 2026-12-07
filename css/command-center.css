@@ -38233,3 +38233,11 @@ html body:is([data-center=intelligence],[data-center=shipping],[data-center=cycl
   align-self:center;
   padding:4px 8px;
 }
+
+/* Keep the normal Live Operations footer immediately below the card when zoomed out. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame {
+  min-height:0!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>.body-shell {
+  flex:0 0 auto!important;
+}

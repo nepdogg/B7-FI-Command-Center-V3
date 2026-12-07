@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.125
+FI COMMAND CENTER V14.0.126
+
+Live Operations keeps its normal card proportions when the browser zooms out.
 
 Live Operations Packing / Shipping uses SUBS and ACCS badge labels.
 
@@ -96,4 +98,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.125 after reloading.
+Keep existing assets and confirm V14.0.126 after reloading.
