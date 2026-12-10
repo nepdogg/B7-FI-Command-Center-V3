@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.137
+FI COMMAND CENTER V14.0.138
+
+Live Operations now reserves real layout space for the header and navigation before fitting the entire dashboard. All four column headings remain clear.
+System Intelligence uses fixed full-width tracks for its heading, progress bar, six facts, two detail panels and update button in Live Operations and Presentation Mode. Content changes no longer resize the panel.
+No changes to automatic calculations, saved data, or Microsoft List connection logic.
 
 Update Command Center and individual Tool Status editors now open with a
 System Intelligence section containing the seven operational inputs. The
@@ -147,4 +151,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.137 after reloading.
+Keep existing assets and confirm V14.0.138 after reloading.

@@ -38863,3 +38863,101 @@ html body .tool-editor .tool-intelligence-inputs .nc-edit-row :is(.nc-desc,.nc-p
 html body .tool-editor .tool-intelligence-inputs [data-intelligence-shipped-field][hidden] {
   display:none!important;
 }
+
+/* V14.0.138: the fitted Live Operations page has an in-flow shell, not a
+   fixed-position shell with a spacer measured in already-scaled pixels. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>#stickyShell#stickyShell {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  flex:none!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>#stickyShell#stickyShell>nav#mainNav#mainNav {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>#b71808StickySpacer {
+  display:none!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>.body-shell {
+  position:relative!important;
+  inset:auto!important;
+  margin:0!important;
+  padding-top:calc(var(--cc103-nav-gap) + var(--cc138-live-clearance,0px))!important;
+  scroll-margin-top:0!important;
+}
+
+/* Both live cards have exactly one full-width intelligence track. The
+   individual text lengths must never determine the size of a grid track. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.live-unified-intelligence {
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:27px minmax(0,1fr) 24px!important;
+  grid-auto-columns:0!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.live-unified-intelligence>:is(.c11-progress-head,.live-overall-body,.live-intelligence-update) {
+  grid-column:1/-1!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence>.c11-progress-head {
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  justify-items:stretch!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence>.live-overall-body {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:14px minmax(0,1fr) minmax(0,1.1fr)!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence .live-overall-body>:is(.c11-progress-track,.live-overall-facts,.live-intelligence-detail) {
+  grid-column:1/-1!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence .live-overall-facts {
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence .live-intelligence-detail {
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence :is(.live-overall-facts,.live-intelligence-detail)>div {
+  box-sizing:border-box!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  overflow:auto!important;
+  scrollbar-width:thin;
+}
