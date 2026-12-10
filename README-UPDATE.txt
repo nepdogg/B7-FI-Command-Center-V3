@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.140
+FI COMMAND CENTER V14.0.141
+
+SIGNAL TOWER: replaced the flared pedestal with a new straight-sided, seven-band brushed steel tower and flush base. The single-line lettering now has approximately 55% more available width relative to the card, with larger glyphs. POWERED OFF remains on the unlit bottom metal cap.
+The new image is included in both the full and update packages; extract all folders when applying the update. Existing status logic, color settings, presentation layout and data are unchanged.
 
 SIGNAL TOWER: integrated one-line status lettering directly inside the active light, with white condensed letters, a dark outline, and a fixed maximum width. Powered-off tools display POWERED OFF on the metal base with all lamps unlit.
 Removed the separate status row, allowing the tower to fill its card height in Live Operations, Tool Card Presentation, All Tools and Hybrid cards. Existing lamp color, pulse/steady controls and status calculations remain unchanged.
@@ -158,4 +161,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.140 after reloading.
+Keep existing assets and confirm V14.0.141 after reloading.

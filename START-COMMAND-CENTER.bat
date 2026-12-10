@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title FI COMMAND CENTER V14.0.140 - SERVER
+title FI COMMAND CENTER V14.0.141 - SERVER
 color 0B
-echo FI COMMAND CENTER V14.0.140
+echo FI COMMAND CENTER V14.0.141
 echo URL: http://localhost:5500/
 if not exist "command-center-server.py" goto :missing
 py -3 --version >nul 2>nul

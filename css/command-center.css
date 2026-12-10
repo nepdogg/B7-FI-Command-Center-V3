@@ -39037,3 +39037,10 @@ html body #app#app#app .cc32-version-b>.cc140-lamp-message {
 html body #app#app#app .cc32-version-b>.cc140-base-message {
   filter:none!important;
 }
+
+/* V14.0.141: the new flush-base master reserves nearly the full tower width
+   for its one-line illuminated message, with a slightly stronger outline. */
+html body #app#app#app .cc32-version-b>.cc140-lamp-message {
+  stroke-width:6!important;
+  -webkit-text-fill-color:#fff!important;
+}
