@@ -1,4 +1,25 @@
-FI COMMAND CENTER V14.0.133
+FI COMMAND CENTER V14.0.137
+
+Update Command Center and individual Tool Status editors now open with a
+System Intelligence section containing the seven operational inputs. The
+existing reference fields and save paths remain accessible. The daily editor
+retains its selected section when switching UTIDs; checklist and packing
+plan controls update when the tool type or ship date changes.
+
+Live Operations combines the full-width System Intelligence and Overall Progress.
+Latest System Status and Lead Notes / Reminders occupy their original positions.
+Update System Intelligence opens a focused editor for the seven operational inputs.
+The full Tool Status editor remains available. Automatic whole-page fit is retained.
+
+Live Operations combines Latest System Status and Lead Notes / Reminders.
+The signal tower fills its own column, System Intelligence gets a separate
+section, and Overall Progress spans all four columns including priority evidence.
+Normal Live Operations applies a measured whole-page viewport fit.
+
+Live Operations combines FI Progress and Micro Schedule, moves Lead / Admin
+into Lead Notes / Reminders, and enlarges Overall Progress and the System
+Intelligence text area. Overall Progress shows FI/packing, schedule, NC status,
+and the next operational milestone. Existing fields and update controls remain.
 
 System Intelligence relies on tool type/status, ship date, official FI and Micro
 Schedule checklists, NC records and packing milestones. Other tracking fields
@@ -126,4 +147,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.133 after reloading.
+Keep existing assets and confirm V14.0.137 after reloading.

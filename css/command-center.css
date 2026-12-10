@@ -38302,3 +38302,564 @@ html body #app#app .nc-edit-row :is(.nc-desc,.nc-poa) {grid-column:span 2}
 html body #app#app .nc-edit-row .nc-edit-order {align-self:center}
 html body #app#app .intelligence-inputs-note {font-weight:700;line-height:1.4}
 .priority-why small {display:block;line-height:1.2;margin:3px 0}
+
+/* Live Operations: shared FI comparison, reference tasks beside notes, and readable intelligence. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>.cc53-grid>.c11-progress-column {
+  grid-template-rows:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,.85fr) minmax(0,1.27fr) minmax(0,2fr)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-fi-comparison>.c11-progress-head {
+  justify-content:center!important;
+}
+html body #app#app#app section.cc74-live .live-fi-comparison>.live-fi-comparison-body {
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  align-content:stretch!important;
+  gap:3px!important;
+  padding:3px 6px!important;
+}
+html body #app#app#app section.cc74-live :is(.live-fi-metric,.live-lead-summary) {
+  display:grid!important;
+  grid-template-rows:auto minmax(0,10px) auto;
+  align-content:center;
+  gap:3px;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  padding:3px 4px!important;
+  text-align:left!important;
+  color:#fff!important;
+  background:#101010!important;
+  border:1px solid #585858!important;
+  border-radius:4px;
+}
+html body #app#app#app section.cc74-live :is(.live-fi-metric,.live-lead-summary):focus-visible {
+  outline:2px solid #e8e8e8!important;
+  outline-offset:-2px;
+}
+html body #app#app#app section.cc74-live .live-fi-metric-heading {
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  min-width:0;
+  font:900 clamp(9px,.83cqw,13px)/1.05 Arial,sans-serif!important;
+  color:#fff!important;
+}
+html body #app#app#app section.cc74-live :is(.live-fi-metric,.live-lead-summary)>small {
+  display:block!important;
+  font:700 clamp(9px,.78cqw,12px)/1.1 Arial,sans-serif!important;
+  color:#fff!important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+.cc74-live .live-fi-track {
+  display:block;
+  min-width:0;
+  height:10px;
+  border:1px solid #666;
+  background:#252525;
+  border-radius:4px;
+  overflow:hidden;
+}
+.cc74-live .live-fi-track>i {
+  display:block;
+  height:100%;
+  background:linear-gradient(#e8e8e8,#a8a8a8);
+  border-radius:3px;
+}
+html body #app#app#app section.cc74-live .live-lead-notes-body {
+  display:grid!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  gap:4px!important;
+  padding:4px!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc74-live .live-lead-notes-text {
+  overflow:auto!important;
+  scrollbar-width:thin;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere;
+  min-height:0;
+  padding:3px 4px!important;
+  font:700 clamp(10px,.84cqw,13px)/1.25 Arial,sans-serif!important;
+  color:#fff!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .live-overall-detail>.live-overall-body {
+  grid-template-rows:auto minmax(0,1fr)!important;
+  gap:6px!important;
+  align-content:stretch!important;
+  overflow:hidden!important;
+  padding:5px 7px!important;
+}
+html body #app#app#app section.cc74-live .live-overall-facts {
+  display:grid;
+  align-content:start;
+  gap:4px;
+  margin:0!important;
+  min-height:0;
+  min-width:0;
+  overflow:auto!important;
+  scrollbar-width:thin;
+}
+html body #app#app#app section.cc74-live .live-overall-facts>div {
+  display:grid;
+  grid-template-columns:minmax(85px,.9fr) minmax(0,1.6fr);
+  gap:5px;
+  align-items:start;
+  border-bottom:1px solid #383838;
+  padding:2px 0;
+}
+html body #app#app#app section.cc74-live .live-overall-facts :is(dt,dd) {
+  margin:0!important;
+  min-width:0;
+  font:700 clamp(9px,.78cqw,12px)/1.18 Arial,sans-serif!important;
+  color:#fff!important;
+  overflow-wrap:anywhere;
+  white-space:normal!important;
+}
+html body #app#app#app section.cc74-live .live-overall-facts dt {
+  color:#d1d1d1!important;
+  -webkit-text-fill-color:#d1d1d1!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live>.cc53-grid>.system-intelligence {
+  grid-template-rows:27px minmax(0,1fr) minmax(140px,30%) 24px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live .system-intelligence>.live-brain-detail {
+  max-height:none!important;
+  min-height:0!important;
+  overflow:auto!important;
+  scrollbar-width:thin;
+}
+
+/* Live Operations uses a fixed logical dashboard. The entire normal page is
+   fitted uniformly to the available browser viewport, including header/footer. */
+html.cc135-live-fit,
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live] {
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame {
+  zoom:var(--cc135-page-scale,1)!important;
+  width:1560px!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0 auto!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]
+#app#app#app .v9-live-main>section.cc135-live-layout {
+  zoom:1!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+}
+html body:not(.presentation-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  height:820px!important;
+  min-height:820px!important;
+  max-height:820px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid,
+html body.presentation-mode[data-center=operations][data-sub=live] #app#app#app>.cc80-tool-stage>section.cc135-live-layout>.cc53-grid {
+  grid-template-columns:var(--cc80-tool-columns)!important;
+  grid-template-areas:"tower overview progress operations" "overall overall overall overall"!important;
+  grid-template-rows:minmax(0,1fr) 126px!important;
+  gap:var(--cc89-section-gap)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>
+:is(.c11-identity-column,.c11-status-column) {
+  grid-template-rows:minmax(0,1fr) 206px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-progress-column {
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1.45fr) minmax(0,1.55fr) minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.live-signal-tower {
+  grid-area:tower!important;
+  grid-template-rows:27px minmax(0,1fr)!important;
+  gap:0!important;
+  padding:0 3px 3px!important;
+  border:1px solid #c8c8c8!important;
+  border-radius:9px!important;
+  background:var(--cc54-silver)!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-signal-tower>.cc74-tower-heading {
+  display:flex!important;
+  justify-content:center;
+  align-items:center;
+  font-weight:900!important;
+  text-align:center;
+  color:#080808!important;
+}
+html body #app#app#app section.cc135-live-layout .live-signal-tower>.cc77-signal-inset {
+  border-radius:6px!important;
+  grid-template-rows:58px minmax(0,1fr)!important;
+  background:#080808!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-card .label,
+html body #app#app#app section.cc135-live-layout .live-intelligence-card .label {
+  text-align:center!important;
+  justify-content:center!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-body {
+  display:grid!important;
+  grid-template-rows:minmax(0,1.35fr) minmax(0,1fr)!important;
+  gap:4px!important;
+  padding:4px!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  min-width:0;
+  min-height:0;
+  gap:2px;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part>b {
+  color:#fff!important;
+  font:900 11px/1.05 Arial,sans-serif!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part>.cc77-daily-status {
+  overflow:auto!important;
+  scrollbar-width:thin;
+  min-height:0;
+  min-width:0;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part .email-row {
+  margin:0!important;
+  padding:2px 3px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part :is(.email-main,.email-subline) {
+  line-height:1.12!important;
+  font-size:11px!important;
+  white-space:normal!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-part .live-lead-notes-text {
+  font-size:11px!important;
+  padding:2px 3px!important;
+  line-height:1.15!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:3px;
+  min-width:0;
+  min-height:0;
+  grid-row:3!important;
+}
+html body #app#app#app section.cc135-live-layout .live-reporting-actions>.cc78-section-update {
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  margin:0!important;
+  white-space:normal!important;
+  font:900 10px/1 Arial,sans-serif!important;
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+  border:1px solid #aaa!important;
+  border-radius:5px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-card>.live-brain-detail {
+  min-height:0!important;
+  overflow:auto!important;
+  scrollbar-width:thin;
+  font:700 13px/1.2 Arial,sans-serif!important;
+}
+html body #app#app#app section.cc135-live-layout .live-lead-reference-body {
+  grid-template-rows:auto auto;
+  gap:4px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.live-overall-detail {
+  grid-area:overall!important;
+  display:grid!important;
+  grid-template-rows:27px minmax(0,1fr)!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  padding:0 3px 3px!important;
+  gap:0!important;
+  border:1px solid #c8c8c8!important;
+  border-radius:9px!important;
+  background:var(--cc54-silver)!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-detail>.c11-progress-head {
+  justify-content:space-between!important;
+  padding:0 8px!important;
+  margin:0!important;
+  color:#080808!important;
+  background:transparent!important;
+  font:900 16px/1 Arial,sans-serif!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-detail>.live-overall-body {
+  grid-template-rows:16px minmax(0,1fr)!important;
+  background:#080808!important;
+  border-radius:6px!important;
+  border:1px solid #666!important;
+  padding:5px 7px!important;
+  min-width:0!important;
+  min-height:0!important;
+  align-content:stretch!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-detail .c11-progress-track {
+  height:16px!important;
+  min-height:16px!important;
+  max-height:16px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-detail .live-overall-facts {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+  align-content:stretch;
+  gap:5px;
+  overflow:auto!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-facts>div {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  gap:3px;
+  padding:4px 6px;
+  border:1px solid #555;
+  border-radius:4px;
+  text-align:left;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-facts :is(dt,dd) {
+  font:700 12px/1.14 Arial,sans-serif!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-facts dt {
+  font-weight:900!important;
+}
+/* Presentation uses the same two-row composition and its own fitted stage height. */
+html body.presentation-mode[data-center=operations][data-sub=live]
+#app#app#app>.cc80-tool-stage>section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  grid-template-areas:"tower overview progress operations" "overall overall overall overall"!important;
+  grid-template-rows:minmax(0,1fr) 126px!important;
+}
+html body.presentation-mode[data-center=operations][data-sub=live]
+#app#app#app>.cc80-tool-stage>section.cc135-live-layout>.cc53-grid>.c11-progress-column {
+  grid-template-rows:minmax(0,1.45fr) minmax(0,1.55fr) minmax(0,.95fr) minmax(0,.9fr) minmax(0,1.3fr)!important;
+}
+html.cc135-live-fit {overflow-y:auto!important;overflow-x:auto!important}
+
+/* The full-width intelligence section combines the assessment and progress meter. */
+html body:not(.presentation-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  height:875px!important;
+  min-height:875px!important;
+  max-height:875px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid,
+html body.presentation-mode[data-center=operations][data-sub=live] #app#app#app>.cc80-tool-stage>section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  grid-template-rows:minmax(0,1fr) 181px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.live-unified-intelligence {
+  grid-template-rows:27px minmax(0,1fr) 24px!important;
+  gap:2px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence>.c11-progress-head {
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence>.c11-progress-head>b {
+  grid-column:2;
+  text-align:center;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence>.c11-progress-head>strong {
+  grid-column:3;
+  text-align:right;
+  font-size:13px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence>.live-overall-body {
+  grid-template-rows:14px minmax(0,1fr) minmax(0,1.1fr)!important;
+  gap:4px!important;
+  padding:4px 6px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence .c11-progress-track {
+  height:14px!important;
+  min-height:14px!important;
+  max-height:14px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-detail {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  min-width:0;
+  min-height:0;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-detail>div {
+  border:1px solid #555;
+  border-radius:4px;
+  padding:4px 6px;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  scrollbar-width:thin;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-detail :is(b,p) {
+  display:block;
+  margin:0!important;
+  font:700 12px/1.15 Arial,sans-serif!important;
+  color:#fff!important;
+  overflow-wrap:anywhere;
+  white-space:normal!important;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-detail b {
+  font-weight:900!important;
+  color:#d1d1d1!important;
+  margin-bottom:3px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-intelligence-update {
+  display:block!important;
+  width:100%!important;
+  height:24px!important;
+  min-height:0!important;
+  max-height:24px!important;
+  background:var(--cc79-silver)!important;
+  color:#080808!important;
+  -webkit-text-fill-color:#080808!important;
+  border:1px solid #aaa!important;
+  border-radius:5px!important;
+  font:900 12px/1 Arial,sans-serif!important;
+  margin:0!important;
+}
+
+/* Focused editor: the operational inputs are arranged in their own workspace. */
+html body #app#app#app .intelligence-editor {
+  margin:0!important;
+  padding:8px!important;
+  display:grid;
+  gap:8px;
+}
+html body #app#app#app .intelligence-editor .subsection {
+  min-width:0;
+  padding:8px!important;
+  border:1px solid #aaa!important;
+  border-radius:7px!important;
+  background:#0a0a0a!important;
+}
+html body #app#app#app .intelligence-editor .subsection h3 {
+  margin:0 0 8px!important;
+  font-size:16px!important;
+  color:#fff!important;
+}
+html body #app#app#app .intelligence-editor .intelligence-fields {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;
+}
+html body #app#app#app .intelligence-editor .intelligence-checklists {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;
+}
+html body #app#app#app .intelligence-editor .intelligence-checklists>.field {grid-column:auto!important}
+html body #app#app#app .intelligence-editor-section-head,
+html body #app#app#app .intelligence-editor-plan {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+html body #app#app#app .intelligence-handoffs {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:6px;
+}
+html body #app#app#app .intelligence-handoff {
+  display:grid;
+  gap:6px;
+  min-width:0;
+  padding:8px;
+  border:1px solid #999;
+  border-radius:5px;
+  background:#151515;
+}
+html body #app#app#app .intelligence-handoff>label {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+html body #app#app#app .intelligence-handoff>label:last-child {
+  flex-direction:column;
+  align-items:stretch;
+}
+html body #app#app#app .intelligence-handoff input[type=date] {
+  width:100%;
+  min-width:0;
+}
+html body #app#app#app .intelligence-editor-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+}
+html body #app#app#app section.cc135-live-layout .live-unified-intelligence .live-overall-facts {
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+
+/* The same operational input group is the first workspace section in both
+   the individual and multi-tool editors. */
+html body .tool-editor .tool-intelligence-inputs {
+  min-width:0;
+}
+html body .tool-editor .tool-intelligence-inputs .tool-intelligence-identity {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;
+  gap:7px!important;
+}
+html body .tool-editor .tool-intelligence-inputs .tool-intelligence-checklists {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;
+  gap:7px!important;
+  margin-block:8px!important;
+}
+html body .tool-editor .tool-intelligence-block {
+  padding:7px;
+  margin-top:8px;
+  border:1px solid #777;
+  border-radius:6px;
+  background:#090909;
+  min-width:0;
+}
+html body .tool-editor .tool-intelligence-block h4 {
+  font:900 12px/1.12 Arial,sans-serif!important;
+  margin:0 0 6px!important;
+  color:#fff!important;
+}
+html body .tool-editor .tool-intelligence-block .intelligence-editor-section-head>h4 {
+  margin:0!important;
+}
+html body .tool-editor .tool-intelligence-inputs .milestone-edit-row {
+  background:#121212!important;
+  border:1px solid #777!important;
+  border-radius:5px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+html body .tool-editor .tool-intelligence-inputs .milestone-edit-row label {
+  min-width:0;
+}
+html body .tool-editor .tool-intelligence-inputs .milestone-edit-row input[type=date] {
+  width:100%;
+  min-width:0;
+}
+html body .tool-editor .tool-intelligence-inputs .nc-edit-row {
+  grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  align-items:end;
+}
+html body .tool-editor .tool-intelligence-inputs .nc-edit-row :is(.nc-desc,.nc-poa) {
+  grid-column:span 2;
+}
+html body .tool-editor .tool-intelligence-inputs [data-intelligence-shipped-field][hidden] {
+  display:none!important;
+}
