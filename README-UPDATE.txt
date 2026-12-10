@@ -1,4 +1,11 @@
-FI COMMAND CENTER V14.0.138
+FI COMMAND CENTER V14.0.140
+
+SIGNAL TOWER: integrated one-line status lettering directly inside the active light, with white condensed letters, a dark outline, and a fixed maximum width. Powered-off tools display POWERED OFF on the metal base with all lamps unlit.
+Removed the separate status row, allowing the tower to fill its card height in Live Operations, Tool Card Presentation, All Tools and Hybrid cards. Existing lamp color, pulse/steady controls and status calculations remain unchanged.
+
+FI TOOL PROGRESS combines the independently editable FI progress, micro schedule and Lead / Admin meters into one fixed three-row section in Live Operations and Tool Card Presentation.
+Green signal tower now displays PROGRESSING instead of IN FI, consistently across tool cards. Other signal states, official tool status, schedule/ship outlook, and System Intelligence calculation inputs remain unchanged.
+Lead / Admin remains informational and is not a System Intelligence calculation input.
 
 Live Operations now reserves real layout space for the header and navigation before fitting the entire dashboard. All four column headings remain clear.
 System Intelligence uses fixed full-width tracks for its heading, progress bar, six facts, two detail panels and update button in Live Operations and Presentation Mode. Content changes no longer resize the panel.
@@ -151,4 +158,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.138 after reloading.
+Keep existing assets and confirm V14.0.140 after reloading.

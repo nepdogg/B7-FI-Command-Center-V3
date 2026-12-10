@@ -38961,3 +38961,79 @@ html body #app#app#app section.cc135-live-layout .live-unified-intelligence :is(
   overflow:auto!important;
   scrollbar-width:thin;
 }
+
+/* V14.0.139: three independent progress meters share one fixed card.
+   Same four-row geometry in Live Operations and Tool Card Presentation. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-progress-column,
+html body.presentation-mode[data-center=operations][data-sub=live] #app#app#app>.cc80-tool-stage>section.cc135-live-layout>.cc53-grid>.c11-progress-column {
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1.45fr) minmax(0,2.45fr) minmax(0,.95fr) minmax(0,1.3fr)!important;
+}
+html body #app#app#app section.cc135-live-layout .live-tool-progress>.live-fi-comparison-body {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;
+  min-width:0!important;
+  min-height:0!important;
+  align-items:stretch!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-tool-progress .live-fi-metric {
+  grid-template-rows:auto 10px auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-tool-progress .live-fi-track-na {
+  visibility:hidden!important;
+}
+
+/* V14.0.140 — integrated single-line light lettering, without a reserved
+   status row. The SVG text and lamp use the same coordinate space. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-signal-tower>.cc77-signal-inset {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  overflow:hidden!important;
+  min-height:0!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-signal-tower>.cc77-signal-inset>.cc57-tower-media {
+  grid-area:1/1!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  padding:0!important;
+  margin:0!important;
+}
+html body #app#app#app .b1312-mini-card>.cc62-mini-tower,
+html body.presentation-mode[data-center=operations][data-sub=hybrid] #app#app#app .cc81-hybrid .b1312-mini-card>.cc62-mini-tower {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  overflow:hidden!important;
+}
+html body #app#app#app .b1312-mini-card>.cc62-mini-tower>.cc140-compact-tower-media {
+  grid-area:1/1!important;
+  position:relative!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body #app#app#app .cc32-version-b>.cc140-lamp-message {
+  fill:#fff!important;
+  stroke:#080808!important;
+  stroke-width:5!important;
+  stroke-linejoin:round!important;
+  paint-order:stroke fill!important;
+  white-space:pre!important;
+  font-family:"Arial Narrow",Arial,sans-serif!important;
+  font-weight:900!important;
+  pointer-events:none!important;
+  filter:drop-shadow(0 0 4px var(--cc140-message-glow,#fff))!important;
+}
+html body #app#app#app .cc32-version-b>.cc140-base-message {
+  filter:none!important;
+}
