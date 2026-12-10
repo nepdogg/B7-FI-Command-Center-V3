@@ -1,4 +1,32 @@
-FI COMMAND CENTER V14.0.126
+FI COMMAND CENTER V14.0.133
+
+System Intelligence relies on tool type/status, ship date, official FI and Micro
+Schedule checklists, NC records and packing milestones. Other tracking fields
+remain available independently. NC age and escalation dates are calculated from
+NC records. Automatic priorities show a 100-point breakdown: urgency 40, NC 30,
+schedule 20 and NC age 10. Equal scores use the next deadline, ship date and UTID.
+
+Shipping Center generates a backward calendar-day plan from the ship date.
+Regera/Celestiq: power off -5, cables/accessories -3, subs -2, MST -1, IS ship day.
+29XX: power off -3, cables/accessories -2, subs -1, IS ship day.
+Switch between System Intelligence and Leads / Management; manual dates are retained.
+The Live Operations countdown displays the power-off date and checks handoff deadlines.
+
+Automatic Intelligence uses recorded NCs, FI and packing checklists,
+ship dates and tool priority. Tool Badges and Lead / Admin remain reminders.
+Overall Progress uses the existing FI and packing weights only.
+
+Live Operations shows the immediate tool state in System Intelligence,
+shipment outlook in Ship Countdown, and the work breakdown in Overall Progress.
+
+System Intelligence flags tools below FI 190 as critical at five calendar
+days before shipment, or closer to the ship date.
+
+System Intelligence reserves 3 calendar days for standard packing and
+5 for Regera and Celestiq.
+
+System Intelligence shares the FI finish estimate and highlights ship risk,
+open NC actions, and missing Micro Schedule baselines.
 
 Live Operations keeps its normal card proportions when the browser zooms out.
 
@@ -98,4 +126,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.126 after reloading.
+Keep existing assets and confirm V14.0.133 after reloading.
