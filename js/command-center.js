@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.144', BUILD='20261203-V14.0.144-PACKING-WINDOW';
+const VERSION='14.0.145', BUILD='20261203-V14.0.145-PACKING-WINDOW';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1063,8 +1063,8 @@ function dailyVisualTargets(template){
  mark('[data-direct-indicator="ncClose"]','system-intelligence');
  const badgeFields={options:'ind-options',shipKit:'ind-shipKit',ironman:'ironman',sccCleanup:'scc',backup:'backup',ctd:'ctd-status',loader:'ind-loader',postmag:'ind-postmag',opk:'ind-opk',optionsTesting:'ind-completeOptions',thermalRack:'ind-thermalRack',laser:'ind-laser',avData:'avdata',ccl:'ccl-status',wwc:'ind-wwc',imc:'ind-imc',poweredDown:'ind-poweredDown',shipMeeting:'ind-shipMeeting',calChips:'ind-calChips',eqChecklists:'ind-eqChecklists',chiller:'ind-chiller',optionFiles:'ind-optionFiles',pod:'ind-pod'};
  Object.entries(badgeFields).forEach(([key,field])=>mark(`[data-direct-indicator="${key}"]`,'badges',field));
- template.querySelectorAll('[data-direct-priority],[data-equipment-open],.reserved-tool-badge').forEach(el=>{
-   el.dataset.visualReadonly='1';el.title=el.hasAttribute('data-direct-priority')?'Priority is managed in Priority Center':el.hasAttribute('data-equipment-open')?'Equipment tracking is managed from the normal tool card':'Reserved badge — no input';
+ template.querySelectorAll('[data-direct-priority],[data-equipment-open],.reserved-tool-badge,.live-packing-step[disabled]').forEach(el=>{
+   el.dataset.visualReadonly='1';el.title=el.hasAttribute('data-direct-priority')?'Priority is managed in Priority Center':el.hasAttribute('data-equipment-open')?'Equipment tracking is managed from the normal tool card':el.matches('.live-packing-step')?'Milestone not editable in this state':'Reserved badge — no input';
  });
  // Each button gets an explicit visual-edit route inherited from its card.
  template.querySelectorAll('button,[role="button"],[tabindex]').forEach(el=>{
@@ -2466,9 +2466,9 @@ function liveCycleCard(t, elapsed, target) {
 }
 
 function liveMetricCard(t, label, key, display, detail = '', headerValue = '') {
-  return `<button type="button" class="c11-progress-row live-metric-card clickable" data-quick-field="${esc(key)}" data-quick-tool="${esc(t.id)}">
-    <span class="c11-progress-head"><b>${esc(label)}</b>${headerValue ? `<strong>${esc(headerValue)}</strong>` : ''}</span>
-    <span class="cc54-meter-well live-metric-body"><strong>${esc(display)}</strong>${detail ? `<span>${esc(detail)}</span>` : ''}</span>
+  return `<button type="button" class="c11-progress-row live-metric-card live-cycle-card clickable" data-quick-field="${esc(key)}" data-quick-tool="${esc(t.id)}">
+    <span class="c11-progress-head"><b>${esc(label)}</b></span>
+    <span class="cc54-meter-well live-metric-body">${headerValue ? `<span class="live-cycle-target">${esc(headerValue)}</span>` : ''}<strong>${esc(display)}</strong>${detail ? `<span class="live-cycle-detail">${esc(detail)}</span>` : ''}</span>
   </button>`;
 }
 
@@ -2492,25 +2492,48 @@ function liveFiScheduleCard(t,fi,micro,lead){
   </section>`;
 }
 
+// Larger milestone checkboxes are the packing display; the existing
+// completion dates remain the sole source of truth for packing progress.
 function livePackingCard(t) {
   const required = new Set(shippingKeys(t).map(([key]) => key));
   const shipped = t.toolStatus === 'Shipped';
   const active = t.toolStatus === 'Packing';
   const completed = t.shipping?.completed || {};
-  const milestones = [['is', 'IS'], ['subsystems', 'SUBS'], ['cables', 'Cables'], ['accessories', 'ACCS'], ['mat', 'MST']];
-  const progress = shippingProgress(t);
-  const buttons = milestones.map(([key, label]) => {
-    const applicable = required.has(key);
-    const done = applicable && (shipped || (active && !!completed[key]));
-    return `<button type="button" class="live-packing-step ${done ? 'done' : ''}" ${applicable ? `data-handoffs="${esc(t.id)}" data-handoff-step="${key}"` : 'disabled title="MST applies to Regera and Celestiq"'}><b>${esc(customBadgeLabel(key,label))}</b><small>${esc(customBadgeValue(key,'messages',done?'✓ Complete':applicable?'Pending':'N/A'))}</small></button>`;
+  const milestones = [['is', 'IS'], ['subsystems', 'SUBS'], ['cables', 'CABLES'], ['accessories', 'ACCS'], ['mat', 'MST']];
+  const buttons = milestones.map(([key,label]) => {
+    const applicable=required.has(key);
+    const done=applicable&&(shipped||(active&&!!completed[key]));
+    const checked=done?'true':'false';
+    const stateText=!applicable?'NOT APPLICABLE':done?'COMPLETE':'PENDING';
+    // A packing-phase click is a real checkbox action. Before packing starts,
+    // the existing full milestone editor allows the lead to set status/dates.
+    const action=!applicable||shipped?'disabled':active?
+      `data-packing-toggle="${esc(t.id)}" data-handoff-step="${key}"`:
+      `data-handoffs="${esc(t.id)}" data-handoff-step="${key}"`;
+    const title=!applicable?'MST applies to Regera and Celestiq':shipped?'Shipment recorded':done?
+      'Completed '+(completed[key]||'')+' — click to undo':'Click to '+(active?'mark complete':'open packing milestones');
+    return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" aria-checked="${checked}" aria-label="${esc(label+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(customBadgeLabel(key,label))}</b><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'✓':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
   }).join('');
   return `<section class="c11-progress-row live-packing-card" aria-label="Packing and shipping">
-    <div class="c11-progress-head"><b>PACKING / SHIPPING</b><strong>${progress}%</strong></div>
-    <div class="cc54-meter-well live-packing-body">
-      <div class="live-packing-steps">${buttons}</div>
-      <div class="c11-progress-track" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>
-    </div>
+    <div class="c11-progress-head"><b>PACKING / SHIPPING</b></div>
+    <div class="cc54-meter-well live-packing-body"><div class="live-packing-steps">${buttons}</div></div>
   </section>`;
+}
+function toggleLivePackingStep(id,key){
+  const i=state.tools.findIndex(t=>t.id===id),t=state.tools[i];
+  if(!t||t.toolStatus==='Shipped'||t.toolStatus==='Archived')return false;
+  const milestone=shippingKeys(t).find(([k])=>k===key);
+  if(!milestone)return false;
+  if(t.toolStatus!=='Packing'){handoffModal(id,key);return false}
+  const previous=clone(t),done=!!t.shipping?.completed?.[key];
+  if(done&&!confirm(`REMOVE COMPLETION FOR ${milestone[1].toUpperCase()}? This clears its recorded actual date for ${id}.`))return false;
+  t.shipping=t.shipping||{};t.shipping.completed=t.shipping.completed||{};
+  t.shipping.completed[key]=done?'':today();
+  applyRules(t);
+  if(!saveState(`PACKING · ${id} · ${milestone[1].toUpperCase()} ${done?'REOPENED':'COMPLETE'}`)){
+    state.tools[i]=previous;render();return false;
+  }
+  render();return true;
 }
 
 function liveBrainContent(t,signal,next){
@@ -2545,11 +2568,11 @@ function liveOverallProgress(t,signal){
   const score=priority?`${priority.score}/100 · SHIP ${priority.urgency} · NC ${priority.nc} · SCHEDULE ${priority.schedule} · AGE ${priority.duration}`:'SHIPMENT COMPLETE';
   const rows=[['FI / PACKING',`${progress.fi}% / ${progress.packing}%`],['SCHEDULE',schedule],['NC STATUS',ncSummary],['SHIP OUTLOOK',toolShipOutlook(t).label],['NEXT MILESTONE',detail],['AUTO PRIORITY SCORE',score]];
   return `<section class="c11-progress-row b7-section-tone-neutral live-overall-detail live-unified-intelligence" aria-label="System Intelligence">
-    <div class="c11-progress-head"><b>SYSTEM INTELLIGENCE</b><strong>OVERALL PROGRESS · ${progress.pct}%</strong></div>
+    <div class="c11-progress-head"><b>SYSTEM INTELLIGENCE</b></div>
     <div class="cc54-meter-well live-overall-body">
-      <div class="c11-progress-track" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.pct}"><i style="width:${progress.pct}%"></i></div>
       <dl class="live-overall-facts">${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
       ${liveBrainContent(t,signal,detail)}
+      <div class="c11-progress-track live-overall-track" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.pct}"><i style="width:${progress.pct}%"></i><span class="live-overall-progress-label">OVERALL PROGRESS · ${progress.pct}%</span></div>
     </div>
     <button type="button" class="c11-update cc78-section-update live-intelligence-update" data-intelligence-edit="${esc(t.id)}">UPDATE SYSTEM INTELLIGENCE →</button>
   </section>`;
@@ -2821,7 +2844,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.144 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.145 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -2836,8 +2859,8 @@ function b1224Tower(t,compact=false,fitHeight=false){
  const rgb=color.slice(1).match(/../g).map(n=>parseInt(n,16)/255);
  const matrix=rgb.map(n=>`${n*.2126} ${n*.7152} ${n*.0722} 0 0`).join(' ')+' 0 0 0 1 0';
  const {label,x,y,width,fontSize}=towerLabelGeometry(towerDisplayMessage(sig),band);
- const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}"><image href="assets/signal-towers/straight-sided-v141.png?v=140144" width="1024" height="1536" clip-path="url(#${key}-lamp)" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
- return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140144" width="1024" height="1536"/>${light}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
+ const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}"><image href="assets/signal-towers/straight-sided-v141.png?v=140145" width="1024" height="1536" clip-path="url(#${key}-lamp)" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
+ return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140145" width="1024" height="1536"/>${light}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
 }
 
 function b1217CompactCard(t,{showUpdate=true}={}){
@@ -3506,6 +3529,9 @@ window.B7PageActions={
 // depend on delegated navigation state.  They stop propagation before the document-level
 // handlers can switch centers without preserving the selected tool/editor mode.
 function bindCoreInteractions(){
+  document.querySelectorAll('[data-packing-toggle][data-handoff-step]').forEach(el=>{
+    el.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();toggleLivePackingStep(el.dataset.packingToggle,el.dataset.handoffStep)},{capture:true});
+  });
   document.querySelectorAll('[data-intelligence-edit]').forEach(el=>{el.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openIntelligenceEditor(el.dataset.intelligenceEdit)},{capture:true})});
   // Direct-edit controls are bound on the rendered Universal Tool Card itself so
   // Live Operations and full-screen Presentation Mode use the exact same interaction path.
@@ -3688,7 +3714,7 @@ document.addEventListener('click',e=>{
 },true);
 
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#modal:not(.hidden)'))e.stopPropagation();},true);
-const PRESENTATION_INTERACTIVE='[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
+const PRESENTATION_INTERACTIVE='[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-packing-toggle],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
 document.addEventListener('click',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 function handlePresentationExitClick(event){
@@ -4058,7 +4084,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.144 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.145 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -4917,7 +4943,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.144':label+' · V14.0.144';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.145':label+' · V14.0.145';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

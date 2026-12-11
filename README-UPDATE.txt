@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.144
+FI COMMAND CENTER V14.0.145
+
+UPDATE COMMAND CENTER: restored one Admin Center-style frame around the sidebar and each functional form section. Redundant nested workspace frames remain removed.
+LIVE OPERATIONS / PRESENTATION: centered Packing / Shipping and FI Cycle Time headings. Packing now uses larger checkboxes, with green checked tiles, gray N/A, no redundant meter or heading percentage. Click an applicable packing milestone to record the current date; clearing a recorded milestone requires confirmation. The existing shipping milestone editor remains available for date changes. Shipment still requires its existing explicit status workflow. FI Cycle Time target is shown inside the body. System Intelligence now has a centered title and the labeled overall progress bar below its detail boxes. Calculations, save paths and fixed layout remain unchanged.
 
 UPDATE COMMAND CENTER: now opens a Visual Editor using the existing Live Operations tool card. Select a tool or use Previous/Next. Click sections and editable badges to open their existing scoped form fields, then return to the card. The preview is generated from unsaved form values; Save Updates remains the only tool-data commit. Priority and equipment tracking remain read-only here (managed separately). Scoped tool photos and powered-down dates now follow the same save workflow.
 SIGNAL TOWER LIGHTING: removed from the global navigation bar. Open the new sidebar section for a live preview of the selected tool, lighting mode, brightness, pulse duration/pattern and glow. Apply previews settings; Save retains browser-local settings; Discard Preview restores saved settings. No change to operational status calculations or shared data.
@@ -173,4 +176,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.144 after reloading.
+Keep existing assets and confirm V14.0.145 after reloading.

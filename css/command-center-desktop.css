@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.144 */
+/* Fixed desktop canvas from command-center.css; V14.0.145 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39271,3 +39271,106 @@ html body[data-center=operations][data-sub=daily] #app#app#app .cc144-lighting-n
 html body #modal:not(.hidden){inset:0!important;width:100vw!important;height:100dvh!important;overflow:auto!important;}
 html body #modal:not(.hidden) .modal-card{max-height:calc(100dvh - 24px)!important;max-width:calc(100vw - 24px)!important;overflow:auto!important;}
 html body #b7-lamp-menu{max-height:calc(100dvh - 16px)!important;max-width:calc(100vw - 16px)!important;}
+
+/* V14.0.145 — Admin Center framing, only around meaningful editor sections. */
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-sidebar,.tool-editor>.subsection,.cc144-lighting-workspace) {
+  box-sizing:border-box!important;
+  border:3px solid transparent!important;
+  border-radius:9px!important;
+  background:var(--cc79-dark) padding-box,var(--cc79-silver) border-box!important;
+  box-shadow:inset 0 0 0 1px #777!important;
+  padding:8px!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app .tool-editor>.subsection {
+  margin:0 0 7px!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app .daily-workspace-sidebar {
+  align-self:start!important;
+}
+
+/* Matching centered headings, without a second metric in the title. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+:is(.live-packing-card,.live-cycle-card,.live-unified-intelligence)>.c11-progress-head {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center!important;align-items:center!important;text-align:center!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+:is(.live-packing-card,.live-cycle-card,.live-unified-intelligence)>.c11-progress-head>b {
+  grid-column:1/-1!important;text-align:center!important;justify-self:center!important;
+}
+
+/* Packing is five physical handoffs, not another progress bar. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-body {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;gap:0!important;
+  padding:5px 6px!important;min-height:0!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-steps {
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;min-height:0!important;
+  align-items:stretch!important;gap:4px!important;width:100%!important;height:100%!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-steps>button.live-packing-step {
+  grid-template-rows:minmax(0,32%) minmax(0,1fr)!important;
+  min-height:0!important;height:100%!important;min-width:0!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-step>span.live-packing-check-cell {
+  display:grid!important;place-items:center!important;padding:2px!important;
+  min-height:0!important;white-space:nowrap!important;overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-checkbox {
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:32px!important;height:32px!important;max-width:90%!important;max-height:90%!important;
+  border:2px solid #b8b8b8!important;border-radius:5px!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  background:#0c0c0c!important;font:900 25px/1 Arial,sans-serif!important;
+  padding:0!important;margin:0!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-steps>button.live-packing-step.done {
+  border-color:#4ec47a!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-step.done>span.live-packing-check-cell {
+  background:#0a3920!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-step.done .live-packing-checkbox {
+  background:#218746!important;border-color:#84ed9e!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-step .live-packing-na {
+  color:#aaa!important;-webkit-text-fill-color:#aaa!important;font:900 12px/1 Arial,sans-serif!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-step:disabled {opacity:1!important;cursor:default!important}
+html body #app#app#app section.cc135-live-layout .live-packing-step:not(:disabled):hover .live-packing-checkbox {outline:2px solid #fff;outline-offset:1px}
+
+/* Cycle target belongs with the actual days and variance inside the well. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-cycle-card>.live-metric-body {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;align-content:center!important;
+  justify-items:center!important;gap:1px!important;padding:2px 4px!important;overflow:hidden!important;
+}
+html body #app#app#app section.cc135-live-layout .live-cycle-card .live-cycle-target,
+html body #app#app#app section.cc135-live-layout .live-cycle-card .live-cycle-detail {
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font:800 11px/1.05 Arial,sans-serif!important;
+  text-align:center!important;
+}
+html body #app#app#app section.cc135-live-layout .live-cycle-card .live-metric-body>strong {
+  font-size:clamp(16px,1.55cqw,25px)!important;line-height:1!important;
+}
+
+/* Information first; full-width overall progress follows, with an embedded label. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence>.live-overall-body {
+  grid-template-rows:minmax(0,1fr) minmax(0,1.1fr) 22px!important;
+  gap:3px!important;padding:4px 6px!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
+  position:relative!important;display:block!important;overflow:hidden!important;
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-track>i {height:100%!important;}
+html body #app#app#app section.cc135-live-layout .live-overall-track .live-overall-progress-label {
+  position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
+  z-index:2!important;pointer-events:none!important;white-space:nowrap!important;
+  font:900 13px/1 Arial,sans-serif!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:-1px -1px 1px #000,1px -1px 1px #000,-1px 1px 1px #000,1px 1px 1px #000,0 1px 3px #000!important;
+}
