@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.146
+FI COMMAND CENTER V14.0.147
+
+UPDATE COMMAND CENTER: sidebar, Previous/Next, Back to Visual Editor and lighting buttons now share Raiders silver hover, pressed, keyboard focus and selected styling. Visual-card edit links have matching silver hover/press feedback.
+SIGNAL TOWER: independent colored glyph edge and soft SVG bloom behind the white, black-outlined message. Message Glow Intensity (0-200%, default 100%) previews instantly in the editor, and Save retains the browser-local setting. Lamp Glow Intensity remains independent. Powered Off remains unlit. Tool data, formulas, packing records and sync are unchanged.
 
 LIVE OPERATIONS / PRESENTATION: completed packing tiles now use silver with black checkmarks, in the Raiders theme. Overall progress uses its own exact percentage fill, independent of generic meters; the calculation is unchanged. Signal messages retain white lettering and gain a stronger matched-color glow.
 UPDATE COMMAND CENTER: every nonvisual editor section has Back to Visual Editor at the top. Signal Tower Lighting has a status preview selector, an optional color per illuminated status, and Reset Color. Apply/Save/Discard retain the existing browser-local preference workflow; Power Off stays unlit and preview status never edits tool status. Each SVG has unique clip/filter identifiers to prevent hidden visual-editor artwork from interfering with the lighting preview.
@@ -179,4 +182,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.146 after reloading.
+Keep existing assets and confirm V14.0.147 after reloading.

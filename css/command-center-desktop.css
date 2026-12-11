@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.146 */
+/* Fixed desktop canvas from command-center.css; V14.0.147 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39441,4 +39441,83 @@ html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu #cc
 }
 html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu .cc146-preview-note {
   font-size:11px!important;color:#ddd!important;margin:4px 0 9px!important;
+}
+
+/* V14.0.147 — consistent Raiders navigation feedback inside Update Command Center.
+   Use the same silver-on-hover / silver-selected language as the main navigation. */
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:not(:disabled) {
+  cursor:pointer!important;transition:background-color .09s,color .09s,box-shadow .09s,transform .08s!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:not(:disabled):hover {
+  background:var(--cc79-silver)!important;color:#080808!important;-webkit-text-fill-color:#080808!important;
+  border-color:#eee!important;text-shadow:none!important;
+  box-shadow:inset 0 0 0 1px #777,0 0 6px #d5d5d566!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:not(:disabled):focus-visible {
+  outline:2px solid #fff!important;outline-offset:2px!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:is(.active,[aria-current=page],[aria-pressed=true]):not(:disabled) {
+  background:var(--cc79-silver)!important;color:#080808!important;-webkit-text-fill-color:#080808!important;
+  border-color:#f3f3f3!important;text-shadow:none!important;
+  box-shadow:inset 4px 0 0 #080808,inset 0 0 0 1px #888!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:not(:disabled):active {
+  background:linear-gradient(#aaa,#eee)!important;color:#080808!important;-webkit-text-fill-color:#080808!important;
+  border-color:#fff!important;box-shadow:inset 0 3px 7px #0008!important;transform:translateY(1px)!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button:disabled {
+  cursor:not-allowed!important;opacity:.45!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app .daily-workspace-picker:is(:hover,:focus-visible) {
+  border-color:#eee!important;outline:1px solid #bbb!important;outline-offset:1px!important;
+}
+/* Visual-card links show silver focus/hover without repainting operational badges. */
+html body[data-center=operations][data-sub=daily] #app#app#app .cc144-visual-card
+[data-visual-edit-section]:not([data-visual-readonly]):is(:hover,:focus-visible) {
+  outline:2px solid #eee!important;outline-offset:-2px!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app .cc144-visual-card
+[data-visual-edit-section]:not([data-visual-readonly]):active {
+  box-shadow:inset 0 0 0 3px #bcbcbc!important;outline:2px solid #fff!important;outline-offset:-2px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body[data-center=operations][data-sub=daily] #app#app#app
+  :is(.daily-workspace-section-buttons,.cc144-tool-paging,.cc144-editor-return,#b7-lamp-menu) button {transition:none!important}
+}
+
+/* SVG message halo has its own visible colored edge and blurred outer bloom.
+   At 0% both underlying layers disappear, while the white text remains crisp. */
+:root {--cc147-message-glow:1}
+html body #app#app#app .cc32-version-b>.cc147-message-glow-layer {
+  pointer-events:none!important;
+  opacity:clamp(0,var(--cc147-message-glow,1),1)!important;
+}
+html body #app#app#app .cc32-version-b .cc147-message-bloom {
+  fill:var(--cc140-message-glow,#fff)!important;
+  stroke:var(--cc140-message-glow,#fff)!important;
+  stroke-width:calc(42px * var(--cc147-message-glow,1))!important;
+  opacity:.98!important;paint-order:stroke fill!important;
+}
+html body #app#app#app .cc32-version-b .cc147-message-edge {
+  fill:var(--cc140-message-glow,#fff)!important;
+  stroke:var(--cc140-message-glow,#fff)!important;
+  stroke:color-mix(in srgb,var(--cc140-message-glow,#fff) 62%,#fff 38%)!important;
+  stroke-width:calc(21px * var(--cc147-message-glow,1))!important;
+  paint-order:stroke fill!important;opacity:.95!important;
+}
+html body #app#app#app .cc32-version-b>.cc140-lamp-message:not(.cc140-base-message) {
+  filter:none!important;fill:#fff!important;stroke:#080808!important;stroke-width:7!important;
+}
+html body #app#app#app #b7-lamp-menu .cc147-glow-hint {
+  color:#c5c5c5!important;font-size:10px!important;line-height:1.3!important;margin:2px 0 6px!important;
+}
+html body #app#app#app .cc32-version-b :is(.cc147-message-bloom,.cc147-message-edge) {
+  font-family:"Arial Narrow",Arial,sans-serif!important;font-weight:900!important;
+  stroke-linejoin:round!important;pointer-events:none!important;
 }
