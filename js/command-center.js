@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.141', BUILD='20261203-V14.0.141-PACKING-WINDOW';
+const VERSION='14.0.143', BUILD='20261203-V14.0.143-PACKING-WINDOW';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1201,7 +1201,7 @@ document.addEventListener('input',event=>{
   event.target.form.dataset.customEdited='1';
 });
 
-function render(){syncQuarterLifecycle();allRules();ensureQuarterArchives();shell();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
+function render(){syncQuarterLifecycle();allRules();ensureQuarterArchives();shell();syncLiveStyles();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
 function go(center,sub){if(dirty&&!confirm('Discard unsaved changes?'))return;mode='view';toolEditorMode='view';draft=null;meetingDraft=null;dirty=false;selected=null;returnRoute=null;let first=(SUB[center]&&SUB[center][0])?SUB[center][0][0]:'home';route={center,sub:sub||first};let app=document.querySelector('#app');if(app)app.innerHTML='';render()}
 function fmtDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');return p.length===3?`${p[1]}/${p[2]}/${p[0]}`:x}
 function fmtDayDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');if(p.length!==3)return x;let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]),day=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][new Date(y,m-1,d).getDay()];return `${day} · ${p[1]}/${p[2]}/${p[0]}`}
@@ -2687,7 +2687,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.141 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.143 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -2702,8 +2702,8 @@ function b1224Tower(t,compact=false,fitHeight=false){
  const rgb=color.slice(1).match(/../g).map(n=>parseInt(n,16)/255);
  const matrix=rgb.map(n=>`${n*.2126} ${n*.7152} ${n*.0722} 0 0`).join(' ')+' 0 0 0 1 0';
  const {label,x,y,width,fontSize}=towerLabelGeometry(towerDisplayMessage(sig),band);
- const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}"><image href="assets/signal-towers/straight-sided-v141.png?v=140141" width="1024" height="1536" clip-path="url(#${key}-lamp)" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
- return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140141" width="1024" height="1536"/>${light}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
+ const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}"><image href="assets/signal-towers/straight-sided-v141.png?v=140143" width="1024" height="1536" clip-path="url(#${key}-lamp)" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
+ return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140143" width="1024" height="1536"/>${light}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
 }
 
 function b1217CompactCard(t,{showUpdate=true}={}){
@@ -3762,6 +3762,23 @@ function matchLiveBadgeHeights(){
     }
   }
 }
+// Every normal page shares one fixed desktop canvas. Browser zoom remains native;
+// the unzoomed browser viewport selects a common baseline fit, never the current page height.
+function liveBrowserZoom(inner,outer){
+  if(!(inner>0&&outer>0))return 1;
+  const ratio=outer/inner;
+  const steps=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
+  return steps.reduce((a,b)=>Math.abs(Math.log(ratio/b))<Math.abs(Math.log(ratio/a))?b:a,1);
+}
+function syncLiveStyles(){
+  const active=!document.body.classList.contains('presentation-mode')&&!document.body.classList.contains('screenshot-mode');
+  document.documentElement.classList.toggle('cc143-desktop-fit',active);
+  const normal=document.getElementById('cc142-responsive-style'),fixed=document.getElementById('cc143-desktop-style');
+  if(!normal||!fixed)return;
+  const ready=!!fixed.sheet;
+  if(active&&ready){fixed.media='all';normal.media='not all'}
+  else{normal.media='all';fixed.media='not all'}
+}
 function livePageScale(width,height,frameWidth,frameHeight){
   if(frameWidth<=0||frameHeight<=0)return 1;
   return Math.max(.01,Math.min(1,(width-2)/frameWidth,(height-2)/frameHeight));
@@ -3770,39 +3787,54 @@ function livePageScale(width,height,frameWidth,frameHeight){
 function liveHeaderClearance(navBottom,gridTop,zoom,gap=6){
   return Math.max(0,Math.ceil((navBottom-gridTop)/Math.max(.01,zoom)+gap));
 }
+// A shared 1560 × 1120 logical dashboard reference keeps the shell width
+// consistent between all centers, regardless of how long an editor or list is.
+function desktopBaselineScale(width,height){
+  return livePageScale(width,height,1560,1120);
+}
 function syncLiveCardGeometry(){
-  const normalLive=!document.body.classList.contains('presentation-mode')&&!document.body.classList.contains('screenshot-mode')&&
-    document.body.dataset.center==='operations'&&document.body.dataset.sub==='live';
+  const normal=!document.body.classList.contains('presentation-mode')&&!document.body.classList.contains('screenshot-mode');
   const frame=document.querySelector('.app-frame');
   const card=document.querySelector('#app .v9-live-main>.cc135-live-layout');
-  const active=!!(normalLive&&frame&&card);
-  document.documentElement.classList.toggle('cc135-live-fit',active);
-  if(!active){
+  const live=!!(normal&&frame&&card&&document.body.dataset.center==='operations'&&document.body.dataset.sub==='live');
+  syncLiveStyles();
+  document.documentElement.classList.toggle('cc135-live-fit',live);
+  if(!normal||!frame){
+    document.documentElement.classList.remove('cc143-high-zoom');
     frame?.style.removeProperty('--cc135-page-scale');
     frame?.style.removeProperty('--cc138-live-clearance');
     matchLiveBadgeHeights();
     return;
   }
-  // Re-measure in-flow shell and card at logical size before fitting both.
-  // A reset prevents cumulative spacer growth when cycling through tools.
+  const browserZoom=liveBrowserZoom(window.innerWidth,window.outerWidth);
+  document.documentElement.classList.toggle('cc143-high-zoom',browserZoom>1);
+  const w100=window.innerWidth*browserZoom,h100=window.innerHeight*browserZoom;
   frame.style.setProperty('--cc135-page-scale','1');
   frame.style.setProperty('--cc138-live-clearance','0px');
   const shell=document.getElementById('stickyShell');
   const nav=document.getElementById('mainNav');
-  const grid=card.querySelector('.cc53-grid');
-  if(shell&&nav&&grid){
-    const bottom=Math.max(shell.getBoundingClientRect().bottom,nav.getBoundingClientRect().bottom);
-    const zoom=frame.getBoundingClientRect().width/Math.max(1,frame.offsetWidth);
-    const clearance=liveHeaderClearance(bottom,grid.getBoundingClientRect().top,zoom);
-    frame.style.setProperty('--cc138-live-clearance',clearance+'px');
+  if(shell)document.documentElement.style.setProperty('--cc143-logical-shell-height',shell.offsetHeight+'px');
+  // Only the single-screen live view needs a measured height fit. Long pages
+  // must scroll naturally, never shrink because more tools/forms were added.
+  if(live){
+    const grid=card.querySelector('.cc53-grid');
+    if(shell&&nav&&grid){
+      const bottom=Math.max(shell.getBoundingClientRect().bottom,nav.getBoundingClientRect().bottom);
+      const zoom=frame.getBoundingClientRect().width/Math.max(1,frame.offsetWidth);
+      frame.style.setProperty('--cc138-live-clearance',liveHeaderClearance(bottom,grid.getBoundingClientRect().top,zoom)+'px');
+    }
   }
-  let scale=livePageScale(window.innerWidth,window.innerHeight,Math.max(frame.offsetWidth,frame.scrollWidth),Math.max(frame.offsetHeight,frame.scrollHeight));
+  let scale=desktopBaselineScale(w100,h100);
+  if(live)scale=Math.min(scale,livePageScale(w100,h100,frame.offsetWidth,frame.offsetHeight));
   frame.style.setProperty('--cc135-page-scale',String(scale));
-  const bounds=frame.getBoundingClientRect();
-  const correction=livePageScale(window.innerWidth,window.innerHeight,bounds.width,bounds.height);
-  if(correction<1){
-    scale*=correction;
-    frame.style.setProperty('--cc135-page-scale',String(scale));
+  if(live){
+    const bounds=frame.getBoundingClientRect();
+    const correction=livePageScale(w100,h100,bounds.width,bounds.height);
+    if(correction<1)frame.style.setProperty('--cc135-page-scale',String(scale*correction));
+  }
+  if(shell){
+    document.documentElement.style.setProperty('--cc143-logical-shell-height',shell.offsetHeight+'px');
+    syncStickyShellHeight();
   }
   matchLiveBadgeHeights();
 }
@@ -3891,7 +3923,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.141 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.143 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -3900,6 +3932,8 @@ function inject(){
  };p.querySelector('#mu-refresh').onclick=loadItems;p.querySelector('#mu-create').onclick=createTempRow;p.querySelector('#mu-delete').onclick=deleteTempRow;p.querySelector('#mu-signout').onclick=signOut;renderChecks();
 }
 let authInit=null,authRequired=false,nextAuthCheck=0;
+const AUTH_REDIRECT_KEY='b7fi-auth-redirect-pending-v142',AUTH_ATTEMPT_KEY='b7fi-auth-redirect-attempted-v142';
+let manualConnectRequested=false;
 function initMsal(){
   if(authInit)return authInit;
   authInit=(async()=>{
@@ -3910,6 +3944,7 @@ function initMsal(){
     msalApp=app;
     account=reply?.account||app.getActiveAccount?.()||app.getAllAccounts()[0]||null;
     if(account)useAccount(account);
+    if(reply?.account){sessionStorage.removeItem(AUTH_REDIRECT_KEY);sessionStorage.removeItem(AUTH_ATTEMPT_KEY)}
     return app;
   })().catch(error=>{authInit=null;throw error});
   return authInit;
@@ -3923,7 +3958,7 @@ function useAccount(value){
 }
 function isInteractionRequired(error){
   return error?.name==='InteractionRequiredAuthError'||
-    ['interaction_required','login_required','consent_required','no_account_error','no_tokens_found','refresh_token_expired','monitor_window_timeout'].includes(error?.errorCode||error?.code);
+    ['interaction_required','login_required','consent_required','no_account_error','no_tokens_found','refresh_token_expired','monitor_window_timeout','silent_sso_error','no_account_in_silent_request','block_iframe_reload','iframe_closed_prematurely'].includes(error?.errorCode||error?.code);
 }
 function requireSignIn(cause){
   if(!authRequired)window.B7Log?.('AUTH_REQUIRED',{result:cause?.errorCode||cause?.code||'Microsoft rejected credentials'});
@@ -4338,7 +4373,7 @@ function activeUserDetails(){return presenceRows().map(x=>x.data)}
 function activeUsers(){let n=activeUserDetails().map(x=>String(x.user||x.username||'').trim()).filter(Boolean);let me=account?String(account.name||account.username||'').trim():'';if(me&&!n.includes(me))n.unshift(me);return [...new Set(n)]}
 function setFooterStatus(txt){let e=document.querySelector('#sharedStatus');if(e)e.textContent=txt}
 function sharedKind(){return localStorage.getItem(SHARED_KIND_KEY)==='PRODUCTION'?'PRODUCTION':'TEST'}
-function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'SIGN-IN REQUIRED':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;
+function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'CLICK KLA TO SIGN IN':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;
 if(h)h.dataset.connectionTone=!shared?'local':authRequired||connection==='offline'?'offline':connected?'connected':connecting||syncing||error||paused||connection==='retrying'?'pending':'offline';let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
 function displayUserName(n){return String(n||'').trim().replace(/\s+/g,' ')}
 function renderPresenceBadges(){
@@ -4412,15 +4447,34 @@ async function clearEntireList(){await ensureConnected();let doomed=[...items],d
 async function resetSharedScenario(){return clearEntireList()}
 async function refreshScenario(){if((activeSave||nextSave)&&!await flushSharedSaves())throw new Error('Refresh paused. Local changes are still waiting for Microsoft List verification.');if(!sharedActive)throw new Error('Start Shared Scenario first.');requireToolDataColumn();let seed=lastSharedState||{environment:'SCENARIO TEST',tools:[]};await refreshAllItems();let tools=decodeSharedTools();if(!tools.length&&(seed.tools||[]).length){setFooterStatus(`SCENARIO TEST · SYNC WARNING · ${(seed.tools||[]).length} TOOLS RETAINED`);status('SYNC WARNING — List returned no valid tools. Last-known-good cards were retained.','err');return JSON.parse(JSON.stringify(seed))}let out=JSON.parse(JSON.stringify(seed));Object.assign(out,sharedSnapshot(tools));failedSyncSnapshot=null;lastSharedState=JSON.parse(JSON.stringify(out));updateFooter('SCENARIO TEST');status(`PASS — Refreshed ${tools.length} tool(s) from ${items.filter(isToolRow).length} Microsoft List tool row(s).`,'ok');return out}
 async function enterScenario(localState){await ensureConnected();requireToolDataColumn();localStorage.setItem(SHARED_KIND_KEY,'TEST');sharedActive=true;localStorage.setItem(SHARED_MODE_KEY,'1');let out=await loadSharedScenario(localState);updateFooter('SCENARIO TEST');status(`PASS — SHARED SCENARIO ACTIVE · ONE TOOL = ONE ROW · ${out.tools.length} tool(s).`,'ok');return out}
-function leaveScenario(){sharedActive=false;localStorage.removeItem(SHARED_MODE_KEY);localStorage.removeItem(SHARED_KIND_KEY);updateFooter('PRODUCTION')}
+function leaveScenario(){sharedActive=false;localStorage.setItem(SHARED_MODE_KEY,'0');sessionStorage.removeItem(AUTH_REDIRECT_KEY);sessionStorage.removeItem(AUTH_ATTEMPT_KEY);localStorage.removeItem(SHARED_KIND_KEY);updateFooter('PRODUCTION')}
 // V7.6.12 — production one-click connection + background synchronization.
 let autoSyncBusy=false,lastAutoSyncSignature='',lastSyncCheck=0,lastSyncSuccess=0,lastSyncChange=0,syncState='IDLE',syncFailures=0,nextPollAt=0,startupRetryAt=0,sessionConnect=null;
 function toolSignature(ts){return JSON.stringify((ts||[]).map(t=>{let x=JSON.parse(JSON.stringify(t));delete x._sharedRowId;return x}).sort((a,b)=>String(a.id).localeCompare(String(b.id))))}
 function editingIsActive(){if(document.querySelector('#cc-customization-form[data-custom-edited="1"]')||window.B7HasUnsavedChanges?.())return true;let m=document.querySelector('#modal');if(m&&!m.classList.contains('hidden'))return true;let a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function oneClickConnect(interactive=true){
-  if(sessionConnect)return sessionConnect;
+  if(interactive)manualConnectRequested=true;
+  if(sessionConnect){
+    return interactive?sessionConnect.catch(()=>oneClickConnect(true)):sessionConnect;
+  }
   sessionConnect=connectSession(interactive).finally(()=>{sessionConnect=null});
   return sessionConnect;
+}
+async function startStartupRedirect(manual=false){
+  if(location.origin!==new URL(CFG.redirectUri).origin||(!manual&&(sessionStorage.getItem(AUTH_ATTEMPT_KEY)||manualConnectRequested)))return false;
+  sessionStorage.setItem(AUTH_ATTEMPT_KEY,'1');
+  sessionStorage.setItem(AUTH_REDIRECT_KEY,'1');
+  status('Microsoft requires sign-in. Opening Microsoft sign-in…');
+  try{
+    if(account)await msalApp.acquireTokenRedirect({scopes:CFG.scopes,redirectUri:CFG.redirectUri,account});
+    else await msalApp.loginRedirect({scopes:CFG.scopes,redirectUri:CFG.redirectUri});
+    return true;
+  }catch(error){
+    sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+    status('AUTOMATIC SIGN-IN PAUSED — CLICK KLA HEADER TO SIGN IN.','err');
+    console.warn('Microsoft redirect sign-in:',error);
+    return false;
+  }
 }
 let interactiveListAuth=null;
 function authenticateList(interactive){
@@ -4453,6 +4507,7 @@ async function connectSession(interactive){
   try{
     await initMsal();
     await authenticateList(interactive);
+    sessionStorage.removeItem(AUTH_REDIRECT_KEY);sessionStorage.removeItem(AUTH_ATTEMPT_KEY);
     window.B7Log?.('AUTH_RESTORED',{result:interactive?'KLA header or diagnostics':'silent startup'});
     localStorage.setItem(SHARED_MODE_KEY,'1');
     if(!sharedActive)setModeIdentity('shared','connecting');
@@ -4534,7 +4589,7 @@ async function autoSync(){
   }finally{autoSyncBusy=false}
 }
 function showConnectionPanel(){let who=account?`${account.name||''}${account.username?' · '+account.username:''}`:'Not signed in';let listText=list?(CFG.listName+' · CONNECTED'):(CFG.listName+' · DISCONNECTED');alert(`KLA MULTI-USER CONNECTION\n\nUSER: ${who}\nLIST: ${listText}\nMODE: ${sharedActive?'MULTI-USER MODE':'LOCAL PRODUCTION'}\n\nAutomatic shared synchronization: ${sharedActive?'ACTIVE (10 second check)':'OFF'}`)}
-function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!authRequired&&!['ERROR','PAUSED','RETRYING'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(e=>console.warn('Manual reconnect:',e))};h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!authRequired&&!['ERROR','PAUSED','RETRYING'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(async e=>{console.warn('Manual reconnect:',e);if(['popup_window_error','empty_window_error','monitor_window_timeout'].includes(e?.errorCode||e?.code)&&await startStartupRedirect(true))return;alert('MICROSOFT LIST CONNECTION FAILED — '+friendly(e))})};h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 window.B7Shared={enterScenario,leaveScenario,oneClickConnect,autoSync,queueStateSync,deleteSharedTool,isActive:()=>sharedActive,updateFooter,activity,resetSharedScenario,clearEntireList,refreshScenario,showActiveUsers,activeUsers,exportSharedBackup,restoreSharedBackup,replaceSharedScenario,publishLocalProduction,datasetKind:sharedKind};
 setInterval(autoSync,10000);
 
@@ -4542,14 +4597,20 @@ document.addEventListener('DOMContentLoaded',async()=>{
   inject();bindHeaderLogin();
   document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);
   const preference=localStorage.getItem(SHARED_MODE_KEY);
-  if(preference==='0'){updateFooter('PRODUCTION');return}
+  if(preference==='0'||location.protocol==='file:'){updateFooter('PRODUCTION');return}
+  localStorage.setItem(SHARED_MODE_KEY,'1');
+  setModeIdentity('shared','connecting');
   try{
     await initMsal();
-    if(preference==='1'||(account&&localStorage.getItem(LIST_ID_KEY)))await oneClickConnect(false);
-    else updateFooter('PRODUCTION');
+    await oneClickConnect(false);
   }catch(error){
     if(!msalApp)window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
     console.warn('Automatic Microsoft List connection:',error);
+    if(msalApp&&(!account||authRequired||isInteractionRequired(error))){
+      authRequired=true;
+      await startStartupRedirect();
+    }
+    updateFooter('SCENARIO TEST');
   }
 });
 })();
@@ -4713,7 +4774,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.141':label+' · V14.0.141';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.143':label+' · V14.0.143';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
@@ -4768,3 +4829,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Bundled source: js/shell-clock-v14.0.90.js */
 /* V14.0.90: header date/time removed by request. */
 
+
+document.getElementById('cc143-desktop-style')?.addEventListener('load',()=>requestAnimationFrame(syncLiveCardGeometry));

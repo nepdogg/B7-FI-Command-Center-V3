@@ -39044,3 +39044,145 @@ html body #app#app#app .cc32-version-b>.cc140-lamp-message {
   stroke-width:6!important;
   -webkit-text-fill-color:#fff!important;
 }
+
+/* V14.0.142 — one desktop navigation geometry on the fixed Live Operations canvas. */
+html.cc135-live-fit body[data-center=operations][data-sub=live]>.app-frame>#stickyShell#stickyShell>nav#mainNav#mainNav {
+  display:grid!important;grid-template-columns:198px minmax(0,1fr) 660px!important;
+  align-items:center!important;gap:6px!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>#b797CenterSlot {
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>.b71806-page-picker {
+  display:none!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>#subnav {
+  display:flex!important;flex-flow:row nowrap!important;min-width:0!important;width:100%!important;
+  max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;
+  justify-content:flex-start!important;gap:4px!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>#subnav>button {
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  padding-inline:6px!important;font:900 11px/1 Arial,sans-serif!important;white-space:nowrap!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>#pageActions {
+  display:grid!important;grid-template-columns:150px minmax(0,1fr) 125px!important;
+  min-width:0!important;width:100%!important;max-width:100%!important;gap:5px!important;overflow:visible!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions>.nav69-live-controls {
+  width:100%!important;min-width:0!important;max-width:100%!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions .nav69-control-group {
+  display:grid!important;grid-template-columns:34px minmax(0,1fr) 34px!important;
+  width:100%!important;min-width:0!important;gap:4px!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions .nav69-live-actions {
+  display:grid!important;grid-template-columns:105px minmax(0,1fr) 95px!important;
+  min-width:0!important;max-width:100%!important;width:100%!important;gap:4px!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions :is(button,#b7-lamp-control) {
+  width:100%!important;min-width:0!important;max-width:100%!important;padding-inline:3px!important;
+  font-size:11px!important;white-space:nowrap!important;
+}
+
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #mainNav#mainNav>#pageActions {
+  grid-template-rows:minmax(0,1fr)!important;
+}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions>.nav69-live-controls {grid-area:1/1!important}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions>.nav69-live-actions {grid-area:1/2!important}
+html.cc135-live-fit body[data-center=operations][data-sub=live] #stickyShell#stickyShell #pageActions>#b7-lamp-control {grid-area:1/3!important}
+
+/* V14.0.143: one desktop canvas for ALL regular pages. Viewport-dependent
+   breakpoints and units are resolved by the companion desktop stylesheet. */
+html.cc143-desktop-fit {
+  min-width:0!important;width:100%!important;height:auto!important;min-height:0!important;
+  overflow-x:auto!important;overflow-y:auto!important;margin:0!important;padding:0!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode) {
+  width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;zoom:1!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame {
+  display:block!important;position:relative!important;inset:auto!important;transform:none!important;
+  zoom:var(--cc135-page-scale,1)!important;
+  box-sizing:border-box!important;width:1560px!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0 auto!important;padding:0!important;overflow:visible!important;
+}
+/* A real in-flow header avoids a viewport-dependent double-scaled spacer. */
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
+  position:sticky!important;inset:0 auto auto auto!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;max-height:none!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;flex:none!important;
+}
+html.cc143-desktop-fit.cc143-high-zoom body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell,
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>#stickyShell#stickyShell {
+  position:relative!important;inset:auto!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell>nav#mainNav#mainNav {
+  position:relative!important;inset:auto!important;transform:none!important;flex:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#b71808StickySpacer {display:none!important}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell {
+  position:relative!important;inset:auto!important;transform:none!important;zoom:1!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;
+  margin:0!important;padding:var(--cc103-nav-gap) var(--cc89-section-gap) 0!important;
+  overflow:visible!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame>.body-shell {
+  padding-top:calc(var(--cc103-nav-gap) + var(--cc138-live-clearance,0px))!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell>#app#app {
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>footer.app-footer {
+  position:static!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  margin-block-start:var(--cc89-section-gap)!important;height:auto!important;min-height:0!important;max-height:none!important;
+}
+/* Editor and administration workspace height follows actual visible content.
+   Hidden tools or sections may never force blank viewport-height panels. */
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
+:is(.daily-update-frame,.daily-list,.daily-workspace,.daily-workspace-content,.daily-card,.daily-editor-body,.tool-editor,.section-workspace,.section-workspace-body,.admin-section-workspace) {
+  height:auto!important;min-height:0!important;max-height:none!important;
+  align-content:start!important;overflow:visible!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
+:is(.daily-card,.subsection,.section-workspace-body>section)[hidden] {display:none!important}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
+:is(.daily-workspace-sidebar,.section-workspace-nav) {
+  top:calc(var(--cc143-logical-shell-height,160px) + 8px)!important;
+  align-self:start!important;
+}
+html.cc143-desktop-fit.cc143-high-zoom body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
+:is(.daily-workspace-sidebar,.section-workspace-nav) {
+  position:relative!important;inset:auto!important;
+}
+
+/* Update Command Center: flat workspace, no nested decorative boxes.
+   Preserve all real form-control, button, badge and focus borders. */
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-update-frame,.daily-list,.daily-workspace,.daily-workspace-sidebar,.daily-workspace-content,.daily-card,.daily-editor-body,.tool-editor,.tool-editor>.subsection,.tool-specific-photo-editor,.tool-specific-photo-preview,.tool-intelligence-block,.intelligence-handoff) {
+  border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-update-frame,.daily-list,.daily-workspace,.daily-workspace-content,.daily-card,.daily-editor-body,.tool-editor) {
+  padding:0!important;margin:0!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app .daily-workspace-sidebar {
+  padding:2px 4px!important;margin:0!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app .tool-editor>.subsection {
+  padding:4px 0 8px!important;margin:0 0 8px!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-update-frame,.daily-list,.daily-workspace,.daily-workspace-sidebar,.daily-workspace-content,.daily-card,.daily-editor-body,.tool-editor,.tool-editor>.subsection,.tool-specific-photo-editor)::before,
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app
+:is(.daily-update-frame,.daily-list,.daily-workspace,.daily-workspace-sidebar,.daily-workspace-content,.daily-card,.daily-editor-body,.tool-editor,.tool-editor>.subsection,.tool-specific-photo-editor)::after {
+  content:none!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=daily] #app#app#app .tool-editor>.subsection>h3 {
+  margin:0 0 8px!important;padding:5px 8px!important;
+}

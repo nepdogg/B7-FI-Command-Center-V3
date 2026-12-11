@@ -1,4 +1,12 @@
-FI COMMAND CENTER V14.0.141
+FI COMMAND CENTER V14.0.143
+
+GLOBAL BROWSER ZOOM: all regular pages now share one fixed logical desktop stylesheet and scale. No page shrinks itself to fit its content height; long lists/editors scroll naturally. The normal Live Operations full-screen fit, and separate Presentation/Screenshot mode behavior, are preserved.
+UPDATE COMMAND CENTER: removed redundant outer and nested workspace/subsection/photo container borders; input and button borders and silver headings remain. The editor and administration workspace use natural content height.
+V14.0.142 Microsoft sign-in improvements are retained. Extract all folders from this update, including the desktop CSS.
+
+LIVE OPERATIONS: fixed logical desktop stylesheet, with consistent header, card, navigation and footer layout at browser zoom levels. The 100% dashboard fit is calculated using the unzoomed viewport; higher browser zoom now magnifies the page rather than refitting it. At 25% the dashboard shrinks proportionally. At high zoom, browser scrolling is expected.
+MICROSOFT LIST: startup automatically tries the cached Microsoft session; if Microsoft requires interaction, a single top-level sign-in redirect is attempted using the existing registered localhost callback. Explicit local mode/sign-out is respected; clicking the KLA header can reconnect directly. Microsoft account sign-in, consent and MFA may still be required by your organization.
+Extract the entire update package (including the new desktop stylesheet). Start through START-COMMAND-CENTER.bat. The tool data, List IDs, shared save queue and business calculations are unchanged.
 
 SIGNAL TOWER: replaced the flared pedestal with a new straight-sided, seven-band brushed steel tower and flush base. The single-line lettering now has approximately 55% more available width relative to the card, with larger glyphs. POWERED OFF remains on the unlit bottom metal cap.
 The new image is included in both the full and update packages; extract all folders when applying the update. Existing status logic, color settings, presentation layout and data are unchanged.
@@ -161,4 +169,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.141 after reloading.
+Keep existing assets and confirm V14.0.143 after reloading.
