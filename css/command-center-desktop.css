@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.145 */
+/* Fixed desktop canvas from command-center.css; V14.0.146 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39373,4 +39373,72 @@ html body #app#app#app section.cc135-live-layout .live-overall-track .live-overa
   font:900 13px/1 Arial,sans-serif!important;
   color:#fff!important;-webkit-text-fill-color:#fff!important;
   text-shadow:-1px -1px 1px #000,1px -1px 1px #000,-1px 1px 1px #000,1px 1px 1px #000,0 1px 3px #000!important;
+}
+
+/* V14.0.146 — completed handoffs use only Raiders silver, black and white. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-steps>button.live-packing-step.done {
+  border-color:#e4e4e4!important;background:var(--cc79-silver)!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-packing-step.done>span.live-packing-check-cell {
+  background:var(--cc79-silver)!important;color:#080808!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-step.done .live-packing-checkbox {
+  background:transparent!important;border-color:#111!important;color:#080808!important;-webkit-text-fill-color:#080808!important;
+}
+html body #app#app#app section.cc135-live-layout .live-packing-step.done:not(:disabled):hover .live-packing-checkbox {
+  outline-color:#111!important;
+}
+
+/* The overall meter is intentionally independent of all legacy bar rules.
+   A silver pseudo-element covers the exact percentage of a dark well. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
+  grid-column:1/-1!important;justify-self:stretch!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;
+  background:#101010!important;background-image:none!important;
+  border:1px solid #777!important;border-radius:5px!important;
+  box-shadow:inset 0 1px 3px #000!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-track::before {
+  content:""!important;position:absolute!important;inset:0 auto 0 0!important;
+  display:block!important;height:100%!important;width:var(--cc146-progress,0%)!important;
+  max-width:100%!important;min-width:0!important;
+  background:var(--cc79-silver)!important;border-radius:3px!important;
+  z-index:1!important;pointer-events:none!important;
+}
+html body #app#app#app section.cc135-live-layout .live-overall-track .live-overall-progress-label {
+  z-index:2!important;
+}
+
+/* Clear white lettering over a color-matched luminous edge, not tinted letters.
+   Off remains a neutral, unlit base message. */
+html body #app#app#app .cc32-version-b>.cc140-lamp-message:not(.cc140-base-message) {
+  fill:#fff!important;stroke:#080808!important;stroke-width:7!important;
+  filter:drop-shadow(0 0 8px var(--cc140-message-glow,#fff)) drop-shadow(0 0 16px var(--cc140-message-glow,#fff)) drop-shadow(0 0 23px var(--cc140-message-glow,#fff))!important;
+}
+
+/* A single shared return control appears before the contents of every editor. */
+html body[data-center=operations][data-sub=daily] #app#app#app .daily-workspace-content>.cc144-editor-return:not([hidden]) {
+  display:flex!important;position:relative!important;order:-1!important;
+  align-items:center!important;min-height:36px!important;margin:0 0 8px!important;
+}
+
+/* Per-status preview and optional browser-local color override, above mode controls. */
+html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu .cc146-preview-controls {
+  display:grid!important;grid-template-columns:minmax(0,2fr) minmax(100px,1fr) minmax(110px,1fr)!important;
+  align-items:end!important;gap:8px!important;margin:8px 0 4px!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu .cc146-preview-controls>label {
+  display:grid!important;gap:4px!important;font-weight:800!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu .cc146-preview-controls :is(select,input,button) {
+  display:block!important;min-width:0!important;width:100%!important;height:32px!important;
+  min-height:32px!important;box-sizing:border-box!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu #cc146-status-color {
+  cursor:pointer!important;border:1px solid #aaa!important;border-radius:5px!important;
+  padding:3px!important;background:#111!important;
+}
+html body[data-center=operations][data-sub=daily] #app#app#app #b7-lamp-menu .cc146-preview-note {
+  font-size:11px!important;color:#ddd!important;margin:4px 0 9px!important;
 }

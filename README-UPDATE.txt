@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.145
+FI COMMAND CENTER V14.0.146
+
+LIVE OPERATIONS / PRESENTATION: completed packing tiles now use silver with black checkmarks, in the Raiders theme. Overall progress uses its own exact percentage fill, independent of generic meters; the calculation is unchanged. Signal messages retain white lettering and gain a stronger matched-color glow.
+UPDATE COMMAND CENTER: every nonvisual editor section has Back to Visual Editor at the top. Signal Tower Lighting has a status preview selector, an optional color per illuminated status, and Reset Color. Apply/Save/Discard retain the existing browser-local preference workflow; Power Off stays unlit and preview status never edits tool status. Each SVG has unique clip/filter identifiers to prevent hidden visual-editor artwork from interfering with the lighting preview.
 
 UPDATE COMMAND CENTER: restored one Admin Center-style frame around the sidebar and each functional form section. Redundant nested workspace frames remain removed.
 LIVE OPERATIONS / PRESENTATION: centered Packing / Shipping and FI Cycle Time headings. Packing now uses larger checkboxes, with green checked tiles, gray N/A, no redundant meter or heading percentage. Click an applicable packing milestone to record the current date; clearing a recorded milestone requires confirmation. The existing shipping milestone editor remains available for date changes. Shipment still requires its existing explicit status workflow. FI Cycle Time target is shown inside the body. System Intelligence now has a centered title and the labeled overall progress bar below its detail boxes. Calculations, save paths and fixed layout remain unchanged.
@@ -176,4 +179,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.145 after reloading.
+Keep existing assets and confirm V14.0.146 after reloading.
