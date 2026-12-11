@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.147', BUILD='20261203-V14.0.147-PACKING-WINDOW';
+const VERSION='14.0.149', BUILD='20261203-V14.0.149-PACKING-WINDOW';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -315,7 +315,7 @@ function loadSavedRoute(){
   return {center:'operations',sub:'live'};
 }
 function persistRoute(){
-  if(presentationActive||route.sub==='intelligenceEdit')return;
+  if(presentationActive||route.sub==='intelligenceEdit'||route.center==='operations'&&route.sub==='tool')return;
   try{localStorage.setItem(ROUTE_KEY,JSON.stringify({center:route.center,sub:route.sub,toolId:route.toolId||''}))}catch(e){}
 }
 let state=load();let route=loadSavedRoute(), mode='view', toolEditorMode='view', draft=null, selected=null, dirty=false, meetingDraft=null, dailyContext='weekday', returnRoute=null, liveIndex=0, livePaused=false, snapshotIndex=0, snapshotPaused=false;
@@ -845,7 +845,8 @@ function cc42SetPageTitle(centerName){
   const appTitle=document.querySelector('.prototype-header-left>.header-section-title');
   if(appTitle)appTitle.textContent='FI COMMAND CENTER';
 }
-function setTheme(){let [name,color,rgb]=THEMES[route.center]||THEMES.operations;
+function isSingleToolVisualEditor(){return route.center==='operations'&&route.sub==='tool'&&route.toolId!=='new'&&!!(route.toolId||selected)}
+function setTheme(){document.body.toggleAttribute('data-visual-tool-editor',isSingleToolVisualEditor());let [name,color,rgb]=THEMES[route.center]||THEMES.operations;
   const live=route.center==='operations'&&(!route.sub||route.sub==='live');
   const raiders=!live&&!document.body.classList.contains('presentation-mode');
   if(raiders){color='#bcbcbc';rgb='188,188,188'}
@@ -865,7 +866,7 @@ function toolTypeMenu(){
 }
 function positionToolTypeMenu(menu){let btn=menu?.querySelector('[data-tool-type-toggle]'),drop=menu?.querySelector('.tool-type-dropdown');if(!btn||!drop)return;let r=btn.getBoundingClientRect(),w=Math.max(190,Math.ceil(r.width));drop.style.setProperty('--tool-menu-left',Math.max(6,Math.min(window.innerWidth-w-6,r.left))+'px');drop.style.setProperty('--tool-menu-top',Math.min(window.innerHeight-40,r.bottom+1)+'px');drop.style.setProperty('--tool-menu-width',w+'px');}
 function nav(){
-  let centerChoices=[['operations','OPERATIONS CENTER','⚙'],['intelligence','INTELLIGENCE CENTER','◈'],['status','STATUS CENTER','⌁'],['priority','PRIORITY CENTER','★'],['archive','ARCHIVE CENTER','▤'],['admin','ADMINISTRATION CENTER','⚙'],['shipping','SHIPPING CENTER','▣'],['cycle','CYCLE TIME CENTER','◷'],['meeting','MEETING CENTER','☷']];
+  let centerChoices=[['operations','OPERATIONS CENTER','⚙'],['intelligence','INTELLIGENCE CENTER','◈'],['status','STATUS CENTER','⌁'],['priority','PRIORITY CENTER','★'],['archive','ARCHIVE CENTER','▤'],['admin','ADMINISTRATION CENTER','⚙'],['shipping','SHIPPING CENTER','▣'],['cycle','CYCLE TIME CENTER','◷'],['meeting','MEETING CENTER','☷'],['presentation','PRESENTATION MODE','▣']];
   let centerLabel=centerChoices.find(x=>x[0]===route.center)?.[1]||'OPERATIONS CENTER';
   let main=`<div class="b138-center-picker"><button type="button" class="b138-center-trigger" data-b138-toggle aria-haspopup="menu" aria-expanded="false">${esc(centerLabel)} <span aria-hidden="true">⌄</span></button><div class="b138-center-menu" role="menu" aria-label="Command Center centers" hidden>${centerChoices.map(x=>`<button type="button" role="menuitem" class="b138-center-option ${route.center===x[0]?'is-current':''}" data-b138-center="${esc(x[0])}"><span class="b138-center-icon" aria-hidden="true">${x[2]}</span><span>${esc(x[1])}</span></button>`).join('')}</div></div>`;
   document.querySelector('#b797CenterSlot').innerHTML=main;
@@ -903,7 +904,7 @@ document.addEventListener('change',e=>{if(e.target?.id==='b796-center-select')go
 function openIssueCount(){let manual=state.actions.filter(a=>a.status!=='Complete').length,escalated=state.tools.reduce((n,t)=>n+t.ncs.filter(x=>String(x.state||x.status||'').toLowerCase()==='escalated').length,0),e=commandCenterEngine(),auto=e.critical.length+e.attention.length;return manual+escalated+auto}
 function quarterCloseBrain(){let cfg=state.config?.brain||{},q=state.quarter,qt=quarterTimeProgress(q),a=activeTools(q),left=a.filter(t=>fiSummaryStatus(t)!=='Shipped'),limit=Math.max(1,Number(cfg.listUtidsAt)||5),ids=left.length&&left.length<=limit?left.map(t=>t.id):[],carry=carryoverTools(),msg='',level='normal',label='READY';if(carry.length&&cfg.carryoverEscalation!==false){let ids2=carry.slice(0,limit).map(t=>t.id);level='critical';label='CARRYOVER';msg=`${q} ACTIVE · ${carry.length} PRIOR-QUARTER CARRYOVER TOOL${carry.length===1?'':'S'} · SHIP ASAP${ids2.length?' · '+ids2.join(' · '):''}`;return{level,label,msg,tools:carry}}if(qt.finalDay){level=left.length?'critical':'complete';label='FINAL DAY';msg=left.length?`LAST DAY OF ${q} · ${left.length} TOOL${left.length===1?'':'S'} STILL NEED${left.length===1?'S':''} TO SHIP${ids.length?' · '+ids.join(' · '):''}`:`LAST DAY OF ${q} · ALL ${a.length} TOOLS SHIPPED`;return{level,label,msg,tools:left}}if(!qt.notStarted&&!qt.ended&&qt.remaining<=Number(cfg.awarenessDays||15)){level=qt.remaining<=Number(cfg.criticalDays||2)?'critical':qt.remaining<=Number(cfg.urgentDays||5)?'critical':qt.remaining<=Number(cfg.attentionDays||10)?'attention':'normal';label=qt.remaining<=Number(cfg.urgentDays||5)?'QUARTER CLOSE URGENT':'QUARTER CLOSE';msg=`${q} QUARTER CLOSE · ${qt.remaining} DAY${qt.remaining===1?'':'S'} LEFT · ${left.length} TOOL${left.length===1?'':'S'} STILL NEED TO SHIP${ids.length?' · '+ids.join(' · '):''}`;return{level,label,msg,tools:left}}return{level,label,msg:'',tools:[]}}
 function actionsFor(){let a=[];const shot=['SCREENSHOT','shot'];if(mode==='edit'){let saveLabel=(route.center==='operations'&&['daily','intelligenceEdit'].includes(route.sub))?'SAVE UPDATES':'SAVE CHANGES';a.push(['CANCEL','cancel'],[saveLabel,'save','save']);if(route.center==='operations'&&route.sub==='tool'&&selected)a.push(['ARCHIVE TOOL','archiveTool','danger'],['DELETE TOOL','deleteTool','danger']);a.push(shot);return a}if(mode==='create'){a.push(['CANCEL','cancel'],[route.center==='operations'?'SAVE TOOL':'CREATE','save','save'],shot);return a}if(mode==='morningMeeting'){a.push(['CANCEL','cancel'],['SAVE MEETING','save','save'],['COMPLETE MEETING','completeMorning','primary'],shot);return a}if(mode==='meeting'){a.push(['CANCEL','cancel'],['SAVE MEETING','save','save'],['END MEETING','endMeeting','primary'],shot);return a}
- if(route.center==='operations'){if(['live','summary'].includes(route.sub))a.push(['PRESENTATION MODE','presentation','primary']);if(route.sub==='live')a.push(['VERIFY TOOLS','verifyTools','primary']);if(route.sub==='live'||route.sub==='tools')a.push(['UPDATE COMMAND CENTER','updateAll','primary']);if(route.sub==='tools')a.push(['ADD TOOL','addTool','primary']);if(route.sub==='archive')a.push(['ADD TOOL TO ARCHIVE','archiveAdd','primary']);a.push(shot)}
+ if(route.center==='operations'){if(route.sub==='live')a.push(['VERIFY TOOLS','verifyTools','primary']);if(route.sub==='live'||route.sub==='tools')a.push(['UPDATE COMMAND CENTER','updateAll','primary']);if(route.sub==='tools')a.push(['ADD TOOL','addTool','primary']);if(route.sub==='archive')a.push(['ADD TOOL TO ARCHIVE','archiveAdd','primary']);a.push(shot)}
  else if(route.center==='shipping'){a.push(['EDIT SHIPPING','edit','primary'],shot)}
  else if(route.center==='priority'){a.push(['EDIT PRIORITIES','edit','primary'],shot)}
  else if(route.center==='status'){if(route.sub==='weekday'||route.sub==='weekend'){let mt=route.sub==='weekend'?'Weekend Morning Meeting':'Weekday Morning Meeting';a.push(['UPDATE MORNING STATUS','edit','primary'],[findMorningDraft(mt)?'RESUME MORNING MEETING':'START MORNING MEETING','startMorning','primary'])}a.push(shot)}
@@ -947,26 +948,32 @@ function renderActions(){
   host.innerHTML=normal;
 }
 function syncStickyShellHeight(){if(document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode')){document.documentElement.style.setProperty('--sticky-shell-height','0px');return}let sh=document.querySelector('#stickyShell');if(sh)document.documentElement.style.setProperty('--sticky-shell-height',Math.ceil(sh.getBoundingClientRect().height)+'px')}
-function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions()}
+function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions();balancePageNavigation()}
 function fitSingleLineText(el,minPx=7,maxPx=27){
   if(!el)return;
   el.style.fontSize=maxPx+'px';
   let px=maxPx, guard=60;
   while(px>minPx && el.scrollWidth>el.clientWidth && guard--){px-=.5;el.style.fontSize=px+'px'}
 }
+// All visible top-row controls share a single flexible width budget.
+function cc148NavSizing(label,arrow=false){
+  const words=String(label||'').trim().split(/\s+/).filter(Boolean);
+  const length=words.join(' ').length,longest=Math.max(1,...words.map(w=>w.length));
+  return arrow?{weight:34,min:32}:{weight:Math.max(48,18+length*6.3),min:Math.min(160,Math.max(48,16+longest*6.7))};
+}
 function balancePageNavigation(){
-  // V11.17.10: measure real rendered widths instead of assigning equal button widths.
-  // Keep controls and actions readable; page tabs scroll only when truly necessary.
-  if(document.body.classList.contains('presentation-mode')||document.body.classList.contains('screenshot-mode'))return;
-  const bar=document.querySelector('#stickyShell .pagebar');
-  const tabs=document.getElementById('subnav'),actions=document.getElementById('pageActions');
-  if(!bar||!tabs||!actions)return;
-  bar.style.setProperty('--b7-nav-font','12px');
-  bar.style.setProperty('--b7-nav-pad','12px');
-  const required=()=>[...tabs.querySelectorAll(':scope > button'),...actions.querySelectorAll('button')].reduce((n,b)=>n+Math.ceil(b.scrollWidth)+6,0);
-  const available=bar.clientWidth-24;
-  if(required()>available){bar.style.setProperty('--b7-nav-font','11px');bar.style.setProperty('--b7-nav-pad','8px');}
-  if(required()>available){bar.style.setProperty('--b7-nav-font','10px');bar.style.setProperty('--b7-nav-pad','6px');}
+  const bar=document.getElementById('mainNav');
+  if(!bar)return;
+  bar.classList.add('cc148-dynamic-nav');
+  const items=bar.querySelectorAll('#b797CenterSlot,#subnav>button,#pageActions>button,#pageActions>.tool-type-menu,#pageActions .nav69-control-group>button,#pageActions .nav69-live-actions>button');
+  items.forEach(item=>{
+    const trigger=item.matches('#b797CenterSlot,.tool-type-menu')?item.querySelector('button'):item;
+    const arrow=trigger?.matches('.nav69-mini');
+    const {weight,min}=cc148NavSizing(trigger?.textContent,arrow);
+    item.classList.add('cc148-flex-item');
+    item.style.setProperty('--cc148-weight',String(weight));
+    item.style.setProperty('--cc148-min',min+'px');
+  });
 }
 function fitHeaderGeometry(){
   if(document.body.classList.contains('presentation-mode')||document.body.classList.contains('screenshot-mode'))return;
@@ -974,7 +981,7 @@ function fitHeaderGeometry(){
 }
 let toolEditorSectionKey='system-intelligence',adminSectionKey='system';
 function enhanceSectionWorkspaces(){
-  if(route.center==='operations'&&route.sub==='tool'){
+  if(route.center==='operations'&&route.sub==='tool'&&!isSingleToolVisualEditor()){
     const editor=document.querySelector('#app .tool-editor'); if(editor&&!editor.dataset.sectionNavReady){
       const sections=[...editor.querySelectorAll(':scope > .subsection')];
       if(sections.length){
@@ -1021,7 +1028,7 @@ let dailyWorkspaceToolId='',dailyWorkspaceSection='visual';
 // receives normal production quick-edit attributes or save handlers.
 function dailyVisualDraft(card){
  if(!card)return null;
- const original=state.tools.find(t=>t.id===card.dataset.daily);
+ const original=isSingleToolVisualEditor()&&draft&&selected===card.dataset.daily?draft:state.tools.find(t=>t.id===card.dataset.daily);
  if(!original)return null;
  const preview=clone(original);
  collectScopedToolForm(preview,card,card.dataset.prefix);
@@ -1085,14 +1092,15 @@ function dailyVisualTargets(template){
  return template;
 }
 function enhanceDailyWorkspace(){
- if(!(route.center==='operations'&&route.sub==='daily'&&mode==='edit'))return;
+ if(!(route.center==='operations'&&mode==='edit'&&(route.sub==='daily'||isSingleToolVisualEditor())))return;
+ const single=isSingleToolVisualEditor();
  const list=document.querySelector('#app .daily-list');if(!list||list.dataset.workspaceReady)return;
  const cards=[...list.querySelectorAll(':scope > [data-daily]')];
  const classify=h=>{h=(h||'').toUpperCase();if(h==='SYSTEM INTELLIGENCE')return'system-intelligence';if(h.includes('KEY PROCESS')||h.includes('INDICATOR'))return'badges';if(h.includes('WAFER'))return'wafers';if(h.includes('FI TEST')||h.includes('CHECKLIST'))return'fi';if(h.includes('LEAD')||h.includes('ADMIN'))return'lead';if(h.includes('CYCLE'))return'cycle';if(h.includes('SHIPPING')||h.includes('PACKING'))return'shipping';if(h.includes('CUSTOMER REQUIREMENTS')||h.includes('CUSTOMER SOURCE')||h.includes('STR'))return'workflow';if(h.includes('TOOL INFORMATION')||h.includes('PHOTO')||h.includes('NEXT SYSTEM'))return'tool-info';return'other'};
  const defs=[['visual','VISUAL EDITOR'],['system-intelligence','SYSTEM INTELLIGENCE'],['tool-info','TOOL INFO'],['fi','FI PROGRESS / STATUS'],['lead','LEAD / ADMIN'],['cycle','CYCLE TIME'],['shipping','SHIPPING'],['workflow','CUSTOMER SOURCE / STR'],['wafers','SYSTEM WAFERS'],['badges','TOOL BADGES'],['other','OTHER'],['lighting','SIGNAL TOWER LIGHTING']];
  const holder=document.createElement('div');holder.className='daily-workspace section-workspace';
  const sidebar=document.createElement('aside');sidebar.className='section-workspace-nav daily-workspace-sidebar';
- const picker=document.createElement('select');picker.className='daily-workspace-picker';picker.setAttribute('aria-label','Select tool UTID');picker.disabled=!cards.length;
+ const picker=document.createElement('select');picker.className='daily-workspace-picker';picker.setAttribute('aria-label','Select tool UTID');picker.disabled=single||!cards.length;
  cards.forEach(card=>{
   const opt=document.createElement('option');opt.value=card.dataset.daily;opt.textContent=card.dataset.daily;picker.appendChild(opt);
   const editor=card.querySelector('.tool-editor');if(!editor)return;
@@ -1113,7 +1121,7 @@ function enhanceDailyWorkspace(){
  const content=document.createElement('div');content.className='section-workspace-body daily-workspace-content';
  const preview=document.createElement('section');preview.className='cc144-visual-workspace';preview.dataset.dailyVisualRoot='';
  const visualHeader=document.createElement('div');visualHeader.className='cc144-visual-heading';
- visualHeader.innerHTML='<b>VISUAL EDITOR · DRAFT PREVIEW</b><small>CLICK ANY SECTION TO UPDATE · SAVE UPDATES COMMITS ALL TOOLS</small>';
+ visualHeader.innerHTML=`<b>VISUAL EDITOR · DRAFT PREVIEW</b><small>CLICK ANY SECTION TO UPDATE · SAVE ${single?'CHANGES COMMITS THIS TOOL ONLY':'UPDATES COMMITS ALL TOOLS'}</small>`;
  const board=document.createElement('div');board.className='cc144-visual-card';
  preview.append(visualHeader,board);
  const lighting=document.createElement('section');lighting.className='cc144-lighting-workspace';lighting.hidden=true;
@@ -1121,7 +1129,7 @@ function enhanceDailyWorkspace(){
  const back=document.createElement('div');back.className='cc144-editor-return';back.innerHTML='<button type="button">◀ BACK TO VISUAL EDITOR</button><small>EDIT VALUES, THEN SAVE UPDATES WHEN FINISHED.</small>';
  content.append(back,preview,lighting);
  cards.forEach(card=>content.appendChild(card));holder.append(sidebar,content);list.appendChild(holder);list.dataset.workspaceReady='1';
- const currentCard=()=>cards.find(x=>x.dataset.daily===dailyWorkspaceToolId)||cards[0];
+ const currentCard=()=>single?cards[0]:cards.find(x=>x.dataset.daily===dailyWorkspaceToolId)||cards[0];
  const available=()=>new Set(['visual','lighting',...[...(currentCard()?.querySelectorAll('.tool-editor > [data-daily-section]')||[])].map(x=>x.dataset.dailySection)]);
  const renderPreview=()=>{
    const card=currentCard();
@@ -1137,9 +1145,9 @@ function enhanceDailyWorkspace(){
    return t;
  };
  const show=(field='')=>{
-   const card=currentCard();dailyWorkspaceToolId=card?.dataset.daily||'';
+   const card=currentCard();if(!single)dailyWorkspaceToolId=card?.dataset.daily||'';
    const allowed=available();if(!allowed.has(dailyWorkspaceSection))dailyWorkspaceSection='visual';
-   picker.value=dailyWorkspaceToolId;
+   picker.value=single?(card?.dataset.daily||''):dailyWorkspaceToolId;
    const visual=dailyWorkspaceSection==='visual',lights=dailyWorkspaceSection==='lighting';
    preview.hidden=!visual;lighting.hidden=!lights;back.hidden=visual;
    if(!lights)window.B7LightingSettings?.leavePreview();
@@ -1333,7 +1341,7 @@ document.addEventListener('input',event=>{
   event.target.form.dataset.customEdited='1';
 });
 
-function render(){window.B7LightingSettings?.beforeRender();syncQuarterLifecycle();allRules();ensureQuarterArchives();shell();syncLiveStyles();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
+function render(){window.B7LightingSettings?.beforeRender();syncQuarterLifecycle();allRules();ensureQuarterArchives();if(isSingleToolVisualEditor()&&(!draft||selected!==route.toolId||mode!=='edit')){const t=state.tools.find(x=>x.id===(route.toolId||selected));if(t){draft=clone(t);selected=t.id;mode='edit';toolEditorMode='edit';dailyWorkspaceSection='visual'}}shell();syncLiveStyles();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
 function go(center,sub){if(dirty&&!confirm('Discard unsaved changes?'))return;mode='view';toolEditorMode='view';draft=null;meetingDraft=null;dirty=false;selected=null;returnRoute=null;let first=(SUB[center]&&SUB[center][0])?SUB[center][0][0]:'home';route={center,sub:sub||first};let app=document.querySelector('#app');if(app)app.innerHTML='';render()}
 function fmtDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');return p.length===3?`${p[1]}/${p[2]}/${p[0]}`:x}
 function fmtDayDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');if(p.length!==3)return x;let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]),day=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][new Date(y,m-1,d).getDay()];return `${day} · ${p[1]}/${p[2]}/${p[0]}`}
@@ -1981,7 +1989,9 @@ function toolsDashboard(){
 }
 function cc45DailyEmailRow(t,interactive=true){let ncs=(t.ncs||[]).filter(n=>n.state!=='Closed'),escs=ncs.filter(n=>n.state==='Escalated'),route=routeFor(t),desc=(route.find(x=>x[0]===t.currentChecklist)||[])[1]||'',lampOff=String(t.lampState||'ON').toUpperCase()==='OFF',process=String(t.process||'Full Process').toLowerCase().includes('reduced');let escText=escs.length?` <span class="email-escalated-head">(${escs.map(n=>`Escalated ${displayNcId(n.id)} – Day ${ncActiveDays(n,n.escalatedOn||n.opened)||'—'}`).join(' / ')})</span>`:'';return `<div class="email-row ${interactive?'clickrow':''}" ${interactive?`data-tool="${esc(t.id)}"`:''}><div><div class="email-main">${esc(t.id)} (${esc(t.cleanroom)}${t.bay?' / '+esc(t.bay):''}) (${esc(t.model)} - ${esc(t.codename)}) (SW.${esc(t.sw||'—')}) ${esc(checklistLabel(t,t.currentChecklist))} (${esc(t.customer)}, ${esc(fmtDate(t.shipDate))}) <span class="lamp-hours">(Lamp Hours: ${Number(t.lamp)||0}${lampOff?' - OFF':''})</span>${process?' <span class="reduced-process">(Reduced Process)</span>':''}${escText}</div><div class="email-subline email-latest">${esc(t.latestStatus||'No latest status entered.').replace(/\n/g,'<br>')}</div>${ncs.map(n=>`<div class="email-subline email-nc">- ${displayNcId(n.id)}: ${esc(n.description||'No NC description entered.')}</div>${n.poa?`<div class="email-subline email-poa">- POA: ${esc(n.poa)}</div>`:''}`).join('')}</div></div>`}
 function statusEmail(kind='Weekday'){let a=kind.toUpperCase()==='CURRENT'?updateCommandCenterTools():dailyOrderedTools();return `<div class="email-status email-match"><div class="email-meta">${kind.toUpperCase()==='CURRENT'?'UPDATE COMMAND CENTER':kind.toUpperCase()+' MORNING STATUS'} · ${fmtDate(today())}</div>${a.map(t=>cc45DailyEmailRow(t)).join('')}</div>`}
-function dailyForm(){let ordered=updateCommandCenterTools();return `${centerPageTitle('UPDATE COMMAND CENTER')}<section class="panel daily-update-frame"><div class="daily-list">${ordered.map((t,i)=>dailyCard(t,i,ordered.length)).join('')}</div></section>`}
+function visualToolWorkspace(tools,label){return `${centerPageTitle(label)}<section class="panel daily-update-frame"><div class="daily-list">${tools.map((t,i)=>dailyCard(t,i,tools.length)).join('')}</div></section>`}
+function dailyForm(){return visualToolWorkspace(updateCommandCenterTools(),'UPDATE COMMAND CENTER')}
+function singleToolVisualForm(t){return presentationToolEditActionBar()+visualToolWorkspace([t],`UPDATE TOOL STATUS · ${t.id}`)}
 function fieldSuggestionValues(id,val){
   const key=String(id||'').replace(/^tf-/,'');
   const map={alias:'alias',so:'salesOrder',customer:'customer',room:'cleanroom',bay:'bay',sw:'sw',lamp:'lamp'};
@@ -2366,7 +2376,7 @@ function updateView(){
       mode='edit';
       toolEditorMode='edit';
     }
-    return toolForm(draft,false);
+    return singleToolVisualForm(draft);
   }
   if(route.sub==='tools') return toolsDashboard();
   if(route.sub==='daily') return mode==='edit'?dailyForm():`${centerPageTitle('UPDATE COMMAND CENTER')}<section class="panel">${statusEmail('Current')}</section>`;
@@ -2845,7 +2855,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.147 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.149 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -2864,8 +2874,8 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
  const {label,x,y,width,fontSize}=towerLabelGeometry(towerDisplayMessage(sig),band);
  const messageGlyphs=`x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" stroke-linejoin="round"`;
  const messageHalo=band?`<g class="cc147-message-glow-layer" style="--cc140-message-glow:${color}"><text class="cc147-message-bloom" ${messageGlyphs} fill="${color}" stroke="${color}" filter="url(#${key}-message-bloom)">${esc(label)}</text><text class="cc147-message-edge" ${messageGlyphs} fill="${color}" stroke="${color}">${esc(label)}</text></g>`:'';
- const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}" clip-path="url(#${key}-lamp)"><image href="assets/signal-towers/straight-sided-v141.png?v=140147" width="1024" height="1536" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
- return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp" clipPathUnits="userSpaceOnUse"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath><filter id="${key}-message-bloom" x="-60%" y="-90%" width="220%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="12"/></filter>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140147" width="1024" height="1536"/>${light}${messageHalo}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
+ const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}" clip-path="url(#${key}-lamp)"><image href="assets/signal-towers/straight-sided-v141.png?v=140149" width="1024" height="1536" filter="url(#${key}-color)"/><rect class="cc31-lamp-halo" x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18" fill="${color}" style="mix-blend-mode:screen"/></g>`:'';
+ return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)} status: ${esc(label)}" title="${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp" clipPathUnits="userSpaceOnUse"><rect x="207" y="${band[0]}" width="610" height="${band[1]}" rx="18"/></clipPath><filter id="${key}-message-bloom" x="-60%" y="-90%" width="220%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="12"/></filter>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140149" width="1024" height="1536"/>${light}${messageHalo}<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text></svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -3117,6 +3127,7 @@ function enhanceVisualToolEditor(){
  apply();
 }
 function renderToolEditorPage(){
+  if(isSingleToolVisualEditor())return render();
   allRules();
   shell();
   const app=document.querySelector('#app');
@@ -3255,12 +3266,10 @@ function savePresentationToolOverlay(){
 }
 function openTool(id){
   toolEditorSectionKey='system-intelligence';
+  dailyWorkspaceSection='visual';
   id=String(id||'');
   const t=state.tools.find(x=>x.id===id);
   if(!t){toast('TOOL NOT FOUND');return;}
-  if((presentationActive||document.body.classList.contains('presentation-mode'))&&route.center==='operations'&&route.sub==='live'){
-    return openPresentationToolOverlay(id);
-  }
   const origin=clone(route);
   returnRoute=(origin.center==='operations'&&origin.sub==='tools')?{center:'operations',sub:'tools'}:origin;
   selected=id;
@@ -3271,7 +3280,7 @@ function openTool(id){
   route={center:'operations',sub:'tool',toolId:id};
   if(presentationActive||document.body.classList.contains('presentation-mode'))enterPresentationToolEditor();
   renderToolEditorPage();
-  requestAnimationFrame(()=>{window.scrollTo(0,0);document.querySelector('.tool-editor')?.focus();});
+  requestAnimationFrame(()=>{window.scrollTo(0,0);document.querySelector('.daily-workspace-section-buttons [aria-current=page]')?.focus({preventScroll:true});});
 }
 function captureDailyEditor(){
   let ids=[];
@@ -3285,7 +3294,15 @@ function captureDailyEditor(){
   if(ids.length)state.config.dailyOrder=ids;
   return ids;
 }
-function saveCurrent(){if(route.center==='operations'&&route.sub==='intelligenceEdit')return saveIntelligenceEditor();if(route.center==='operations'&&route.sub==='tool'&&draft&&(mode==='create'||mode==='edit')){let t=draft;collectToolForm(t);if(!t.id)return alert('UTID / Serial is required.');let allowedModels=catalogModelsForType(t.codename);if(hasStrictModelCatalog(t.codename)&&t.model&&!allowedModels.includes(String(t.model).trim()))return alert(`MODEL ${t.model} is not valid for ${t.codename}. Select one of: ${allowedModels.join(', ')||'no predefined models'}.`);let duplicate=state.tools.find(x=>x.id.toLowerCase()===t.id.toLowerCase()&&x.id!==selected);if(duplicate)return alert(`DUPLICATE TOOL — ${t.id} already exists. Open the existing tool instead.`);if(mode==='create')state.tools.push(normalizeTool(t));else{let i=state.tools.findIndex(x=>x.id===selected);if(i>=0)state.tools[i]=normalizeTool(t)}if(!saveState(mode==='create'?`TOOL ${t.id} ADDED`:`TOOL ${t.id} SAVED`))return;mode='view';toolEditorMode='view';draft=null;selected=null;let dest=returnRoute;returnRoute=null;route=dest||{center:'operations',sub:'tools'};if(presentationEditorActive)restorePresentationFromToolEditor();render();return}
+function collectIndividualToolDraft(t){
+  if(!isSingleToolVisualEditor()){collectToolForm(t);return true}
+  const card=[...document.querySelectorAll('#app .daily-list [data-daily]')].find(r=>r.dataset.daily===selected);
+  if(!card){alert('TOOL EDITOR COULD NOT BE READ. Reopen the tool and try again.');return false}
+  collectScopedToolForm(t,card,card.dataset.prefix);
+  if(Object.prototype.hasOwnProperty.call(card,'visualPhotoDraft'))t.toolPhoto=card.visualPhotoDraft;
+  return true;
+}
+function saveCurrent(){if(route.center==='operations'&&route.sub==='intelligenceEdit')return saveIntelligenceEditor();if(route.center==='operations'&&route.sub==='tool'&&draft&&(mode==='create'||mode==='edit')){let t=draft;if(!collectIndividualToolDraft(t))return;if(!t.id)return alert('UTID / Serial is required.');let allowedModels=catalogModelsForType(t.codename);if(hasStrictModelCatalog(t.codename)&&t.model&&!allowedModels.includes(String(t.model).trim()))return alert(`MODEL ${t.model} is not valid for ${t.codename}. Select one of: ${allowedModels.join(', ')||'no predefined models'}.`);let duplicate=state.tools.find(x=>x.id.toLowerCase()===t.id.toLowerCase()&&x.id!==selected);if(duplicate)return alert(`DUPLICATE TOOL — ${t.id} already exists. Open the existing tool instead.`);if(mode==='create')state.tools.push(normalizeTool(t));else{let i=state.tools.findIndex(x=>x.id===selected);if(i>=0)state.tools[i]=normalizeTool(t)}if(!saveState(mode==='create'?`TOOL ${t.id} ADDED`:`TOOL ${t.id} SAVED`))return;mode='view';toolEditorMode='view';draft=null;selected=null;let dest=returnRoute;returnRoute=null;route=dest||{center:'operations',sub:'tools'};if(presentationEditorActive)restorePresentationFromToolEditor();render();return}
  if(mode==='edit'&&route.center==='operations'&&route.sub==='daily'){captureDailyEditor();let snap={id:`${dailyContext}-${today()}`,kind:dailyContext==='weekend'?'Weekend Morning Status':'Weekday Morning Status',date:today(),savedAt:nowISO(),tools:clone(updateCommandCenterTools())};let si=state.statusRecords.findIndex(x=>x.id===snap.id);if(si>=0)state.statusRecords[si]=snap;else state.statusRecords.unshift(snap);if(!saveState('COMMAND CENTER UPDATES SAVED'))return;mode='view';draft=null;dirty=false;let dest=returnRoute;returnRoute=null;route=dest||{center:'operations',sub:'live'};render();return}
  if(mode==='edit'&&route.center==='priority'){state.config=state.config||{};state.config.activePriorityKind=route.sub==='weekend'?'weekend':'weekday';let list=[];document.querySelectorAll('[data-priority]').forEach(r=>{let v=f=>r.querySelector(`[data-pf="${f}"]`)?.value||'',tool=state.tools.find(t=>t.id===r.dataset.priority),p=Number(v('priority'));if(tool){tool.salesOrder=v('salesOrder');tool.customer=v('customer');tool.shipDate=v('shipDate');tool.cleanroom=v('cleanroom');tool.driver=v('assignment')||tool.driver}if(p)list.push({tool:r.dataset.priority,priority:p,assignment:v('assignment'),notes:v('notes')})});state.priorities[route.sub]=list;state.priorityMeta[route.sub].anchor=document.querySelector('#priorityAnchor')?.value||state.priorityMeta[route.sub].anchor||today();if(route.sub==='weekend'){state.priorityMeta.weekend.manager=document.querySelector('#weekendManager')?.value||'';state.priorityMeta.weekend.lead=document.querySelector('#weekendLead')?.value||'';for(let day of ['saturday','sunday'])state.priorityMeta.weekend[day]=[...document.querySelectorAll(`[data-volunteer^="${day}-"]`)].map(r=>({name:r.querySelector('[data-vf="name"]')?.value||'',hours:r.querySelector('[data-vf="hours"]')?.value||'',notes:r.querySelector('[data-vf="notes"]')?.value||''}))}stampSharedLeadPriorities(route.sub);if(!saveState(`${route.sub.toUpperCase()} PRIORITIES SAVED`))return;priorityDraftBackup=null;mode='view';let dest=returnRoute;returnRoute=null;route=dest||route;render();return}
  if(mode==='edit'&&route.center==='shipping'){document.querySelectorAll('[data-shipping]').forEach(r=>{let t=state.tools.find(x=>x.id===r.dataset.shipping);if(!t)return;let v=f=>r.querySelector(`[data-sf="${f}"]`)?.value||'';t.shipping.scheduleStatus=v('scheduleStatus');t.shipping.scheduleSent=v('scheduleSent')==='Yes';t.shipping.notes=v('notes');t.shipping.actualShipDate=v('actualShipDate');if(t.shipping.actualShipDate)t.shippedAt=t.shipping.actualShipDate;t.shipping.completed=t.shipping.completed||{};r.querySelectorAll('[data-ms-plan]:not([readonly])').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');r.querySelectorAll('[data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');r.querySelectorAll('[data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});applyRules(t)});if(!saveState('SHIPPING SCHEDULES SAVED'))return;mode='view';let dest=returnRoute;returnRoute=null;route=dest||{center:'shipping',sub:'home'};render();return}
@@ -4097,7 +4114,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.147 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.149 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -4925,8 +4942,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
 (()=>{'use strict';
 const KEY='b7.signalLighting.v1338';
 const defaults={mode:'pulse',brightness:45,duration:1.5,glow:80,messageGlow:100,pattern:'smooth',colors:{}};
-function cc31NormalizeLighting(value){const c={...defaults,...value};const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(v))?Number(v):min));return {mode:['pulse','steady','off'].includes(c.mode)?c.mode:'pulse',brightness:clamp(c.brightness,5,100),brightnessScale:100,duration:clamp(c.duration,.5,3),glow:clamp(c.glow,0,100),messageGlow:clamp(c.messageGlow??100,0,200),pattern:c.pattern==='double'?'double':'smooth',colors:Object.fromEntries(Object.entries(c.colors||{}).filter(([tone,color])=>['red','yellow','green','cyan','blue','purple','unknown'].includes(tone)&&/^#[0-9a-f]{6}$/i.test(color)))};}
-function cc35LoadLighting(value){const migrated={...value};if(value.brightnessScale!==100&&Number.isFinite(Number(value.brightness)))migrated.brightness=Number(value.brightness)/2;return cc31NormalizeLighting(migrated);}
+function cc31NormalizeLighting(value){const c={...defaults,...value};const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(v))?Number(v):min));return {mode:['pulse','steady','off'].includes(c.mode)?c.mode:'pulse',brightness:clamp(c.brightness,5,100),brightnessScale:100,duration:clamp(c.duration,.5,3),glow:clamp(c.glow,0,100),messageGlow:clamp(c.messageGlow??100,0,100),messageGlowScale:100,pattern:c.pattern==='double'?'double':'smooth',colors:Object.fromEntries(Object.entries(c.colors||{}).filter(([tone,color])=>['red','yellow','green','cyan','blue','purple','unknown'].includes(tone)&&/^#[0-9a-f]{6}$/i.test(color)))};}
+function cc35LoadLighting(value){const migrated={...value};if(value.brightnessScale!==100&&Number.isFinite(Number(value.brightness)))migrated.brightness=Number(value.brightness)/2;if(value.messageGlowScale!==100&&value.messageGlow!=null&&Number.isFinite(Number(value.messageGlow)))migrated.messageGlow=Number(value.messageGlow)/2;return cc31NormalizeLighting(migrated);}
 let saved=cc31NormalizeLighting(defaults);try{const value=JSON.parse(localStorage.getItem(KEY)||'null');if(value)saved=cc35LoadLighting(value);else{const mode=localStorage.getItem('b7.signalLampMode');if(['pulse','steady','off'].includes(mode))saved.mode=mode;}}catch(e){}
 const towerPreview=window.B7TowerPreview, TOWER_STYLES=towerPreview.definitions();
 let draft=cc31NormalizeLighting(saved),applied=cc31NormalizeLighting(saved),previewTone='actual';
@@ -4938,8 +4955,8 @@ function cc146PreviewSpec(t){const signal=cc146PreviewSignal(t);return {signal,c
 function cc146PreviewTower(){const box=document.querySelector('.cc144-lighting-workspace:not([hidden]) .cc144-lighting-tower');const t=cc146CurrentTool();if(box&&t){box.innerHTML=towerPreview.render(t,cc146PreviewSpec(t));cc31PaintLighting(applied)}}
 function cc146ColorValues(){const picker=document.querySelector('#cc146-preview-status'),input=document.querySelector('#cc146-status-color'),reset=document.querySelector('#cc146-reset-color'),note=document.querySelector('#cc146-preview-note');if(!picker||!input)return;picker.value=previewTone;const tone=cc146Tone();input.disabled=tone==='off';input.value=cc146Color(tone,draft);if(reset)reset.disabled=tone==='off'||!draft.colors?.[tone];const text=tone==='off'?'POWERED OFF HAS NO ACTIVE COLOR.':'COLOR APPLIES TO '+TOWER_STYLES[tone][0]+' ON THIS BROWSER.';if(note&&note.textContent!==text)note.textContent=text;}
 
-function cc31PaintLighting(value){const c=cc31NormalizeLighting(value),el=document.documentElement;applied={...c};el.dataset.b7Lamps=c.mode;el.dataset.b7Pattern=c.pattern;el.style.setProperty('--b7-light-brightness',String(c.brightness/50));el.style.setProperty('--b7-light-glow',String(c.glow/100));el.style.setProperty('--cc147-message-glow',String(c.messageGlow/100));el.style.setProperty('--b7-light-duration',c.duration+'s');const gain=String(.25+c.brightness/50*1.35);document.querySelectorAll('.cc34-lamp-gain').forEach(node=>{if(node.getAttribute('amplitude')!==gain)node.setAttribute('amplitude',gain);});const button=document.getElementById('b7-lamp-control'),text='LIGHTS: '+c.mode.toUpperCase()+' ▾';if(button&&button.textContent!==text)button.textContent=text;}
-function cc31MenuValues(){const preview=document.querySelector('.cc144-lighting-workspace:not([hidden]) .cc144-lighting-tower');if(preview){cc146ColorValues();preview.style.setProperty('--cc147-message-glow',String(draft.messageGlow/100));}document.querySelectorAll('#b7-lamp-menu [data-light-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lightMode===draft.mode)));document.querySelectorAll('#b7-lamp-menu [data-light-pattern]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lightPattern===draft.pattern)));for(const name of ['brightness','duration','glow','messageGlow']){const input=document.querySelector('#b7-lamp-menu [data-light-range="'+name+'"]');if(input&&Number(input.value)!==draft[name])input.value=draft[name];const label=document.querySelector('#b7-lamp-menu [data-light-value="'+name+'"]'),text=name==='duration'?draft[name].toFixed(1)+'s':draft[name]+'%';if(label&&label.textContent!==text)label.textContent=text;}}
+function cc31PaintLighting(value){const c=cc31NormalizeLighting(value),el=document.documentElement;applied={...c};el.dataset.b7Lamps=c.mode;el.dataset.b7Pattern=c.pattern;el.style.setProperty('--b7-light-brightness',String(c.brightness/50));el.style.setProperty('--b7-light-glow',String(c.glow/100));el.style.setProperty('--cc147-message-glow',String(c.messageGlow/50));el.style.setProperty('--b7-light-duration',c.duration+'s');const gain=String(.25+c.brightness/50*1.35);document.querySelectorAll('.cc34-lamp-gain').forEach(node=>{if(node.getAttribute('amplitude')!==gain)node.setAttribute('amplitude',gain);});const button=document.getElementById('b7-lamp-control'),text='LIGHTS: '+c.mode.toUpperCase()+' ▾';if(button&&button.textContent!==text)button.textContent=text;}
+function cc31MenuValues(){const preview=document.querySelector('.cc144-lighting-workspace:not([hidden]) .cc144-lighting-tower');if(preview){cc146ColorValues();preview.style.setProperty('--cc147-message-glow',String(draft.messageGlow/50));}document.querySelectorAll('#b7-lamp-menu [data-light-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lightMode===draft.mode)));document.querySelectorAll('#b7-lamp-menu [data-light-pattern]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lightPattern===draft.pattern)));for(const name of ['brightness','duration','glow','messageGlow']){const input=document.querySelector('#b7-lamp-menu [data-light-range="'+name+'"]');if(input&&Number(input.value)!==draft[name])input.value=draft[name];const label=document.querySelector('#b7-lamp-menu [data-light-value="'+name+'"]'),text=name==='duration'?draft[name].toFixed(1)+'s':draft[name]+'%';if(label&&label.textContent!==text)label.textContent=text;}}
 function cc31Feedback(text){const el=document.getElementById('cc31-light-feedback');if(el&&el.textContent!==text)el.textContent=text;}
 function cc31CloseLighting(){draft=cc31NormalizeLighting(saved);cc31PaintLighting(saved);cc31MenuValues();document.getElementById('b7-lamp-menu')?.classList.remove('open');document.getElementById('b7-lamp-control')?.setAttribute('aria-expanded','false');}
 function cc31LightingAction(action){if(action==='close'){cc31CloseLighting();cc31Feedback('Unsaved lighting preview discarded.');cc146PreviewTower();return;}draft=cc31NormalizeLighting(draft);cc31PaintLighting(draft);if(action==='save'){try{localStorage.setItem(KEY,JSON.stringify(draft));saved=cc31NormalizeLighting(draft);cc31Feedback('Saved on this browser.');}catch(e){cc31Feedback('Preview applied. Settings could not be saved; please try Save again.');}}else cc31Feedback('Preview applied. Choose Save to keep it.');cc146PreviewTower();}
@@ -4950,7 +4967,7 @@ if(!document.getElementById('b7-lamp-menu')){const m=document.createElement('sec
  <label class="b7-lamp-label">Brightness <output data-light-value="brightness"></output></label><input aria-label="Lamp brightness" type="range" min="5" max="100" step="1" data-light-range="brightness">
  <label class="b7-lamp-label">Pulse duration <output data-light-value="duration"></output></label><input aria-label="Pulse duration" type="range" min="0.5" max="3" step="0.1" data-light-range="duration">
  <label class="b7-lamp-label">Lamp glow intensity <output data-light-value="glow"></output></label><input aria-label="Lamp glow intensity" type="range" min="0" max="100" step="5" data-light-range="glow">
- <label class="b7-lamp-label">Message glow intensity <output data-light-value="messageGlow"></output></label><input aria-label="Message glow intensity" type="range" min="0" max="200" step="5" data-light-range="messageGlow"><div class="cc147-glow-hint">0% = NO TEXT GLOW · 100% = STANDARD · 200% = MAXIMUM. PREVIEWS INSTANTLY.</div>
+ <label class="b7-lamp-label">Message glow intensity <output data-light-value="messageGlow"></output></label><input aria-label="Message glow intensity" type="range" min="0" max="100" step="5" data-light-range="messageGlow"><div class="cc147-glow-hint">0% = NO TEXT GLOW · 100% = MAXIMUM. PREVIEWS INSTANTLY.</div>
  <div class="b7-lamp-label">Pulse pattern</div><div class="b7-lamp-modes"><button type="button" data-light-pattern="smooth">SMOOTH</button><button type="button" data-light-pattern="double">DOUBLE FLASH</button></div>
  <div class="b7-lamp-hint">Apply previews your adjustments. Save keeps them on this browser. Discard Preview restores saved lighting.</div><div class="cc31-light-actions"><button type="button" data-light-action="apply">APPLY</button><button type="button" data-light-action="save">SAVE</button><button type="button" data-light-action="close">DISCARD PREVIEW</button></div><div id="cc31-light-feedback" role="status" aria-live="polite"></div>`;
 m.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('button');if(!t)return;if(t.id==='cc146-reset-color'){const tone=cc146Tone();if(tone!=='off'){delete draft.colors[tone];cc31MenuValues();cc146PreviewTower();cc31Feedback('Color reset in preview. Save to keep.');}return;}if(t.dataset.lightAction){cc31LightingAction(t.dataset.lightAction);return;}if(t.dataset.lightMode)draft.mode=t.dataset.lightMode;if(t.dataset.lightPattern)draft.pattern=t.dataset.lightPattern;cc31MenuValues();cc31Feedback('Unapplied adjustments.');});m.addEventListener('change',e=>{if(e.target.id==='cc146-preview-status'){previewTone=e.target.value;cc31MenuValues();cc146PreviewTower();}});m.addEventListener('input',e=>{if(e.target.id==='cc146-status-color'){const tone=cc146Tone();if(tone!=='off'){draft.colors[tone]=e.target.value;cc31MenuValues();cc146PreviewTower();cc31Feedback('Color preview updated. Save to keep.');}return;}const name=e.target.dataset.lightRange;if(name){draft[name]=Number(e.target.value);cc31MenuValues();cc31Feedback(name==='messageGlow'?'Message glow preview updated. Save to keep.':'Unapplied adjustments.');}});document.body.appendChild(m);}
@@ -4966,7 +4983,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.147':label+' · V14.0.147';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.149':label+' · V14.0.149';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

@@ -1,4 +1,9 @@
-FI COMMAND CENTER V14.0.147
+FI COMMAND CENTER V14.0.149
+
+UPDATE TOOL STATUS: individual existing tools now open the same visual workspace and section buttons as Update Command Center, preselected to the clicked tool. Single-tool mode uses one scoped form, read-only tool selector and disabled Previous/Next; Save Changes commits only that tool, keeps validation and archive/delete controls, and returns to the originating page. Presentation opens the same editor using its existing full-screen edit transition and returns to presentation on Save or Cancel. Add Tool retains its original creation form.
+
+NAVIGATION: every regular page now shares one dynamic full-width bar. Center, quarter/page tabs, optional menus, carousel and action controls resize together according to their labels and actual button count. Presentation Mode is no longer a duplicate Quarter Summary action; it is available in the center dropdown and the unchanged footer. Presentation-specific controls and normal fixed-canvas browser zoom behavior are retained.
+SIGNAL TOWER: Message Glow Intensity is now 0-100%. The former 0-200 scale is migrated to preserve equivalent saved visual intensity (old 200 = new 100). Lamp glow and tool data are unchanged.
 
 UPDATE COMMAND CENTER: sidebar, Previous/Next, Back to Visual Editor and lighting buttons now share Raiders silver hover, pressed, keyboard focus and selected styling. Visual-card edit links have matching silver hover/press feedback.
 SIGNAL TOWER: independent colored glyph edge and soft SVG bloom behind the white, black-outlined message. Message Glow Intensity (0-200%, default 100%) previews instantly in the editor, and Save retains the browser-local setting. Lamp Glow Intensity remains independent. Powered Off remains unlit. Tool data, formulas, packing records and sync are unchanged.
@@ -182,4 +187,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.147 after reloading.
+Keep existing assets and confirm V14.0.149 after reloading.
