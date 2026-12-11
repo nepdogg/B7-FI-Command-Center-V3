@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.143
+FI COMMAND CENTER V14.0.144
+
+UPDATE COMMAND CENTER: now opens a Visual Editor using the existing Live Operations tool card. Select a tool or use Previous/Next. Click sections and editable badges to open their existing scoped form fields, then return to the card. The preview is generated from unsaved form values; Save Updates remains the only tool-data commit. Priority and equipment tracking remain read-only here (managed separately). Scoped tool photos and powered-down dates now follow the same save workflow.
+SIGNAL TOWER LIGHTING: removed from the global navigation bar. Open the new sidebar section for a live preview of the selected tool, lighting mode, brightness, pulse duration/pattern and glow. Apply previews settings; Save retains browser-local settings; Discard Preview restores saved settings. No change to operational status calculations or shared data.
+Global browser zoom and automatic Microsoft sign-in improvements are retained. Extract the entire update package.
 
 GLOBAL BROWSER ZOOM: all regular pages now share one fixed logical desktop stylesheet and scale. No page shrinks itself to fit its content height; long lists/editors scroll naturally. The normal Live Operations full-screen fit, and separate Presentation/Screenshot mode behavior, are preserved.
 UPDATE COMMAND CENTER: removed redundant outer and nested workspace/subsection/photo container borders; input and button borders and silver headings remain. The editor and administration workspace use natural content height.
@@ -169,4 +173,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.143 after reloading.
+Keep existing assets and confirm V14.0.144 after reloading.
