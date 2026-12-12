@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.155
+FI COMMAND CENTER V14.0.156
+
+SIGNAL TOWER: brighter backlit alias and a matching recessed readout at the base for powered-off status.
 
 SIGNAL TOWER: the top cap has a recessed alias display with a metal bevel, dark lens, and softly backlit characters.
 
@@ -207,4 +209,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.155 after reloading.
+Keep existing assets and confirm V14.0.156 after reloading.
