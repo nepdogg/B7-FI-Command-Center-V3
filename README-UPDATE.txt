@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.153
+FI COMMAND CENTER V14.0.154
+
+UPDATE SIDEBAR: the selected button uses flat silver across the full width.
+SIGNAL TOWER: the alias glows directly on the metal cap.
 
 UPDATE SIDEBAR: selected sections have a continuous silver fill across the button.
 CONNECTION HEADER: the status dot is larger and has more space before the text.
@@ -202,4 +205,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.153 after reloading.
+Keep existing assets and confirm V14.0.154 after reloading.

@@ -39650,8 +39650,15 @@ html body #modal#modal:has(.mystery-celebration) .mystery-celebration p {font-si
 
 /* V14.0.153 — continuous selected fill and a clearer connection indicator. */
 html body[data-center=operations]:is([data-sub="daily"],[data-visual-tool-editor]) #app#app#app
-.daily-workspace-section-buttons button:is(.active,[aria-current=page]):not(:disabled) {
-  box-shadow:inset 0 0 0 1px #888!important;
+/* Match the ID specificity of the shared editor button rules above. */
+:is(.daily-workspace-section-buttons,#b7-lamp-menu).daily-workspace-section-buttons
+> button:is(.active,[aria-current=page]):not(:disabled) {
+  background:#d2d2d2!important;
+  border-color:#f3f3f3!important;
+  box-shadow:none!important;
+}
+.cc-tower-art .cc154-tower-alias {
+  filter:drop-shadow(0 0 7px #b8eaff) drop-shadow(0 0 13px #66ceff);
 }
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip::before {
   box-sizing:border-box!important;
