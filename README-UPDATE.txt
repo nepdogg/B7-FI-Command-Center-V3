@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.154
+FI COMMAND CENTER V14.0.155
+
+SIGNAL TOWER: the top cap has a recessed alias display with a metal bevel, dark lens, and softly backlit characters.
 
 UPDATE SIDEBAR: the selected button uses flat silver across the full width.
 SIGNAL TOWER: the alias glows directly on the metal cap.
@@ -205,4 +207,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.154 after reloading.
+Keep existing assets and confirm V14.0.155 after reloading.

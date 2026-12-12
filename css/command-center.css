@@ -39657,8 +39657,8 @@ html body[data-center=operations]:is([data-sub="daily"],[data-visual-tool-editor
   border-color:#f3f3f3!important;
   box-shadow:none!important;
 }
-.cc-tower-art .cc154-tower-alias {
-  filter:drop-shadow(0 0 7px #b8eaff) drop-shadow(0 0 13px #66ceff);
+.cc-tower-art .tower-alias-lit-text {
+  filter:drop-shadow(0 0 5px #80dfff);
 }
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip::before {
   box-sizing:border-box!important;

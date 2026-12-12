@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.154 */
+/* Fixed desktop canvas from command-center.css; V14.0.155 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39663,8 +39663,8 @@ html body[data-center=operations]:is([data-sub="daily"],[data-visual-tool-editor
   border-color:#f3f3f3!important;
   box-shadow:none!important;
 }
-.cc-tower-art .cc154-tower-alias {
-  filter:drop-shadow(0 0 7px #b8eaff) drop-shadow(0 0 13px #66ceff);
+.cc-tower-art .tower-alias-lit-text {
+  filter:drop-shadow(0 0 5px #80dfff);
 }
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip::before {
   box-sizing:border-box!important;
