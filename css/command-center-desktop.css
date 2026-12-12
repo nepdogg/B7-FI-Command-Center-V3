@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.152 */
+/* Fixed desktop canvas from command-center.css; V14.0.153 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39613,7 +39613,7 @@ html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-cent
 html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter.shared-connected>.header-connection-strip::before {
   background:#00ff65!important; border:1px solid #00883c!important; border-radius:50%!important;
   box-shadow:0 0 3px #00ff65,0 0 9px #00ff65!important;
-  width:11px!important;height:11px!important;flex:0 0 11px!important;opacity:1!important;
+  opacity:1!important;
 }
 html body #stickyShell#stickyShell#stickyShell #headerModeCenter#headerModeCenter.shared-connected #klaUsersLeft button.kla-presence-badge.v1402-shield>span.v1402-shield-text {
   color:#39ff76!important;-webkit-text-fill-color:#39ff76!important;
@@ -39653,3 +39653,14 @@ html body #modal#modal:has(.mystery-celebration) .mystery-celebration h1 {font-s
 html body #modal#modal:has(.mystery-celebration) .mystery-celebration .raiders-call {font-size:clamp(24px,5dvh,70px)!important}
 html body #modal#modal:has(.mystery-celebration) .mystery-celebration h2 {font-size:clamp(16px,3dvh,40px)!important}
 html body #modal#modal:has(.mystery-celebration) .mystery-celebration p {font-size:clamp(12px,2dvh,24px)!important}
+
+/* V14.0.153 — continuous selected fill and a clearer connection indicator. */
+html body[data-center=operations]:is([data-sub="daily"],[data-visual-tool-editor]) #app#app#app
+.daily-workspace-section-buttons button:is(.active,[aria-current=page]):not(:disabled) {
+  box-shadow:inset 0 0 0 1px #888!important;
+}
+html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter>.header-connection-strip::before {
+  box-sizing:border-box!important;
+  width:14px!important;height:14px!important;flex:0 0 14px!important;
+  margin-inline-end:5px!important;
+}

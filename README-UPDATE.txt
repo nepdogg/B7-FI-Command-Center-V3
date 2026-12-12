@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.152
+FI COMMAND CENTER V14.0.153
+
+UPDATE SIDEBAR: selected sections have a continuous silver fill across the button.
+CONNECTION HEADER: the status dot is larger and has more space before the text.
+SIGNAL TOWER: the top cap shows the tool alias, or the UTID if the alias is blank.
 
 DISPLAY FIT: the height-calibrated logical layout now expands horizontally to the available browser width. Live Operations retains a measured vertical fit; normal browser zoom remains native. Quarter Summary, Tools, and other pages use the shared width; long pages still scroll vertically. Signal tower width remains bounded so the other columns benefit from additional space. Mystery reveal now fills and centers in the actual viewport.
 CONNECTED HEADER: brighter green online light and green signed-in user initials only while connected.
@@ -198,4 +202,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.152 after reloading.
+Keep existing assets and confirm V14.0.153 after reloading.
