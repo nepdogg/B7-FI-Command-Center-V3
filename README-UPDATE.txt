@@ -1,4 +1,15 @@
-FI COMMAND CENTER V14.0.149
+FI COMMAND CENTER V14.0.152
+
+DISPLAY FIT: the height-calibrated logical layout now expands horizontally to the available browser width. Live Operations retains a measured vertical fit; normal browser zoom remains native. Quarter Summary, Tools, and other pages use the shared width; long pages still scroll vertically. Signal tower width remains bounded so the other columns benefit from additional space. Mystery reveal now fills and centers in the actual viewport.
+CONNECTED HEADER: brighter green online light and green signed-in user initials only while connected.
+PRESENTATION FOOTER: new monitor/play icon at the left edge with centered label.
+
+ALL TOOLS: each tool-type heading now includes TOTAL TOOLS as the first badge, followed by NOT IN FI, IN FI, PACKING and SHIPPED. Counts use the same quarter-filtered tools shown in that section.
+
+SIGNAL TOWER: message halo uses the active lamp's exact configured color (no white tint); white glyphs keep a dark outline for readability, and 0% removes the halo.
+STARTUP SIGN-IN: cached Entra account and remembered login hint are tried automatically; the redirect callback completes MSAL in one place. KLA header remains a direct sign-in fallback. Corporate policy or MFA may require interaction. Local-only mode remains local.
+UPDATE PERFORMANCE: tool picker shows all eligible tools immediately; full forms hydrate only when selected. Previously visited drafts are retained; unvisited records are not collected or modified. Removed duplicate TOOL UTID top navigation menu.
+SCREENSHOT: one global route for Screenshot; reversible view preserves unsaved inputs, pauses rotation and offers Save PNG (select this browser tab), Windows+Shift+S fallback and Escape/Exit.
 
 UPDATE TOOL STATUS: individual existing tools now open the same visual workspace and section buttons as Update Command Center, preselected to the clicked tool. Single-tool mode uses one scoped form, read-only tool selector and disabled Previous/Next; Save Changes commits only that tool, keeps validation and archive/delete controls, and returns to the originating page. Presentation opens the same editor using its existing full-screen edit transition and returns to presentation on Save or Cancel. Add Tool retains its original creation form.
 
@@ -187,4 +198,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.149 after reloading.
+Keep existing assets and confirm V14.0.152 after reloading.

@@ -37279,7 +37279,7 @@ html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a:i
 }
 .fleet-type-divider {
   display:grid;
-  grid-template-columns:minmax(140px,1fr) minmax(270px,420px);
+  grid-template-columns:minmax(140px,1fr) minmax(338px,525px);
   align-items:center;
   gap:8px;
   padding:6px 8px;
@@ -37296,7 +37296,7 @@ html body[data-center="operations"][data-sub="tools"] #app .b784-family-jump a:i
 }
 .fleet-type-counts {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:4px;
   margin:0;
 }
@@ -39496,14 +39496,14 @@ html body #app#app#app .cc32-version-b .cc147-message-bloom {
   fill:var(--cc140-message-glow,#fff)!important;
   stroke:var(--cc140-message-glow,#fff)!important;
   stroke-width:calc(42px * var(--cc147-message-glow,1))!important;
-  opacity:.98!important;paint-order:stroke fill!important;
+  opacity:clamp(0,calc(var(--cc147-message-glow,1) * .65),1)!important;paint-order:stroke fill!important;
 }
 html body #app#app#app .cc32-version-b .cc147-message-edge {
   fill:var(--cc140-message-glow,#fff)!important;
   stroke:var(--cc140-message-glow,#fff)!important;
-  stroke:color-mix(in srgb,var(--cc140-message-glow,#fff) 62%,#fff 38%)!important;
+  stroke:var(--cc140-message-glow,#fff)!important;
   stroke-width:calc(21px * var(--cc147-message-glow,1))!important;
-  paint-order:stroke fill!important;opacity:.95!important;
+  paint-order:stroke fill!important;opacity:clamp(0,var(--cc147-message-glow,1),1)!important;
 }
 html body #app#app#app .cc32-version-b>.cc140-lamp-message:not(.cc140-base-message) {
   filter:none!important;fill:#fff!important;stroke:#080808!important;stroke-width:7!important;
@@ -39575,3 +39575,75 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center][data-sub]>.
 button.cc148-flex-item.nav69-pause :is(b,small) {
   font-size:10px!important;line-height:1.05!important;white-space:nowrap!important;
 }
+
+/* V14.0.150 – screenshot is a reversible, non-destructive view of the actual page. */
+html body.screenshot-mode #exitScreenshot {display:none!important}
+html body.screenshot-mode #cc150-shot-controls {
+ position:fixed!important;bottom:8px!important;left:50%!important;transform:translateX(-50%)!important;
+ z-index:2147483645!important;display:flex!important;align-items:center!important;gap:8px!important;
+ background:#111!important;border:1px solid #aaa!important;border-radius:6px!important;padding:8px!important;color:white!important;
+ font:700 11px Arial,sans-serif!important;max-width:95%!important;
+}
+html body.screenshot-mode #cc150-shot-controls button {display:block!important;color:white!important;background:#242424!important;border:1px solid #aaa!important;padding:6px 10px!important;cursor:pointer!important;white-space:nowrap!important}
+html body.screenshot-mode #cc150-shot-controls.cc150-capturing {visibility:hidden!important}
+html body.screenshot-mode #app#app#app {height:auto!important;max-height:none!important;overflow:visible!important}
+html body.screenshot-mode .app-frame {height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;zoom:1!important}
+html body.screenshot-mode .body-shell {height:auto!important;overflow:visible!important;max-height:none!important}
+
+/* V14.0.152: retain vertical zoom calibration, but distribute available
+   horizontal space through the actual grid; never stretch the entire page. */
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame,
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame {
+  width:var(--cc152-page-width,1560px)!important;max-width:none!important;
+}
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
+  width:100%!important;max-width:100%!important;
+}
+/* Keep the tower near its established logical width while expanding the
+   information, progress and notes columns on wider displays. */
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live] #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  grid-template-columns:minmax(0,min(17%,300px)) minmax(0,28fr) minmax(0,26fr) minmax(0,29fr)!important;
+}
+html body #stickyShell#stickyShell#stickyShell header.section-style-header>#headerModeCenter#headerModeCenter.shared-connected>.header-connection-strip::before {
+  background:#00ff65!important; border:1px solid #00883c!important; border-radius:50%!important;
+  box-shadow:0 0 3px #00ff65,0 0 9px #00ff65!important;
+  width:11px!important;height:11px!important;flex:0 0 11px!important;opacity:1!important;
+}
+html body #stickyShell#stickyShell#stickyShell #headerModeCenter#headerModeCenter.shared-connected #klaUsersLeft button.kla-presence-badge.v1402-shield>span.v1402-shield-text {
+  color:#39ff76!important;-webkit-text-fill-color:#39ff76!important;
+  text-shadow:0 0 5px #00df50!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #commandCenterFooter#commandCenterFooter .footer-presentation #footerPresentationButton {
+  position:relative!important;display:grid!important;grid-template-columns:28px minmax(0,1fr) 28px!important;
+  align-items:center!important;justify-items:center!important;padding-inline:8px!important;gap:4px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #commandCenterFooter#commandCenterFooter .footer-presentation #footerPresentationButton>.cc152-presentation-icon {
+  grid-column:1!important;justify-self:start!important;display:grid!important;place-items:center!important;
+  width:24px!important;height:24px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #commandCenterFooter#commandCenterFooter .footer-presentation #footerPresentationButton>span:not(.footer-icon) {
+  grid-column:2!important;white-space:normal!important;text-align:center!important;
+}
+/* Mystery reveal must occupy the real browser viewport, not a fixed logical
+   1560px canvas aligned to the left of a wider monitor. */
+html body #modal#modal:not(.hidden):has(.mystery-celebration) {
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+  display:grid!important;place-items:stretch!important;padding:0!important;overflow:hidden!important;
+}
+html body #modal#modal:has(.mystery-celebration)>.modal-card {
+  position:relative!important;inset:auto!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  box-sizing:border-box!important;zoom:1!important;transform:none!important;margin:0!important;padding:20px!important;overflow:auto!important;
+}
+html body #modal#modal:has(.mystery-celebration) #modalBody,
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration {
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+}
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration img {
+  width:auto!important;height:auto!important;max-width:90%!important;max-height:60dvh!important;object-fit:contain!important;min-height:0!important;flex:0 1 auto!important;
+}
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration h1 {font-size:clamp(20px,4dvh,58px)!important}
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration .raiders-call {font-size:clamp(24px,5dvh,70px)!important}
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration h2 {font-size:clamp(16px,3dvh,40px)!important}
+html body #modal#modal:has(.mystery-celebration) .mystery-celebration p {font-size:clamp(12px,2dvh,24px)!important}
