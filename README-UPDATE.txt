@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.156
+FI COMMAND CENTER V14.0.157
+
+SIGNAL TOWER: the active status appears behind a recessed, colored glass lens with a metal rim. Inactive lamps stay dark.
 
 SIGNAL TOWER: brighter backlit alias and a matching recessed readout at the base for powered-off status.
 
@@ -209,4 +211,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.156 after reloading.
+Keep existing assets and confirm V14.0.157 after reloading.
