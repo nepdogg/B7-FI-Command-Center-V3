@@ -1,8 +1,4 @@
 /* Normal workspaces use natural page height. Full-screen views have their own geometry. */
-body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
-  position:relative!important;inset:auto!important
-}
-
 body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#b71808StickySpacer {
   display:none!important
 }
@@ -18,12 +14,23 @@ html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-cent
   container:cc-workspace / inline-size;
 }
 
-html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
-  position:relative!important;inset:auto!important;
+html body[data-center][data-sub]:not(.presentation-mode):not(.screenshot-mode)>.app-frame {
+  overflow:visible!important;
+}
+
+html body[data-center][data-sub]:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell#stickyShell {
+  position:sticky!important;
+  inset:0 auto auto auto!important;
+  z-index:1000!important;
+  background:#080808!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #stickyShell#stickyShell#stickyShell>header.section-style-header {
+  --cc89-header-height:133px;
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.daily-workspace-sidebar,.section-workspace-nav) {
-  top:8px!important
+  top:calc(var(--sticky-shell-height,0px) + 8px)!important
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app {
@@ -383,15 +390,17 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 
 }
 
-/* Use the Quarter Summary palette for the app's progress meters. */
+/* A dark track represents the unfilled portion of every progress meter. */
+html body #app#app#app :is(.quarter-summary-hero .hero-progress,.family-cell.family-progress)>.track,
 html body #app#app#app :is(.track,.c11-progress-track,.cc-brain-track,.live-fi-track,.v10-progress-track,.v9-track,.progress-bar-track,.b1217-meter),
 html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
-  background:#dedede!important;
+  background:#303030!important;
   box-shadow:none!important;
 }
+html body #app#app#app :is(.quarter-summary-hero .hero-progress,.family-cell.family-progress)>.track>.fill,
 html body #app#app#app :is(.track>.fill,.c11-progress-track>i,.cc-brain-track>i,.live-fi-track>i,.v10-progress-track>i,.v9-track>i,.progress-bar-track>.progress-fill,.b1217-meter>i),
 html body #app#app#app section.cc135-live-layout .live-overall-track::before {
-  background:#303030!important;
+  background:#dedede!important;
   box-shadow:none!important;
   mask:none!important;
   -webkit-mask:none!important;

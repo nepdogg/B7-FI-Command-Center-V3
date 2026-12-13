@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.175
+FI COMMAND CENTER V14.0.176
+
+READABILITY: the header is about 12 percent taller. Header and navigation stick together while scrolling. Progress meters use silver fill on a dark track.
 
 READABILITY: larger workspace text, content-fitted Ship Countdown and FI Cycle Time, and a matching Quarter Carryover information badge.
 
@@ -248,4 +250,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.175 after reloading.
+Keep existing assets and confirm V14.0.176 after reloading.
