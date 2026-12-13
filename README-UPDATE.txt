@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.164
+FI COMMAND CENTER V14.0.165
+
+SIGNAL TOWER: the selected color covers the entire active lens. Steady and Pulse affect lens illumination while white lettering remains stable. The former message glow control now adjusts the dark text outline.
+QUARTER SUMMARY: explicitly restore all three footer cells below the regular summary table.
 
 QUARTER SUMMARY: restore the regular three-section footer immediately after the tool table.
 
@@ -225,4 +228,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.164 after reloading.
+Keep existing assets and confirm V14.0.165 after reloading.

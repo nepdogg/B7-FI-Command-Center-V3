@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.164', BUILD='20261203-V14.0.164-PACKING-WINDOW';
+const VERSION='14.0.165', BUILD='20261203-V14.0.165-PACKING-WINDOW';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -2979,7 +2979,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.164 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.165 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3027,14 +3027,10 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
    <rect x="${lit?213:242}" y="${lit?statusLensTop:35}" width="${lit?598:540}" height="${lit?statusLensHeight:77}" rx="${lit?15:17}" fill="url(#${key}-${slot}-glass)" stroke="#070b10" stroke-width="3"/>
    ${lit?'':'<path d="M263 43 H761" fill="none" stroke="#8da8b9" stroke-opacity=".28" stroke-width="2"/>'}
    ${lit?`<g clip-path="url(#${key}-status-lens)">
-     <g class="cc27-lit is-lit" data-lamp="${tone}">
-       <rect x="213" y="${statusLensTop}" width="598" height="${statusLensHeight}" fill="url(#${key}-status-light)" style="opacity:clamp(0,calc(var(--b7-light-glow,.8) * 1.25),1)"/>
-       <ellipse class="cc31-lamp-halo" cx="512" cy="74" rx="310" ry="${statusLensHeight*.48}" fill="${color}" fill-opacity=".25"/>
+     <g class="tower-status-illumination" data-lamp="${tone}">
+       <rect x="213" y="${statusLensTop}" width="598" height="${statusLensHeight}" fill="url(#${key}-status-light)" />
      </g>
-     <g class="cc147-message-glow-layer" style="--cc140-message-glow:${color}">
-       <text class="cc147-message-bloom" ${statusGlyphs} filter="url(#${key}-status-bloom)">${esc(text)}</text>
-     </g>
-     <text ${statusGlyphs} fill="#f3fbff">${esc(text)}</text>
+     <text class="tower-status-lettering" ${statusGlyphs} fill="#f3fbff">${esc(text)}</text>
      <path d="M232 ${statusLensTop+6} H792" fill="none" stroke="#d9eaf3" stroke-opacity=".32" stroke-width="2"/>
    </g>`:`<text class="tower-alias-lit-text" x="${slot==='alias'&&priority?(dividerX+18+757)/2:512}" y="74" text-anchor="middle" dominant-baseline="central"
      font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="60" fill="#f0fcff"
@@ -3046,12 +3042,12 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
  return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)}${alias&&alias!==t.id?`, alias ${esc(alias)}`:''}${priority?', priority '+rank:''} status: ${esc(label)}" title="${alias?esc(alias)+' · ':''}${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`
    <clipPath id="${key}-status-lens" clipPathUnits="userSpaceOnUse"><rect x="213" y="${statusLensTop}" width="598" height="${statusLensHeight}" rx="15"/></clipPath>
    <radialGradient id="${key}-status-light" cx="50%" cy="50%" r="72%">
-     <stop stop-color="${color}" stop-opacity=".62"/>
-     <stop offset=".58" stop-color="${color}" stop-opacity=".36"/>
-     <stop offset="1" stop-color="${color}" stop-opacity=".16"/>
+     <stop stop-color="${color}"/>
+     <stop offset=".65" stop-color="${color}"/>
+     <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
-   <filter id="${key}-status-bloom" x="-20%" y="-80%" width="140%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>`:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=140164" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+`:''}</defs>
+   <image href="assets/signal-towers/straight-sided-v141.png?v=140165" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -4339,7 +4335,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.164 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.165 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5193,8 +5189,8 @@ document.getElementById('b7-lamp-control')?.remove();
 if(!document.getElementById('b7-lamp-menu')){const m=document.createElement('section');m.id='b7-lamp-menu';m.setAttribute('aria-label','Signal tower lighting settings');m.innerHTML=`<div class="b7-lamp-title">SIGNAL TOWER LIGHTING</div><div class="cc146-preview-controls"><label>PREVIEW STATUS<select id="cc146-preview-status" aria-label="Preview status"><option value="actual">ACTUAL TOOL STATUS</option>${Object.entries(TOWER_STYLES).map(([tone,[label]])=>`<option value="${tone}">${label}</option>`).join('')}</select></label><label>STATUS COLOR<input type="color" id="cc146-status-color" aria-label="Status color"></label><button type="button" id="cc146-reset-color">RESET COLOR</button></div><p id="cc146-preview-note" class="cc146-preview-note"></p><div class="b7-lamp-modes"><button type="button" data-light-mode="pulse">PULSE</button><button type="button" data-light-mode="steady">STEADY</button><button type="button" data-light-mode="off">OFF</button></div>
  <label class="b7-lamp-label">Brightness <output data-light-value="brightness"></output></label><input aria-label="Lamp brightness" type="range" min="5" max="100" step="1" data-light-range="brightness">
  <label class="b7-lamp-label">Pulse duration <output data-light-value="duration"></output></label><input aria-label="Pulse duration" type="range" min="0.5" max="3" step="0.1" data-light-range="duration">
- <label class="b7-lamp-label">Lamp glow intensity <output data-light-value="glow"></output></label><input aria-label="Lamp glow intensity" type="range" min="0" max="100" step="5" data-light-range="glow">
- <label class="b7-lamp-label">Message glow intensity <output data-light-value="messageGlow"></output></label><input aria-label="Message glow intensity" type="range" min="0" max="100" step="5" data-light-range="messageGlow"><div class="cc147-glow-hint">0% = NO TEXT GLOW · 100% = MAXIMUM. PREVIEWS INSTANTLY.</div>
+ <label class="b7-lamp-label">Lens intensity <output data-light-value="glow"></output></label><input aria-label="Lens intensity" type="range" min="0" max="100" step="5" data-light-range="glow">
+ <label class="b7-lamp-label">Text outline strength <output data-light-value="messageGlow"></output></label><input aria-label="Text outline strength" type="range" min="0" max="100" step="5" data-light-range="messageGlow"><div class="cc147-glow-hint">0% = NO OUTLINE · 100% = BOLD DARK OUTLINE. PREVIEWS INSTANTLY.</div>
  <div class="b7-lamp-label">Pulse pattern</div><div class="b7-lamp-modes"><button type="button" data-light-pattern="smooth">SMOOTH</button><button type="button" data-light-pattern="double">DOUBLE FLASH</button></div>
  <div class="b7-lamp-hint">Apply previews your adjustments. Save keeps them on this browser. Discard Preview restores saved lighting.</div><div class="cc31-light-actions"><button type="button" data-light-action="apply">APPLY</button><button type="button" data-light-action="save">SAVE</button><button type="button" data-light-action="close">DISCARD PREVIEW</button></div><div id="cc31-light-feedback" role="status" aria-live="polite"></div>`;
 m.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('button');if(!t)return;if(t.id==='cc146-reset-color'){const tone=cc146Tone();if(tone!=='off'){delete draft.colors[tone];cc31MenuValues();cc146PreviewTower();cc31Feedback('Color reset in preview. Save to keep.');}return;}if(t.dataset.lightAction){cc31LightingAction(t.dataset.lightAction);return;}if(t.dataset.lightMode)draft.mode=t.dataset.lightMode;if(t.dataset.lightPattern)draft.pattern=t.dataset.lightPattern;cc31MenuValues();cc31Feedback('Unapplied adjustments.');});m.addEventListener('change',e=>{if(e.target.id==='cc146-preview-status'){previewTone=e.target.value;cc31MenuValues();cc146PreviewTower();}});m.addEventListener('input',e=>{if(e.target.id==='cc146-status-color'){const tone=cc146Tone();if(tone!=='off'){draft.colors[tone]=e.target.value;cc31MenuValues();cc146PreviewTower();cc31Feedback('Color preview updated. Save to keep.');}return;}const name=e.target.dataset.lightRange;if(name){draft[name]=Number(e.target.value);cc31MenuValues();cc31Feedback(name==='messageGlow'?'Message glow preview updated. Save to keep.':'Unapplied adjustments.');}});document.body.appendChild(m);}
@@ -5210,7 +5206,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.164':label+' · V14.0.164';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.165':label+' · V14.0.165';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

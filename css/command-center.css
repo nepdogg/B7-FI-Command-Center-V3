@@ -39755,3 +39755,43 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][
   display:grid!important;height:auto!important;min-height:44px!important;max-height:none!important;
   grid-template-rows:minmax(44px,auto)!important;
 }
+
+/* Normal Quarter Summary keeps the three live footer cells in document flow. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame>#commandCenterFooter#commandCenterFooter>.footer-system-row {
+  grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr)!important;
+  grid-template-rows:auto!important;align-items:stretch!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary] #commandCenterFooter#commandCenterFooter>.footer-system-row>div.footer-system-cell {
+  display:flex!important;position:relative!important;inset:auto!important;grid-row:1!important;
+  visibility:visible!important;opacity:1!important;height:52px!important;min-height:52px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary] #commandCenterFooter#commandCenterFooter .footer-admin {grid-column:1!important}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary] #commandCenterFooter#commandCenterFooter .footer-activity {grid-column:2!important}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary] #commandCenterFooter#commandCenterFooter .footer-presentation {grid-column:3!important}
+
+/* Animate only the full-lens color. Limit the peak before animating so
+   high brightness cannot flatten the pulse by clipping its opacity. */
+.tower-status-illumination {
+  --tower-lens-peak:clamp(.22,calc(.24 + var(--b7-light-brightness,.9) * .23 + var(--b7-light-glow,.8) * .29),.97);
+  opacity:var(--tower-lens-peak);
+}
+html[data-b7-lamps=off] .tower-status-illumination {opacity:0}
+html[data-b7-lamps=pulse] .tower-status-illumination {
+  animation:towerLensPulse var(--b7-light-duration,1.5s) ease-in-out infinite;
+}
+html[data-b7-lamps=pulse][data-b7-pattern=double] .tower-status-illumination {animation-name:towerLensDouble}
+@keyframes towerLensPulse {
+  0%,100% {opacity:calc(var(--tower-lens-peak) * .28)}
+  50% {opacity:var(--tower-lens-peak)}
+}
+@keyframes towerLensDouble {
+  0%,32%,65%,100% {opacity:calc(var(--tower-lens-peak) * .28)}
+  16%,48% {opacity:var(--tower-lens-peak)}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-b7-lamps=pulse] .tower-status-illumination {animation:none}
+}
+.tower-status-lettering {
+  stroke:#091015;stroke-width:calc(4.5px * var(--cc147-message-glow,1));
+  stroke-linejoin:round;paint-order:stroke fill;
+}
