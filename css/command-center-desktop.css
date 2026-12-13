@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.167 */
+/* Fixed desktop canvas from command-center.css; V14.0.168 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39714,7 +39714,7 @@ html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll>.family-
   height:auto!important;min-height:44px!important;max-height:none!important;
 }
 
-/* V14.0.167: fixed mini-photo tiles and a naturally growing Quarter Summary. */
+/* V14.0.168: fixed mini-photo tiles and a naturally growing Quarter Summary. */
 html body #app#app#app button.family-tool-icon.mini-tool-photo {
   flex:0 0 76px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
   height:44px!important;min-height:44px!important;max-height:44px!important;
@@ -39832,4 +39832,11 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][
 html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
 >.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter button:not(.hidden) {
   color:#fff!important;background:transparent!important;border:0!important;cursor:pointer;
+}
+
+/* The regular summary master contributes its table height to the footer's flow. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#app#app>.quarter-summary-master-viewport>.quarter-summary-master {
+  position:relative!important;
+  inset:auto!important;
 }

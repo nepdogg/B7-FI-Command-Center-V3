@@ -1,0 +1,245 @@
+/* Normal workspaces use natural page height. Full-screen views have their own geometry. */
+body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
+  position:relative!important;inset:auto!important
+}
+
+body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#b71808StickySpacer {
+  display:none!important
+}
+
+body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell,
+body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>.body-shell>#app#app {
+  height:auto!important;max-height:none!important;overflow:visible!important;
+}
+
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame,
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=live]>.app-frame {
+  width:100%!important;max-width:100%!important;zoom:1!important;
+}
+
+html.cc143-desktop-fit body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell {
+  position:relative!important;inset:auto!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.daily-workspace-sidebar,.section-workspace-nav) {
+  top:8px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app {
+  font-size:14px!important;line-height:1.4
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),select,textarea),
+html body:not(.presentation-mode):not(.screenshot-mode) #modal#modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),select,textarea) {
+  font-size:14px!important;min-height:40px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.btn,.section-workspace-nav button,.daily-workspace-sidebar button),
+html body:not(.presentation-mode):not(.screenshot-mode) #modal#modal .btn {
+  min-height:40px!important;height:auto!important;font-size:13px!important;
+  line-height:1.25!important;white-space:normal!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.field label,.helper,td,th,.field-heading) {
+  font-size:13px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #commandCenterFooter#commandCenterFooter :is(.footer-system-cell button,.footer-data) {
+  font-size:13px!important;line-height:1.2!important;
+}
+
+body:not(.presentation-mode):not(.screenshot-mode)>.app-frame>#stickyShell#stickyShell>nav#mainNav#mainNav#mainNav.cc148-dynamic-nav :is(button.cc148-flex-item,.cc148-flex-item .b138-center-trigger,.cc148-flex-item>.tool-type-menu-button,select) {
+  min-height:44px!important;height:auto!important;font-size:12px!important;white-space:normal!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .quarter-summary-master .family-rows-scroll>.family-matrix {
+  min-height:62px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .quarter-summary-master .family-matrix :is(.family-cell,.reveal-btn) {
+  font-size:14px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app button.mini-tool-photo {
+  width:100px!important;min-width:100px!important;max-width:100px!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app button.mini-tool-photo>.mini-tool-alias {
+  font:900 11px/18px Arial,sans-serif!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge) {
+  min-height:46px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.summary-grid>.quarter-status-badge,.fleet-count-badge)>:is(span,dt) {
+  font-size:12px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .b1312-mini-card .compact-tool-badge {
+  min-height:42px!important;height:auto!important;max-height:none!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .b1312-mini-card .compact-tool-badge>* {
+  font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .fleet-compact-grid .b1312-mini-card {
+  --compact-badge-height:52px;--compact-update-height:40px;
+  height:auto!important;max-height:none!important;
+  grid-template-rows:auto var(--compact-update-height)!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .fleet-compact-grid .b1312-mini-card>.cc62-mini-content {
+  grid-template-rows:minmax(52px,auto) minmax(160px,230px) auto minmax(52px,auto) auto!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app .fleet-compact-grid .b1312-mini-card .b139-mini-info {
+  height:auto!important;grid-template-rows:repeat(5,minmax(52px,auto))!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  height:auto!important;min-height:0!important;max-height:none!important;
+  grid-template-rows:auto auto!important;align-items:stretch!important;gap:8px!important;
+}
+
+html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+  grid-template-columns:minmax(140px,14fr) minmax(0,29fr) minmax(0,26fr) minmax(0,31fr)!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-column {
+  height:auto!important;min-height:0!important;max-height:none!important;
+  grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;
+  overflow:visible!important;gap:8px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc58-information,.cc59-badges,.cc44-daily-status,.c11-bottom-card,.live-unified-intelligence) {
+  height:auto!important;max-height:none!important;min-height:0!important;
+  grid-template-rows:minmax(34px,auto) auto minmax(36px,auto)!important;
+  overflow:visible!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc55-title,.label,.cc74-tower-heading,.c11-progress-head>b) {
+  font-size:15px!important;line-height:1.2!important;min-height:32px!important;
+  white-space:normal!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout .cc78-section-update {
+  min-height:36px!important;height:auto!important;font-size:13px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc73-information-body,.cc55-tool-details,.c11-identity-stack,.c11-badge-region,.c11-badges,.cc54-well) {
+  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  grid-template-rows:none!important;grid-auto-rows:auto!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc57-photo {
+  min-height:220px!important;height:clamp(220px,16vw,300px)!important;max-height:none!important;
+  grid-template-rows:minmax(46px,auto) minmax(0,1fr)!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc59-badges .c11-badges {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  grid-auto-rows:minmax(50px,auto)!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced),.b133-priority-alias>button) {
+  height:auto!important;min-height:46px!important;max-height:none!important;
+  grid-template-rows:minmax(21px,auto) minmax(23px,1fr)!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced),.b133-priority-alias>button)>* {
+  height:auto!important;max-height:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  font:800 13px/1.2 Arial,sans-serif!important;padding:3px 4px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.cc59-badges .c11-badges>.b761-uniform-badge, .cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced),.b133-priority-alias>button)>:first-child {
+  font-size:12px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout :is(.cc77-daily-status,.cc79-notes) {
+  min-height:110px!important;padding:10px!important;white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;font-size:14px!important;line-height:1.45!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout :is(.cc77-daily-status,.cc79-notes) * {
+  font-size:inherit!important;line-height:inherit!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-signal-tower {
+  height:auto!important;max-height:none!important;min-height:0!important;
+  align-self:start!important;grid-template-rows:34px auto!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-signal-tower>.cc77-signal-inset {
+  height:clamp(440px,43vw,800px)!important;max-height:none!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .c11-progress-column>:is(section,.live-cycle-card,.ship) {
+  height:auto!important;min-height:110px!important;max-height:none!important;grid-template-rows:34px auto!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout :is(.live-cycle-target,.live-cycle-detail,.ship .cc54-well,.live-packing-step) {
+  font-size:13px!important;line-height:1.25!important;white-space:normal!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout .live-packing-step {
+  min-height:72px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-fi-comparison-body {
+  height:auto!important;max-height:none!important;grid-template-rows:repeat(3,minmax(70px,auto))!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-fi-metric :is(b,strong,small) {
+  font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout
+  :is(.live-overall-body,.live-intelligence-detail,.live-overall-facts) {
+  height:auto!important;max-height:none!important;overflow:visible!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence>.live-overall-body {
+  grid-template-rows:auto!important;grid-auto-rows:auto!important;gap:6px!important;
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
+  min-height:26px!important
+}
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout :is(.live-overall-facts,.live-intelligence-detail) :is(dt,dd,b,strong,small,span) {
+  font-size:13px!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+
+@media (max-width:1450px) {
+  html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc59-badges .c11-badges {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+
+  html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.cc135-live-layout .cc59-badges .c11-badges>:is(.c11-wafer-badge,.cc74-workflow,.equipment-badge) {
+    grid-column:1/-1!important
+  }
+}
+
+@media (max-width:1150px) {
+  html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"tower overview" "progress operations" "overall overall"!important;
+    grid-template-rows:auto!important;
+  }
+}
+
+@media (max-width:680px) {
+  html.cc135-live-fit body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"tower" "overview" "progress" "operations" "overall"!important;
+  }
+}

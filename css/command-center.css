@@ -39819,3 +39819,15 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][
 >.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter button:not(.hidden) {
   color:#fff!important;background:transparent!important;border:0!important;cursor:pointer;
 }
+
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#app#app>.quarter-summary-master-viewport {
+  container-type:inline-size!important;
+}
+
+/* The regular summary master contributes its table height to the footer's flow. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#app#app>.quarter-summary-master-viewport>.quarter-summary-master {
+  position:relative!important;
+  inset:auto!important;
+}

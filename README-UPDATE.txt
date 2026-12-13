@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.167
+FI COMMAND CENTER V14.0.169
+
+READABILITY: normal pages use natural vertical scrolling, taller cards and controls, and larger tool badges. Presentation and screenshot modes use their existing layout.
+
+QUARTER SUMMARY: return the summary grid to normal page flow so the footer sits below the tool table.
 
 QUARTER SUMMARY: the summary viewport now grows with the table, keeping the three footer sections below the final row.
 
@@ -232,4 +236,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.167 after reloading.
+Keep existing assets and confirm V14.0.169 after reloading.
