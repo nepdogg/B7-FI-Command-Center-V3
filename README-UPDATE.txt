@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.166
+FI COMMAND CENTER V14.0.167
+
+QUARTER SUMMARY: the summary viewport now grows with the table, keeping the three footer sections below the final row.
 
 QUARTER SUMMARY: place the real three-section footer under the summary in the same content flow. SIGNAL TOWER: enlarge the priority numerals and fit multi-digit ranks to their slot.
 
@@ -230,4 +232,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.166 after reloading.
+Keep existing assets and confirm V14.0.167 after reloading.
