@@ -453,7 +453,7 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid .cc58-information .cc55-tool-details {
   --identity-badge-height:64px;
-  grid-template-rows:auto repeat(2,var(--identity-badge-height)) 25px!important;
+  grid-template-rows:auto repeat(3,var(--identity-badge-height))!important;
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid .cc58-information .cc55-tool-details>.c11-identity-stack {
@@ -508,3 +508,78 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
     grid-template-rows:minmax(130px,2fr) minmax(82px,1fr) 48px!important;
   }
 }
+
+
+/* Let ordinary workspace copy wrap instead of clipping at fixed text sizes. */
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app {
+  font-size:16px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.field label,.helper,td,th,.field-heading) {
+  font-size:15px!important;
+  line-height:1.3!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app :is(.panel>h2,.subsection>h3,.center-page-title) {
+  font-size:clamp(17px,1.4vw,25px)!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout :is(.cc55-title,.label,.c11-progress-head>b,.cc74-tower-heading) {
+  font-size:clamp(15px,1.1cqi,21px)!important;
+  line-height:1.15!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout :is(.cc77-daily-status,.cc79-notes) {
+  font-size:16px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout :is(.cc59-badges .c11-badges>.b761-uniform-badge,.cc55-tool-details :is(.c11-id-badge,.b783-date-badge,.c11-reduced),.b133-priority-alias>button)>:not(:first-child) {
+  font-size:clamp(13px,1.12cqi,16px)!important;
+  line-height:1.12!important;
+  overflow:auto!important;
+  scrollbar-width:thin;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc55-tool-details>.cc-carry-badge {
+  grid-column:1/-1!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc55-tool-details>.cc-carry-badge-empty {
+  visibility:hidden!important;
+}
+
+/* Fit headline and supporting lines together inside the two fixed readouts. */
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc53-grid :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body) {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:safe center!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:6px 8px!important;
+  gap:4px!important;
+  overflow:auto!important;
+  text-align:center!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc53-grid :is(.cc54-countdown,.live-metric-body)>*,
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc53-grid .cc54-countdown .live-ship-outlook>* {
+  flex:0 0 auto!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.12!important;
+  font-size:var(--cc-readout-text,17px)!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc53-grid :is(.cc54-countdown>.c11-hero,.live-cycle-card>.live-metric-body>strong) {
+  font-size:calc(2 * var(--cc-readout-text,17px))!important;
+  font-weight:950!important;
+}
+
+
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
+:is(.quarter-summary-master .family-cell,.fleet-compact-grid .compact-tool-badge>*,.v10-fleet-kpis .fleet-count-badge :is(span,dt)) {
+  font-size:clamp(14px,1cqi,18px)!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+html body:is(.presentation-mode,.screenshot-mode) .cc-carry-badge-empty {visibility:hidden!important}

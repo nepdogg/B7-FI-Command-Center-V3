@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.174
+FI COMMAND CENTER V14.0.175
+
+READABILITY: larger workspace text, content-fitted Ship Countdown and FI Cycle Time, and a matching Quarter Carryover information badge.
 
 LIVE OPERATIONS: four equal center panels, taller uniform identity badges, an evenly filled Tool Badges grid, and taller badge-style System Intelligence sections.
 
@@ -246,4 +248,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.174 after reloading.
+Keep existing assets and confirm V14.0.175 after reloading.
