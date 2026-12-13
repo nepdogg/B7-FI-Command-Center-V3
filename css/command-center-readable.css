@@ -592,3 +592,21 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app
   overflow-wrap:anywhere;
 }
 html body:is(.presentation-mode,.screenshot-mode) .cc-carry-badge-empty {visibility:hidden!important}
+
+/* Center headings within their existing grid rows. */
+html body #app#app#app#app .cc135-live-layout :is(.cc55-title,.cc74-tower-heading,.c11-status-card>.label,.c11-progress-head,.c11-progress-head>b) {
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;align-self:stretch!important;min-height:0!important;
+ height:auto!important;max-height:none!important;margin:0!important;padding-block:0!important;
+ line-height:1.1!important;box-sizing:border-box!important;
+}
+html body #app#app#app#app :is(.hero-progress,.family-progress)>.track {
+ position:relative!important;overflow:hidden!important;padding:0!important;
+ width:100%!important;box-sizing:border-box!important;
+}
+html body #app#app#app#app :is(.hero-progress,.family-progress)>.track>.fill {
+ position:absolute!important;inset:0 auto 0 0!important;display:block!important;
+ height:100%!important;max-height:none!important;min-width:0!important;max-width:100%!important;
+ border:0!important;border-radius:0!important;padding:0!important;margin:0!important;
+ transform:none!important;box-sizing:border-box!important;
+}

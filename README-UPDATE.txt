@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.176
+FI COMMAND CENTER V14.0.177
+
+Ship Countdown shows FI handoff deadlines based on the packing window and FI target. Centered Live Operations headings and removed inset gaps in quarter progress fills.
 
 READABILITY: the header is about 12 percent taller. Header and navigation stick together while scrolling. Progress meters use silver fill on a dark track.
 
@@ -250,4 +252,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.176 after reloading.
+Keep existing assets and confirm V14.0.177 after reloading.
