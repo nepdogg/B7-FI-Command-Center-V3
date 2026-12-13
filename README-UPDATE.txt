@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.169
+FI COMMAND CENTER V14.0.170
+
+LIVE OPERATIONS: restore all three progress rows, keep Lead Notes below the full badge grid, align the columns and fill the tower panel. Browser zoom below 100 percent shrinks the layout without widening its logical canvas.
 
 READABILITY: normal pages use natural vertical scrolling, taller cards and controls, and larger tool badges. Presentation and screenshot modes use their existing layout.
 
@@ -236,4 +238,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.169 after reloading.
+Keep existing assets and confirm V14.0.170 after reloading.
