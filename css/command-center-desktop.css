@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.163 */
+/* Fixed desktop canvas from command-center.css; V14.0.164 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39714,7 +39714,7 @@ html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll>.family-
   height:auto!important;min-height:44px!important;max-height:none!important;
 }
 
-/* V14.0.163: fixed mini-photo tiles and a naturally growing Quarter Summary. */
+/* V14.0.164: fixed mini-photo tiles and a naturally growing Quarter Summary. */
 html body #app#app#app button.family-tool-icon.mini-tool-photo {
   flex:0 0 76px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
   height:44px!important;min-height:44px!important;max-height:44px!important;
@@ -39742,4 +39742,22 @@ html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app
 }
 html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app .family-rows-scroll>.family-matrix {
   height:auto!important;min-height:48px!important;max-height:none!important;
+}
+
+/* Normal Quarter Summary: keep the footer immediately after the growing table. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame {
+  display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame>.body-shell,
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame>.body-shell>#app#app {
+  display:block!important;position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;margin-block-end:0!important;padding-block-end:0!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame>#commandCenterFooter#commandCenterFooter {
+  display:block!important;position:static!important;inset:auto!important;visibility:visible!important;opacity:1!important;
+  height:auto!important;min-height:44px!important;max-height:none!important;margin-block-start:6px!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]>.app-frame>#commandCenterFooter#commandCenterFooter>.footer-system-row {
+  display:grid!important;height:auto!important;min-height:44px!important;max-height:none!important;
+  grid-template-rows:minmax(44px,auto)!important;
 }

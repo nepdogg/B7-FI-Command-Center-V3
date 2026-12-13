@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.163
+FI COMMAND CENTER V14.0.164
+
+QUARTER SUMMARY: restore the regular three-section footer immediately after the tool table.
 
 SIGNAL TOWER: active lenses fill their lamp bays, with larger single-line lettering and a full-lens colored backlight.
 
@@ -223,4 +225,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.163 after reloading.
+Keep existing assets and confirm V14.0.164 after reloading.
