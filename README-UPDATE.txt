@@ -1,4 +1,12 @@
-FI COMMAND CENTER V14.0.157
+FI COMMAND CENTER V14.0.161
+
+QUARTER REPORT: generate a print-ready snapshot from Quarter Summary (selected quarter) or Live Operations (active quarter). The report opens in a new tab. Contents links point to numbered tool sections.
+
+SIGNAL TOWER: the top display shows the active priority rank beside the alias when ranked.
+
+SIGNAL TOWER: all seven status lamps now use the matching recessed dark-glass display, with status-colored backlighting and white text.
+
+MINI TOOL PHOTOS: the silver title shows the alias, or UTID when blank. The shipped mark stays on the photo.
 
 SIGNAL TOWER: the active status appears behind a recessed, colored glass lens with a metal rim. Inactive lamps stay dark.
 
@@ -211,4 +219,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.157 after reloading.
+Keep existing assets and confirm V14.0.161 after reloading.

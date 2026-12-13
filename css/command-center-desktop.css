@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.157 */
+/* Fixed desktop canvas from command-center.css; V14.0.161 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39670,4 +39670,46 @@ html body #stickyShell#stickyShell#stickyShell header.section-style-header>#head
   box-sizing:border-box!important;
   width:14px!important;height:14px!important;flex:0 0 14px!important;
   margin-inline-end:5px!important;
+}
+
+/* V14.0.158: mini photo tiles use the same silver title as the count badges. */
+html body #app#app#app button.family-tool-icon.mini-tool-photo {
+  display:inline-flex!important;box-sizing:border-box!important;flex:0 0 62px!important;
+  width:62px!important;min-width:62px!important;max-width:62px!important;
+  height:auto!important;min-height:40px!important;max-height:none!important;
+  flex-direction:column!important;gap:0!important;padding:0!important;
+  border:1px solid #a5a5a5!important;border-radius:4px!important;
+  background:#101010!important;overflow:hidden!important;vertical-align:middle;
+}
+html body #app#app#app button.mini-tool-photo>.mini-tool-alias {
+  display:block;width:100%;box-sizing:border-box;padding:2px;
+  background:var(--cc79-silver,#c9c9c9)!important;color:#080808!important;
+  -webkit-text-fill-color:#080808!important;text-shadow:none!important;
+  font:900 10px/1.05 Arial,sans-serif;text-align:center;text-transform:uppercase;
+  white-space:normal;overflow-wrap:anywhere;
+}
+html body #app#app#app button.mini-tool-photo>.mini-tool-image {
+  position:relative;display:block;width:100%;height:24px;flex:0 0 24px;
+  overflow:hidden;background:#101010;
+}
+html body #app#app#app button.mini-tool-photo>.mini-tool-image>img {
+  display:block!important;width:100%!important;height:100%!important;max-height:none!important;
+  object-fit:contain!important;
+}
+html body #app#app#app .quarter-summary-family-wrap .family-cell.name {
+  display:grid!important;grid-template-columns:100px minmax(0,1fr)!important;gap:5px!important;
+}
+html body #app#app#app .quarter-summary-family-wrap .family-cell.name>span {
+  width:auto!important;min-width:0!important;max-width:100%!important;
+}
+html body #app#app#app .quarter-summary-family-wrap .family-tool-fleet {
+  display:flex!important;grid-column:2!important;flex-wrap:wrap!important;justify-content:flex-start!important;
+  height:auto!important;max-height:none!important;min-width:0!important;gap:3px!important;overflow:visible!important;
+}
+html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll {
+  grid-template-rows:repeat(var(--family-count,1),minmax(min-content,1fr))!important;
+  overflow-y:auto!important;
+}
+html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll>.family-matrix {
+  height:auto!important;min-height:44px!important;max-height:none!important;
 }

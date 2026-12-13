@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.157', BUILD='20261203-V14.0.157-PACKING-WINDOW';
+const VERSION='14.0.161', BUILD='20261203-V14.0.161-PACKING-WINDOW';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -904,7 +904,7 @@ document.addEventListener('change',e=>{if(e.target?.id==='b796-center-select')go
 function openIssueCount(){let manual=state.actions.filter(a=>a.status!=='Complete').length,escalated=state.tools.reduce((n,t)=>n+t.ncs.filter(x=>String(x.state||x.status||'').toLowerCase()==='escalated').length,0),e=commandCenterEngine(),auto=e.critical.length+e.attention.length;return manual+escalated+auto}
 function quarterCloseBrain(){let cfg=state.config?.brain||{},q=state.quarter,qt=quarterTimeProgress(q),a=activeTools(q),left=a.filter(t=>fiSummaryStatus(t)!=='Shipped'),limit=Math.max(1,Number(cfg.listUtidsAt)||5),ids=left.length&&left.length<=limit?left.map(t=>t.id):[],carry=carryoverTools(),msg='',level='normal',label='READY';if(carry.length&&cfg.carryoverEscalation!==false){let ids2=carry.slice(0,limit).map(t=>t.id);level='critical';label='CARRYOVER';msg=`${q} ACTIVE · ${carry.length} PRIOR-QUARTER CARRYOVER TOOL${carry.length===1?'':'S'} · SHIP ASAP${ids2.length?' · '+ids2.join(' · '):''}`;return{level,label,msg,tools:carry}}if(qt.finalDay){level=left.length?'critical':'complete';label='FINAL DAY';msg=left.length?`LAST DAY OF ${q} · ${left.length} TOOL${left.length===1?'':'S'} STILL NEED${left.length===1?'S':''} TO SHIP${ids.length?' · '+ids.join(' · '):''}`:`LAST DAY OF ${q} · ALL ${a.length} TOOLS SHIPPED`;return{level,label,msg,tools:left}}if(!qt.notStarted&&!qt.ended&&qt.remaining<=Number(cfg.awarenessDays||15)){level=qt.remaining<=Number(cfg.criticalDays||2)?'critical':qt.remaining<=Number(cfg.urgentDays||5)?'critical':qt.remaining<=Number(cfg.attentionDays||10)?'attention':'normal';label=qt.remaining<=Number(cfg.urgentDays||5)?'QUARTER CLOSE URGENT':'QUARTER CLOSE';msg=`${q} QUARTER CLOSE · ${qt.remaining} DAY${qt.remaining===1?'':'S'} LEFT · ${left.length} TOOL${left.length===1?'':'S'} STILL NEED TO SHIP${ids.length?' · '+ids.join(' · '):''}`;return{level,label,msg,tools:left}}return{level,label,msg:'',tools:[]}}
 function actionsFor(){let a=[];const shot=['SCREENSHOT','shot'];if(mode==='edit'){let saveLabel=(route.center==='operations'&&['daily','intelligenceEdit'].includes(route.sub))?'SAVE UPDATES':'SAVE CHANGES';a.push(['CANCEL','cancel'],[saveLabel,'save','save']);if(route.center==='operations'&&route.sub==='tool'&&selected)a.push(['ARCHIVE TOOL','archiveTool','danger'],['DELETE TOOL','deleteTool','danger']);a.push(shot);return a}if(mode==='create'){a.push(['CANCEL','cancel'],[route.center==='operations'?'SAVE TOOL':'CREATE','save','save'],shot);return a}if(mode==='morningMeeting'){a.push(['CANCEL','cancel'],['SAVE MEETING','save','save'],['COMPLETE MEETING','completeMorning','primary'],shot);return a}if(mode==='meeting'){a.push(['CANCEL','cancel'],['SAVE MEETING','save','save'],['END MEETING','endMeeting','primary'],shot);return a}
- if(route.center==='operations'){if(route.sub==='live')a.push(['VERIFY TOOLS','verifyTools','primary']);if(route.sub==='live'||route.sub==='tools')a.push(['UPDATE COMMAND CENTER','updateAll','primary']);if(route.sub==='tools')a.push(['ADD TOOL','addTool','primary']);if(route.sub==='archive')a.push(['ADD TOOL TO ARCHIVE','archiveAdd','primary']);a.push(shot)}
+ if(route.center==='operations'){if(route.sub==='live')a.push(['VERIFY TOOLS','verifyTools','primary']);if(route.sub==='live'||route.sub==='tools')a.push(['UPDATE COMMAND CENTER','updateAll','primary']);if(route.sub==='tools')a.push(['ADD TOOL','addTool','primary']);if(route.sub==='archive')a.push(['ADD TOOL TO ARCHIVE','archiveAdd','primary']);if(route.sub==='summary')a.push(['GENERATE QUARTER REPORT','quarterReport','primary']);a.push(shot)}
  else if(route.center==='shipping'){a.push(['EDIT SHIPPING','edit','primary'],shot)}
  else if(route.center==='priority'){a.push(['EDIT PRIORITIES','edit','primary'],shot)}
  else if(route.center==='status'){if(route.sub==='weekday'||route.sub==='weekend'){let mt=route.sub==='weekend'?'Weekend Morning Meeting':'Weekday Morning Meeting';a.push(['UPDATE MORNING STATUS','edit','primary'],[findMorningDraft(mt)?'RESUME MORNING MEETING':'START MORNING MEETING','startMorning','primary'])}a.push(shot)}
@@ -936,11 +936,124 @@ function renderActions(){
   if(route.center==='operations'&&route.sub==='live'&&mode==='view'){
     let n=nonArchivedTools().length||0;
     if(document.body.classList.contains('presentation-mode')){host.innerHTML='';return}
-    host.innerHTML=`<div class="nav69-live-controls v1002-tool-carousel"><div class="nav69-control-group"><button type="button" class="nav69-mini" data-carousel="prev" ${n?'':'disabled'} aria-label="Previous tool">◀</button><button type="button" class="nav69-pause compact-carousel-pause" data-carousel="${livePaused?'play':'pause'}" ${n?'':'disabled'}><b>TOOL ${n?liveIndex+1:0} OF ${n}</b><small>${livePaused?'PLAY':'PAUSE'}</small></button><button type="button" class="nav69-mini" data-carousel="next" ${n?'':'disabled'} aria-label="Next tool">▶</button></div></div><div class="nav69-live-actions"><button type="button" class="primary nav70-action" onclick="return window.B7Nav70.action(event,'verifyTools')">VERIFY TOOLS</button><button type="button" class="primary nav70-action" onclick="return window.B7Nav70.action(event,'updateAll')">UPDATE COMMAND CENTER</button><button type="button" class="nav70-action" onclick="return window.B7Nav70.action(event,'shot')">SCREENSHOT</button></div>`;
+    host.innerHTML=`<div class="nav69-live-controls v1002-tool-carousel"><div class="nav69-control-group"><button type="button" class="nav69-mini" data-carousel="prev" ${n?'':'disabled'} aria-label="Previous tool">◀</button><button type="button" class="nav69-pause compact-carousel-pause" data-carousel="${livePaused?'play':'pause'}" ${n?'':'disabled'}><b>TOOL ${n?liveIndex+1:0} OF ${n}</b><small>${livePaused?'PLAY':'PAUSE'}</small></button><button type="button" class="nav69-mini" data-carousel="next" ${n?'':'disabled'} aria-label="Next tool">▶</button></div></div><div class="nav69-live-actions"><button type="button" class="primary nav70-action" onclick="return window.B7Nav70.action(event,'verifyTools')">VERIFY TOOLS</button><button type="button" class="primary nav70-action" onclick="return window.B7Nav70.action(event,'updateAll')">UPDATE COMMAND CENTER</button>${actionButtonHtml(['GENERATE QUARTER REPORT','quarterReport','primary'])}<button type="button" class="nav70-action" onclick="return window.B7Nav70.action(event,'shot')">SCREENSHOT</button></div>`;
     return;
   }
   host.innerHTML=normal;
 }
+function quarterReportDocument(quarter, tools, stamp, dateKey, baseUrl){
+  const value = input => esc(String(input ?? '').trim() || 'Not recorded');
+  const statusNames = {'Waiting':'NOT IN FI','Not in FI':'NOT IN FI','In FI':'IN FI','Packing':'PACKING','Shipped':'SHIPPED'};
+  const headings = ['NOT IN FI','IN FI','PACKING','SHIPPED'];
+  const counts = Object.fromEntries(headings.map(heading=>[heading,0]));
+  const ordered = [...tools].sort((a,b)=>toolTypeName(a).localeCompare(toolTypeName(b)) || String(a.alias||a.id).localeCompare(String(b.alias||b.id),undefined,{numeric:true}) || String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+  const section = (heading,content)=>`<section class="detail"><h3>${heading}</h3>${content}</section>`;
+  const list = (items,empty)=>items.length?`<ul>${items.map(item=>`<li>${value(item)}</li>`).join('')}</ul>`:`<p>${value(empty)}</p>`;
+  const rows = [];
+  const pages = ordered.map((tool,index)=>{
+    const status = fiSummaryStatus(tool);
+    const phase = statusNames[status] || String(status).toUpperCase();
+    if(Object.hasOwn(counts,phase))counts[phase]++;
+    const family = toolTypeName(tool), alias = String(tool.alias||'').trim()||tool.id;
+    const shipped = status==='Shipped', outlook = toolShipOutlook(tool);
+    const rank = priorityBadgeInfo(tool).rank;
+    const packingStart = packingWindow(tool)?.start;
+    const details = [
+      ['Model',tool.model],['Priority',rank?'#'+rank:(shipped?'Complete':'Unranked')],
+      ['Ship date',fmtDate(tool.shipDate)],['Packing start',packingStart?fmtDate(localDateISO(packingStart)):''],
+      ['Customer',tool.customer]
+    ];
+    const notes = String(tool.notes||'').trim();
+    const open = (tool.ncs||[]).filter(n=>!['closed','complete','completed','resolved'].includes(String(n.state||n.status||'open').toLowerCase()));
+    const photo = individualToolPhoto(tool)||familyImage(tool);
+    const image = photo?new URL(photo,baseUrl).href:'';
+    rows.push(`<tr><td>${value(family)}</td><td><a href="#tool-${index+1}">${value(alias)}</a> / ${value(tool.id)}</td><td>${value(phase)}</td><td>${index+1}</td></tr>`);
+    return `<article class="sheet tool" id="tool-${index+1}">
+      <header>FI COMMAND CENTER / ${value(quarter)} / TOOL ${index+1} OF ${ordered.length}</header>
+      <h2>${value(alias)}</h2><p class="identity">${value(family)} / ${value(tool.id)}</p>
+      <div class="tool-card">
+        <div class="photo">${image?`<img src="${esc(image)}" alt="${value(family)} tool photo">`:'Photo unavailable'}</div>
+        <div><strong class="phase ${esc(outlook.level)}">${value(phase)} / ${value(outlook.label)}</strong>
+          <dl>${details.map(([key,data])=>`<dt>${key}</dt><dd>${value(data)}</dd>`).join('')}</dl></div>
+      </div>
+      <div class="meters"><b>FI ${fiProgress(tool)}%</b><b>MICRO SCHEDULE ${microProgress(tool)}%</b><b>PACKING ${shipped?100:shippingProgress(tool)}%</b></div>
+      ${section('Latest system status',`<p>${value(tool.latestStatus)}</p>`)}
+      ${section('Open NCs / escalations',list(open.map(n=>[n.id,n.state||n.status,n.description||n.title].filter(Boolean).join(' · ')),'No open NCs recorded.'))}
+      ${section('Next milestone and ship outlook',`<p><strong>${value(shipped?outlook.label:outlook.headline)}</strong> · ${value(outlook.reason)}</p>${shipped?'':list(nextSystemTasksRows(tool).map(task=>task.text),'No next tasks recorded.')}`)}
+      ${section('Packing and shipping',list(shippingKeys(tool).map(([key,name])=>`${name}: ${tool.shipping?.completed?.[key]?'Complete':shipped?'Completion not recorded':'Pending'}`),'No milestones recorded.'))}
+      ${notes?section('Lead notes',`<p>${value(notes)}</p>`):''}
+      <footer>As of ${value(stamp)}</footer>
+    </article>`;
+  });
+  const title=`${quarter}-Tool-Status-${dateKey}`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
+  <style>
+  :root{font-family:Arial,sans-serif;color:#161b22;background:#e8ebee}
+  *{box-sizing:border-box}body{margin:0}a{color:#005873}h1,h2,h3,p,dl,ul{margin:0}
+  .controls{position:sticky;top:0;background:#161b22;color:white;padding:12px;text-align:center;z-index:1}
+  .controls button{font:inherit;font-weight:bold;padding:8px 14px;margin:0 5px;cursor:pointer}
+  .sheet{max-width:8.5in;min-height:10in;margin:16px auto;padding:.55in;background:white;overflow-wrap:anywhere}
+  header,footer{font-size:10px;font-weight:bold;color:#485563;padding:10px 0;border-bottom:1px solid #b7c2cb}
+  footer{margin-top:20px;border-bottom:0;border-top:1px solid #b7c2cb}
+  .cover h1{font-size:44px;max-width:570px;margin:32px 0 12px}.quarter{display:block;color:#005873;font-size:52px;margin-bottom:8px}
+  .asof,.identity{color:#43515d;margin:0 0 18px}
+  .counts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:30px 0 22px}
+  .stat,.meters,thead{background:#e9edf0}.stat{padding:10px}.stat span{display:block;font-size:10px;font-weight:bold}.stat b{display:block;font-size:25px;margin-top:6px}
+  h2{font-size:32px;margin:14px 0 6px}table{width:100%;border-collapse:collapse;margin-top:20px}thead{display:table-header-group}
+  th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #dce2e6}th{font-size:10px}td{font-size:12px}tr{break-inside:avoid}
+  .tool-card{display:grid;grid-template-columns:42% 1fr;gap:15px;padding:10px;background:#e9edf0;break-inside:avoid}
+  .photo{height:145px;background:white;display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:contain;min-height:0}
+  .phase{font-size:14px;color:#005873}.phase.shipped{color:#63358b}.phase.risk,.phase.critical{color:#8e4e09}
+  dl{display:grid;grid-template-columns:6.5em 1fr;gap:5px;font-size:12px;margin-top:10px}dt{font-weight:bold}dd{margin:0}
+  .meters{display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0;padding:10px;font-size:12px}
+  .detail{border-top:1px solid #cfd6dc;padding:9px 0;font-size:12px;line-height:1.45}
+  .detail h3{font-size:13px;margin-bottom:4px;break-after:avoid}.detail p,.detail li{white-space:pre-wrap}.detail ul{padding-left:18px}
+  @page{size:letter;margin:.55in}
+  @media print{html,body{background:white} .controls{display:none}.sheet{max-width:none;min-height:0;margin:0;padding:0;break-before:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet:first-of-type{break-before:auto}}
+  @media screen and (max-width:560px){.sheet{padding:20px}.tool-card{grid-template-columns:1fr}.counts{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
+  </style></head><body><div class="controls"><button id="print-report" type="button">Print / Save as PDF</button></div>
+  <article class="sheet cover"><header>FI COMMAND CENTER / QUARTER REPORT</header><h1><span class="quarter">${value(quarter)}</span>Quarter Tool Status Report</h1>
+  <p class="asof">As of ${value(stamp)}</p><div class="counts">${[['TOTAL',ordered.length],...Object.entries(counts)].map(([key,count])=>`<div class="stat"><span>${key}</span><b>${count}</b></div>`).join('')}</div>
+  <p>Selected-quarter tool status, including shipped systems.</p></article>
+  <article class="sheet"><header>FI COMMAND CENTER / ${value(quarter)}</header><h2>Contents</h2>
+  ${rows.length?`<table><thead><tr><th>TOOL TYPE</th><th>ALIAS / UTID</th><th>STATUS</th><th>SECTION</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p>No tools are recorded for this quarter.</p>'}</article>
+  ${pages.join('')}</body></html>`;
+}
+
+function openQuarterReport(){
+  const quarter = route.sub==='summary'?summaryViewQuarter():state.quarter;
+  const now = new Date();
+  const stamp = new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeStyle:'short'}).format(now);
+  const dateKey = localDateISO(now);
+  const preview = window.open('','_blank');
+  if(!preview){
+    toast('ALLOW POP-UPS FOR THE COMMAND CENTER TO OPEN THE QUARTER REPORT.');
+    return;
+  }
+  try{
+    preview.opener=null;
+    const html = quarterReportDocument(quarter,summaryTools(quarter),stamp,dateKey,document.baseURI);
+    preview.document.open();
+    preview.document.write(html);
+    preview.document.close();
+    const button=preview.document.querySelector('#print-report');
+    const photos=[...preview.document.images];
+    button.disabled=true;
+    button.addEventListener('click',()=>preview.print());
+    Promise.allSettled(photos.map(img=>img.decode())).then(()=>{button.disabled=false;});
+  }catch(error){
+    preview.close();
+    console.error('Quarter report generation failed',error);
+    toast('QUARTER REPORT COULD NOT BE GENERATED.');
+  }
+}
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#pageActions button[data-act="quarterReport"]'))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  openQuarterReport();
+},true);
+
 function syncStickyShellHeight(){if(document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode')){document.documentElement.style.setProperty('--sticky-shell-height','0px');return}let sh=document.querySelector('#stickyShell');if(sh)document.documentElement.style.setProperty('--sticky-shell-height',Math.ceil(sh.getBoundingClientRect().height)+'px')}
 function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions();balancePageNavigation()}
 function fitSingleLineText(el,minPx=7,maxPx=27){
@@ -1540,9 +1653,13 @@ function quarterSummaryView(presentation=false,q=summaryViewQuarter()){
 function familyNames(q=summaryViewQuarter()){let names=[];summaryTools(q).forEach(t=>{let n=String(t.codename||'UNKNOWN').trim();if(n&&!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n)});return names.sort((a,b)=>a.localeCompare(b))}
 function toolPhotoIcon(t,detail=''){
   const status=fiSummaryStatus(t),shipped=status==='Shipped',img=individualToolPhoto(t)||familyImage(t);
-  const label=`${t.id} · ${status}${detail&&detail.toUpperCase()!==status.toUpperCase()?' · '+detail:''}`;
+  const alias=String(t.alias||'').trim()||String(t.id||'');
+  const label=`${alias}${alias!==t.id?' · '+t.id:''} · ${status}${detail&&detail.toUpperCase()!==status.toUpperCase()?' · '+detail:''}`;
   const attrs=t.toolStatus==='Archived'?'data-archived-tool':'data-tool';
-  return `<button type="button" class="family-tool-icon ${shipped?'is-shipped':''}" ${attrs}="${esc(t.id)}" title="${esc(label)}" aria-label="Open ${esc(label)}"><img src="${esc(img)}" alt="">${shipped?'<span class="family-tool-x" aria-hidden="true">×</span>':''}</button>`;
+  return `<button type="button" class="family-tool-icon mini-tool-photo ${shipped?'is-shipped':''}" ${attrs}="${esc(t.id)}" title="${esc(label)}" aria-label="Open ${esc(label)}">
+    <span class="mini-tool-alias">${esc(alias)}</span>
+    <span class="mini-tool-image"><img src="${esc(img)}" alt="">${shipped?'<span class="family-tool-x" aria-hidden="true">×</span>':''}</span>
+  </button>`;
 }
 function familyPanel(q=summaryViewQuarter()){let rows=familyNames(q).map(f=>{let a=summaryTools(q).filter(t=>String(t.codename||'').toLowerCase()===f.toLowerCase()),c=s=>a.filter(t=>fiSummaryStatus(t)===s).length,p=a.length?Math.round(c('Shipped')/a.length*100):0,ok=a.length&&p===100;let fleet=a.map(t=>toolPhotoIcon(t)).join('');return `<div class="family-matrix"><div class="family-cell name"><span>${esc(f).toUpperCase()}</span><div class="family-tool-fleet" style="--fleet-count:${a.length}">${fleet}</div></div><div class="family-cell family-total">${a.length}</div><div class="family-cell status-waiting">${c('Waiting')}</div><div class="family-cell status-infi">${a.filter(t=>fiSummaryStatus(t)==='In FI').length}</div><div class="family-cell status-packing">${c('Packing')}</div><div class="family-cell status-shipped">${c('Shipped')}</div><div class="family-cell family-progress"><div class="track labeled-track"><div class="fill green" style="width:${p}%"></div><span>${c('Shipped')} OF ${a.length} SHIPPED</span></div></div><button type="button" class="reveal-btn ${ok?'unlocked':'locked'}" data-reveal="${esc(f)}" data-reveal-quarter="${esc(q)}" title="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}" aria-label="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}">${ok?'🎁':'🔒'}</button></div>`}).join('');return `<section class="panel family-panel-v526"><div class="family-matrix header"><b>SYSTEM</b><b>TOTAL</b><b>NOT IN FI</b><b>IN FI</b><b>PACKING</b><b>SHIPPED</b><b>SHIPPING PROGRESS</b><b>REVEAL</b></div><div class="family-rows-scroll">${rows||'<p class="muted">No active tool families.</p>'}</div></section>`}
 function statusSnapshot(){let d=fmtDate(today()),views=[{name:`SYSTEM STATUS · ${d}`,source:['status','weekday'],html:`<div class="snapshot-scroll snapshot-status">${snapshotDisplay(statusEmail('Weekday'))}</div>`},{name:`SYSTEM PRIORITIES · ${d}`,source:['priority','weekday'],html:`<div class="snapshot-scroll">${snapshotDisplay(priorityView('weekday',false))}</div>`},{name:`SYSTEM SHIPPING SCHEDULE · ${d}`,source:['shipping','home'],html:`<div class="snapshot-scroll">${snapshotDisplay(shippingView(true))}</div>`},{name:`SYSTEMS REQUIRING ATTENTION · ${d}`,source:['action','open'],html:`<div class="snapshot-scroll snapshot-focus">${snapshotDisplay(operationalFocus())}</div>`},{name:'',hideTitle:true,source:['operations','summary'],html:`<div class="snapshot-scroll snapshot-quarter-summary">${snapshotDisplay(quarterSummaryView(false,state.quarter))}</div>`},{name:`FI CYCLE TIME STATUS · ${d}`,source:['cycle','home'],html:`<div class="snapshot-scroll snapshot-cycle">${cycleTimeView()}</div>`}];snapshotIndex=((snapshotIndex%views.length)+views.length)%views.length;let v=views[snapshotIndex],clickable=Array.isArray(v.source);return `<section class="panel snapshot-panel ${clickable?'snapshot-source':'snapshot-static'}">${clickable?`<button class="snapshot-source-button" data-source-center="${v.source[0]}" data-source-sub="${v.source[1]}" title="Open source center">↗</button>`:''}${v.hideTitle?'':`<div class="snapshot-title">${esc(v.name)}</div>`}<div class="snapshot-body ${v.hideTitle?'snapshot-body-no-title':''}">${v.html}</div></section>`}
@@ -2862,7 +2979,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.157 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.161 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -2876,12 +2993,21 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
  const sig=preview?.signal||b1217Signal(t),tone=['red','yellow','green','cyan','blue','purple','off'].includes(sig.tone)?sig.tone:'unknown';
  const bands={red:[137,150],yellow:[324,149],green:[508,148],cyan:[692,148],blue:[876,149],purple:[1061,149],unknown:[1246,147]};
  const color=preview?.color||(window.B7LightingSettings?window.B7LightingSettings.colorForTone(tone):(/^#[0-9a-f]{6}$/i.test(cc146InitialColors[tone]||'')?cc146InitialColors[tone]:null))||towerCustomColor(tone,'lampColor'),band=bands[tone],key='cc146-tower-'+(++cc146TowerInstance);
- const rgb=color.slice(1).match(/../g).map(n=>parseInt(n,16)/255);
- const matrix=rgb.map(n=>`${n*.2126} ${n*.7152} ${n*.0722} 0 0`).join(' ')+' 0 0 0 1 0';
- const {label,x,y,width,fontSize}=towerLabelGeometry(towerDisplayMessage(sig),band);
+ const {label,y}=towerLabelGeometry(towerDisplayMessage(sig),band);
+ const statusGlyphs=`x="512" y="74" text-anchor="middle" dominant-baseline="central"
+   font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="60"
+   ${Array.from(label).length>8?'textLength="476" lengthAdjust="spacingAndGlyphs"':''}`;
  const alias=String(t.alias||'').trim()||String(t.id||'').trim();
  const aliasText=alias.toUpperCase();
- const recessedDisplay=(text,slot,offset=0)=>text?`<g class="tower-alias-display" transform="translate(0 ${offset})">
+ const rank=priorityBadgeInfo(t).rank;
+ const priority=Number.isSafeInteger(rank)&&rank>0?`#${rank}`:'';
+ const priorityWidth=Math.max(70,Math.min(164,priority.length*29));
+ const dividerX=273+priorityWidth+18;
+ const capPriority=`${priority?`<text class="tower-alias-lit-text" x="${273+priorityWidth/2}" y="74" text-anchor="middle" dominant-baseline="central"
+   font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="46" fill="#f0fcff"
+   ${priority.length*29>priorityWidth?`textLength="${priorityWidth}" lengthAdjust="spacingAndGlyphs"`:''}>${priority}</text>
+   <line x1="${dividerX}" x2="${dividerX}" y1="49" y2="99" stroke="#9ed8e8" stroke-opacity=".6" stroke-width="2"/>`:''}`;
+ const recessedDisplay=(text,slot,offset=0,lit=false)=>text?`<g class="tower-alias-display" transform="translate(0 ${offset})">
    <defs>
      <linearGradient id="${key}-${slot}-bevel" x2="0%" y2="100%">
        <stop offset="0" stop-color="#383c42"/>
@@ -2898,35 +3024,25 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
    <rect x="233" y="27" width="558" height="93" rx="24" fill="url(#${key}-${slot}-bevel)" stroke="#3c3f42" stroke-width="2"/>
    <rect x="242" y="35" width="540" height="77" rx="17" fill="url(#${key}-${slot}-glass)" stroke="#070b10" stroke-width="3"/>
    <path d="M263 43 H761" fill="none" stroke="#8da8b9" stroke-opacity=".28" stroke-width="2"/>
-   <text class="tower-alias-lit-text" x="512" y="74" text-anchor="middle" dominant-baseline="central"
+   ${lit?`<g clip-path="url(#${key}-status-lens)">
+     <g class="cc27-lit is-lit" data-lamp="${tone}">
+       <ellipse class="cc31-lamp-halo" cx="512" cy="74" rx="265" ry="25" fill="${color}" fill-opacity=".52"/>
+     </g>
+     <g class="cc147-message-glow-layer" style="--cc140-message-glow:${color}">
+       <text class="cc147-message-bloom" ${statusGlyphs} filter="url(#${key}-status-bloom)">${esc(text)}</text>
+     </g>
+     <text ${statusGlyphs} fill="#f3fbff">${esc(text)}</text>
+   </g>`:`<text class="tower-alias-lit-text" x="${slot==='alias'&&priority?(dividerX+18+757)/2:512}" y="74" text-anchor="middle" dominant-baseline="central"
      font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="60" fill="#f0fcff"
-     ${Array.from(text).length>8?'textLength="476" lengthAdjust="spacingAndGlyphs"':''}>${esc(text)}</text>
+     ${Array.from(text).length>(slot==='alias'&&priority?5:8)?`textLength="${slot==='alias'&&priority?757-dividerX-18:476}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(text)}</text>${slot==='alias'?capPriority:''}`}
  </g>`:'';
 
  const capLabel=recessedDisplay(aliasText,'alias');
- const poweredOffDisplay=tone==='off'?recessedDisplay(label,'power',y-74):'';
- const messageGlyphs=`x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" stroke-linejoin="round"`;
- const messageHalo=band?`<g class="cc147-message-glow-layer" style="--cc140-message-glow:${color}"><text class="cc147-message-bloom" ${messageGlyphs} fill="${color}" stroke="${color}" filter="url(#${key}-message-bloom)">${esc(label)}</text><text class="cc147-message-edge" ${messageGlyphs} fill="${color}" stroke="${color}">${esc(label)}</text></g>`:'';
- const lensRim=band?`<g class="tower-status-bezel">
-   <rect x="207" y="${band[0]+3}" width="610" height="${band[1]-6}" rx="21" fill="#161a20" stroke="url(#${key}-lens-rim)" stroke-width="5"/>
- </g>`:'';
- const light=band?`<g class="cc27-lit is-lit" data-lamp="${tone}" clip-path="url(#${key}-lamp)">
-   <image href="assets/signal-towers/straight-sided-v141.png?v=140157" width="1024" height="1536" filter="url(#${key}-color)"/>
-   <rect class="cc31-lamp-halo" x="215" y="${band[0]+10}" width="594" height="${band[1]-20}" rx="14" fill="${color}" style="mix-blend-mode:screen"/>
- </g>`:'';
- const lensGlass=band?`<g class="tower-status-glass">
-   <rect x="215" y="${band[0]+10}" width="594" height="${band[1]-20}" rx="14" fill="url(#${key}-lens-glass)" stroke="#000" stroke-opacity=".65" stroke-width="3"/>
-   <path d="M235 ${band[0]+21} H789" fill="none" stroke="#edf5ff" stroke-opacity=".33" stroke-width="2.5" stroke-linecap="round"/>
- </g>`:'';
-
- return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)}${alias&&alias!==t.id?`, alias ${esc(alias)}`:''} status: ${esc(label)}" title="${alias?esc(alias)+' · ':''}${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`<clipPath id="${key}-lamp" clipPathUnits="userSpaceOnUse"><rect x="215" y="${band[0]+10}" width="594" height="${band[1]-20}" rx="14"/></clipPath>
-   <linearGradient id="${key}-lens-rim" x2="0%" y2="100%">
-     <stop stop-color="#d8dce1"/><stop offset=".24" stop-color="#50565d"/><stop offset=".76" stop-color="#555860"/><stop offset="1" stop-color="#adb4bb"/>
-   </linearGradient>
-   <linearGradient id="${key}-lens-glass" x2="0%" y2="100%">
-     <stop stop-color="#000" stop-opacity=".56"/><stop offset=".21" stop-color="#fff" stop-opacity=".14"/>
-     <stop offset=".51" stop-color="#000" stop-opacity=".11"/><stop offset="1" stop-color="#000" stop-opacity=".47"/>
-   </linearGradient><filter id="${key}-message-bloom" x="-60%" y="-90%" width="220%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="12"/></filter>`:''}<filter id="${key}-color" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncG class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/><feFuncB class="cc34-lamp-gain" type="gamma" amplitude="1.6" exponent=".65" offset="0"/></feComponentTransfer><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><image href="assets/signal-towers/straight-sided-v141.png?v=140157" width="1024" height="1536"/>${capLabel}${lensRim}${light}${lensGlass}${messageHalo}${poweredOffDisplay||`<text class="cc140-lamp-message${band?'':' cc140-base-message'}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#080808" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="${fontSize}" style="--cc140-message-glow:${band?color:'#a0a0a0'}">${esc(label)}</text>`}</svg></div>`;
+ const statusDisplay=band?recessedDisplay(label,'status',y-74,true):recessedDisplay(label,'power',y-74);
+ return `<div class="b1224-tower b1229-tower ${compact?'b1224-tower-compact':''} b1224-tower-${tone}" role="img" aria-label="Tool ${esc(t.id)}${alias&&alias!==t.id?`, alias ${esc(alias)}`:''}${priority?', priority '+rank:''} status: ${esc(label)}" title="${alias?esc(alias)+' · ':''}${esc(label)} · ${esc(sig.reason)}"><svg class="cc-tower-art cc32-version-b" viewBox="181 0 662 1536" preserveAspectRatio="${compact||fitHeight?'none':'xMidYMid meet'}" aria-hidden="true" focusable="false"><defs>${band?`
+   <clipPath id="${key}-status-lens" clipPathUnits="userSpaceOnUse"><rect x="244" y="37" width="536" height="73" rx="15"/></clipPath>
+   <filter id="${key}-status-bloom" x="-20%" y="-80%" width="140%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>`:''}</defs>
+   <image href="assets/signal-towers/straight-sided-v141.png?v=140161" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -4214,7 +4330,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.157 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.161 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5085,7 +5201,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.157':label+' · V14.0.157';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.161':label+' · V14.0.161';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
