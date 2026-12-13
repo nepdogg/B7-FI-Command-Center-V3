@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.170
+FI COMMAND CENTER V14.0.171
+
+LIVE OPERATIONS: fixed panel heights, matched status and notes panels, uniform badge rows, full-width progress meters and a taller ship countdown.
 
 LIVE OPERATIONS: restore all three progress rows, keep Lead Notes below the full badge grid, align the columns and fill the tower panel. Browser zoom below 100 percent shrinks the layout without widening its logical canvas.
 
@@ -238,4 +240,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.170 after reloading.
+Keep existing assets and confirm V14.0.171 after reloading.
