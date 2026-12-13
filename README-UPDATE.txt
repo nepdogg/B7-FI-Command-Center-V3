@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.165
+FI COMMAND CENTER V14.0.166
+
+QUARTER SUMMARY: place the real three-section footer under the summary in the same content flow. SIGNAL TOWER: enlarge the priority numerals and fit multi-digit ranks to their slot.
 
 SIGNAL TOWER: the selected color covers the entire active lens. Steady and Pulse affect lens illumination while white lettering remains stable. The former message glow control now adjusts the dark text outline.
 QUARTER SUMMARY: explicitly restore all three footer cells below the regular summary table.
@@ -228,4 +230,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.165 after reloading.
+Keep existing assets and confirm V14.0.166 after reloading.

@@ -39795,3 +39795,27 @@ html[data-b7-lamps=pulse][data-b7-pattern=double] .tower-status-illumination {an
   stroke:#091015;stroke-width:calc(4.5px * var(--cc147-message-glow,1));
   stroke-linejoin:round;paint-order:stroke fill;
 }
+
+/* Put the normal Quarter Summary footer inside the same flow as its table. */
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter {
+  display:block!important;position:static!important;inset:auto!important;transform:none!important;
+  width:100%!important;height:auto!important;min-height:52px!important;max-height:none!important;
+  visibility:visible!important;opacity:1!important;margin:6px 0 0!important;padding:0!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter>.footer-system-row {
+  display:grid!important;position:static!important;width:100%!important;height:auto!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr)!important;
+  grid-template-rows:auto!important;gap:6px!important;margin:0!important;padding:0!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter .footer-system-cell {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:52px!important;
+  border:2px solid #b7bdc4!important;border-radius:8px!important;background:#101010!important;color:#fff!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][data-sub=summary]
+>.app-frame>.body-shell>#commandCenterFooter#commandCenterFooter button:not(.hidden) {
+  color:#fff!important;background:transparent!important;border:0!important;cursor:pointer;
+}
