@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.173
+FI COMMAND CENTER V14.0.174
+
+LIVE OPERATIONS: four equal center panels, taller uniform identity badges, an evenly filled Tool Badges grid, and taller badge-style System Intelligence sections.
 
 LIVE OPERATIONS: rearranged the panel stacks, centered headings and increased progress meter heights. Quarter Summary uses the shared footer layout and hover states.
 
@@ -244,4 +246,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.173 after reloading.
+Keep existing assets and confirm V14.0.174 after reloading.
