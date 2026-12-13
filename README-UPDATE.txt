@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.162
+FI COMMAND CENTER V14.0.163
+
+SIGNAL TOWER: active lenses fill their lamp bays, with larger single-line lettering and a full-lens colored backlight.
 
 QUARTER SUMMARY: fixed-size mini photo tiles with single-line aliases. The normal summary table grows with wrapped rows and scrolls with the page.
 
@@ -221,4 +223,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.162 after reloading.
+Keep existing assets and confirm V14.0.163 after reloading.
