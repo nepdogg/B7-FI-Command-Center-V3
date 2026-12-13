@@ -294,13 +294,13 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>:is(.c11-identity-column,.c11-status-column) {
   display:grid!important;
-  grid-template-rows:var(--cc-live-upper) var(--cc-live-notes)!important;
+  grid-template-rows:minmax(0,1fr) 175px!important;
   align-content:start!important;
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-progress-column {
   display:grid!important;
-  grid-template-rows:220px 265px 155px 175px!important;
+  grid-template-rows:220px 265px repeat(2,minmax(0,1fr))!important;
   align-content:start!important;
 }
 
@@ -315,7 +315,7 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
   grid-template-rows:34px minmax(0,1fr) 36px!important;
 }
 
-html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-progress-column>:is(.live-tool-progress,.live-cycle-card,.live-packing-card,.ship) {
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-column>:is(.live-tool-progress,.live-cycle-card,.live-packing-card,.ship) {
   grid-template-rows:34px minmax(0,1fr)!important;
 }
 
@@ -420,4 +420,27 @@ html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
+}
+
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout :is(.cc55-title,.cc74-tower-heading,.c11-status-card>.label,.c11-progress-head>b) {
+  text-align:center!important;
+  margin-inline:auto!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout :is(.c11-progress-head,.c11-status-card>.label) {
+  justify-content:center!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-tool-progress .live-fi-metric {
+  grid-template-rows:auto 16px auto!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-tool-progress .live-fi-track {
+  height:16px!important;
+  box-sizing:border-box!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
+  height:48px!important;
+  min-height:48px!important;
+  max-height:none!important;
+}
+html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-progress-label {
+  font-size:15px!important;
 }
