@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.171
+FI COMMAND CENTER V14.0.172
+
+READABILITY: progress meters share a silver track and dark fill. Live Operations has more room for System Intelligence, Lead Notes and Latest System Status, a compact FI Tool Progress section, and Priority and Alias below the tool photo.
 
 LIVE OPERATIONS: fixed panel heights, matched status and notes panels, uniform badge rows, full-width progress meters and a taller ship countdown.
 
@@ -240,4 +242,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.171 after reloading.
+Keep existing assets and confirm V14.0.172 after reloading.

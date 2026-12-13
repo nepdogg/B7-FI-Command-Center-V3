@@ -140,7 +140,7 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc57-photo {
   min-height:220px!important;height:clamp(220px,16vw,300px)!important;max-height:none!important;
-  grid-template-rows:minmax(46px,auto) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) minmax(46px,auto)!important;
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc59-badges>.c11-badge-region>.c11-badges {
@@ -280,8 +280,8 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 /* Keep dashboard tracks stable as the active tool changes. */
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid {
   --cc-live-upper:880px;
-  --cc-live-notes:210px;
-  --cc-live-intelligence:225px;
+  --cc-live-notes:280px;
+  --cc-live-intelligence:285px;
   --cc-live-column:calc(var(--cc-live-upper) + var(--cc-live-notes) + 8px);
   grid-auto-rows:auto!important;
 }
@@ -300,7 +300,8 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-progress-column {
   display:grid!important;
-  grid-template-rows:220px minmax(0,1fr) 155px 175px!important;
+  grid-template-rows:220px 265px 155px 175px!important;
+  align-content:start!important;
 }
 
 html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout>.cc53-grid>.c11-column>:is(.cc58-information,.cc59-badges,.cc44-daily-status,.c11-bottom-card,.live-tool-progress,.live-cycle-card,.live-packing-card,.ship) {
@@ -380,4 +381,43 @@ html body:not(.presentation-mode):not(.screenshot-mode) #app#app#app section.c11
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
 }
 
+}
+
+/* Use the Quarter Summary palette for the app's progress meters. */
+html body #app#app#app :is(.track,.c11-progress-track,.cc-brain-track,.live-fi-track,.v10-progress-track,.v9-track,.progress-bar-track,.b1217-meter),
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .live-unified-intelligence .live-overall-track {
+  background:#dedede!important;
+  box-shadow:none!important;
+}
+html body #app#app#app :is(.track>.fill,.c11-progress-track>i,.cc-brain-track>i,.live-fi-track>i,.v10-progress-track>i,.v9-track>i,.progress-bar-track>.progress-fill,.b1217-meter>i),
+html body #app#app#app section.cc135-live-layout .live-overall-track::before {
+  background:#303030!important;
+  box-shadow:none!important;
+  mask:none!important;
+  -webkit-mask:none!important;
+}
+html body #app#app#app :is(.track.labeled-track>span,.live-overall-track>.live-overall-progress-label) {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  -webkit-text-stroke:2px #141414;
+  paint-order:stroke fill;
+}
+
+/* The image and its controls share the photo stack in document order. */
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc58-information .cc57-photo>.cc57-tool-image {
+  grid-row:1!important;
+}
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc58-information .cc57-photo>.b133-priority-alias {
+  grid-row:2!important;
+}
+html body.presentation-mode #app#app#app section.cc135-live-layout .cc58-information .cc57-photo,
+html body.screenshot-mode #app#app#app section.cc135-live-layout .cc58-information .cc57-photo {
+  grid-template-rows:minmax(0,1fr) auto!important;
+}
+
+html body #app#app#app section.c11-tool-card.cc41-live-card.cc58-live.cc74-live.cc135-live-layout .cc44-daily-status
+:is(.cc77-daily-status,.cc44-daily-content,.email-row) {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
 }
