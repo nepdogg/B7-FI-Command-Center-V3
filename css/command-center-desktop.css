@@ -1,4 +1,4 @@
-/* Fixed desktop canvas from command-center.css; V14.0.161 */
+/* Fixed desktop canvas from command-center.css; V14.0.162 */
 /* Source: css/command-center.css */
 /* LAYER command-center-consolidated-v12.0.76.css */
 /* SOURCE: css/command-center.css */
@@ -39712,4 +39712,34 @@ html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll {
 }
 html body #app#app#app .quarter-summary-family-wrap .family-rows-scroll>.family-matrix {
   height:auto!important;min-height:44px!important;max-height:none!important;
+}
+
+/* V14.0.162: fixed mini-photo tiles and a naturally growing Quarter Summary. */
+html body #app#app#app button.family-tool-icon.mini-tool-photo {
+  flex:0 0 76px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+}
+html body #app#app#app button.mini-tool-photo>.mini-tool-alias {
+  flex:0 0 18px!important;height:18px!important;min-height:18px!important;
+  font:900 10px/18px Arial,sans-serif!important;padding:0 3px!important;
+  overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+}
+html body #app#app#app button.mini-tool-photo>.mini-tool-image {
+  flex:1 1 0!important;height:auto!important;min-height:0!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app
+:is(.quarter-summary-master-viewport,.quarter-summary-master.cc88-quarter-summary,.quarter-summary-family-wrap,.family-panel-v526,.family-rows-scroll) {
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app .quarter-summary-master.cc88-quarter-summary {
+  grid-template-rows:calc(var(--cc81-metrics-height) + 43px + var(--cc89-section-gap)) auto!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app .family-panel-v526 {
+  grid-template-rows:26px auto!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app .family-rows-scroll {
+  grid-template-rows:none!important;grid-auto-rows:auto!important;
+}
+html body:not(.presentation-mode)[data-center=operations][data-sub=summary] #app#app#app .family-rows-scroll>.family-matrix {
+  height:auto!important;min-height:48px!important;max-height:none!important;
 }

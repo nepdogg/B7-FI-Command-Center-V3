@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.161
+FI COMMAND CENTER V14.0.162
+
+QUARTER SUMMARY: fixed-size mini photo tiles with single-line aliases. The normal summary table grows with wrapped rows and scrolls with the page.
 
 QUARTER REPORT: generate a print-ready snapshot from Quarter Summary (selected quarter) or Live Operations (active quarter). The report opens in a new tab. Contents links point to numbered tool sections.
 
@@ -219,4 +221,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.161 after reloading.
+Keep existing assets and confirm V14.0.162 after reloading.
