@@ -1,15 +1,20 @@
-FI COMMAND CENTER V14.0.178
+FI COMMAND CENTER V14.0.179
 
-OPTIONS CENTER
-Open the center menu or click the full-width OPTIONS badge.
-Update Command Center also has an UPDATE OPTIONS shortcut under the tool selector.
+OPTIONS AND SHIP KIT CENTERS
+In Update Command Center, select the tool and open OPTIONS or SHIP KIT in the sidebar.
+Add each item, message or location with its button. Use SAVE UPDATES to commit drafts.
+The standalone centers save each action immediately. Open them from the main menu
+or the clickable full-width badges. Shipping Plan links to Ship Kit for each tool.
+Use REPORT to record a missing quantity and REORDER to record a replacement request.
+Confirm receipt of missing items individually before verifying the full checklist.
+Ship kit and option tracking do not change FI testing progress.
 Add one line per option. Check Received when the entire quantity has arrived.
 Checking Verified also records any missing prior steps at the time of confirmation.
 Clearing an earlier step clears dependent steps. Mark excluded lines Not Required.
 Messages and checklist changes save with the tool through its existing save path.
 The Archive filter shows shipped and archived tools for the selected quarter.
 Print a tracking sheet or rack label from a tool's detail page.
-The patch goes over V14.0.177. Extract it into the existing site root, preserving folders.
+The patch goes over V14.0.178. Extract it into the existing site root, preserving folders.
 Back up the existing site and data before updating. Refresh the page after publishing.
 
 Ship Countdown shows FI handoff deadlines based on the packing window and FI target. Centered Live Operations headings and removed inset gaps in quarter progress fills.
@@ -264,4 +269,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.178 after reloading.
+Keep existing assets and confirm V14.0.179 after reloading.

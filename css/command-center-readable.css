@@ -615,7 +615,7 @@ html body #app#app#app#app :is(.hero-progress,.family-progress)>.track>.fill {
 html body #app#app#app#app .opt-wide{grid-column:1/-1!important;width:100%!important;cursor:pointer!important}
 html body #app#app#app#app .opt-wide:hover{box-shadow:inset 0 0 10px #eee!important}
 html body #app#app#app#app [data-opt=picker]{width:100%;min-height:40px;margin:5px 0}
-html body[data-center=options] :is(.body-shell,#app#app){height:auto!important;max-height:none!important;overflow:visible!important}
+html body:is([data-center=options],[data-center=shipkit]) :is(.body-shell,#app#app){height:auto!important;max-height:none!important;overflow:visible!important}
 html body #app#app .opt-root{display:block;width:100%;padding:8px;color:white;background:#070707;font:800 16px/1.35 Arial,sans-serif;text-transform:uppercase;box-sizing:border-box;overflow-wrap:anywhere}
 #app#app .opt-root *{box-sizing:border-box}
 #app#app .opt-root :is(article,.opt-stats>div){border:2px solid #aaa;border-radius:7px;background:linear-gradient(#171717,#070707);margin:10px 0;overflow:hidden}
@@ -638,10 +638,21 @@ html body #app#app .opt-root{display:block;width:100%;padding:8px;color:white;ba
 #app#app .opt-root th:nth-child(2){width:7%}
 #app#app .opt-root small{display:block;color:#ccc;font-size:13px}
 @media print {
- body[data-center=options] :is(.opt-control,header,footer,nav,#toast),body[data-center=options] *:has(.opt-root)>:not(:has(.opt-root),.opt-root){display:none!important}
- body[data-center=options].opt-print-label .opt-root article:not(:has(.opt-rack)),body[data-center=options].opt-print-label .opt-root article>:not(.opt-rack){display:none!important}
- body[data-center=options] #app#app#app .opt-root,body[data-center=options] #app#app#app .opt-root *{background:white!important;color:black!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
- body[data-center=options] .opt-root .opt-meter i{display:none}
- body[data-center=options] .opt-root tr{break-inside:avoid}
- body[data-center=options].opt-print-label #app#app#app .opt-rack h2{font-size:34px}
+ body:is([data-center=options],[data-center=shipkit]) :is(.opt-control,header,footer,nav,#toast),body:is([data-center=options],[data-center=shipkit]) *:has(.opt-root)>:not(:has(.opt-root),.opt-root){display:none!important}
+ body:is([data-center=options],[data-center=shipkit]).opt-print-label .opt-root article:not(:has(.opt-rack)),body:is([data-center=options],[data-center=shipkit]).opt-print-label .opt-root article>:not(.opt-rack){display:none!important}
+ body:is([data-center=options],[data-center=shipkit]) #app#app#app .opt-root,body:is([data-center=options],[data-center=shipkit]) #app#app#app .opt-root *{background:white!important;color:black!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
+ body:is([data-center=options],[data-center=shipkit]) .opt-root .opt-meter i{display:none}
+ body:is([data-center=options],[data-center=shipkit]) .opt-root tr{break-inside:avoid}
+ body:is([data-center=options],[data-center=shipkit]).opt-print-label #app#app#app .opt-rack h2{font-size:34px}
 }
+html body #app#app#app#app .editor-tracker[hidden]{display:none!important}
+html body #app#app#app#app .editor-tracker:not([hidden]){display:block!important;width:100%!important;min-width:0!important;grid-column:1/-1!important}
+html body #app#app#app#app .tracker-pair{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px;height:100%!important;min-height:0!important}
+html body #app#app#app#app .tracker-pair>.cc74-workflow{grid-column:auto!important;grid-row:auto!important;display:grid!important;grid-template-rows:42% 58%!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:#101010!important;border:1px solid #aaa!important;border-radius:4px!important}
+html body #app#app#app#app .tracker-pair>.cc74-workflow>*{display:grid!important;place-items:center!important;text-align:center!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;color:white!important;font-weight:900!important}
+html body #app#app#app#app .tracker-pair>.cc74-workflow>span{background:linear-gradient(110deg,#aaa,#eee,#aaa)!important;color:#000!important;text-shadow:none!important}
+html body #app#app#app#app :is(.tracker-pair button,.kit-link):hover{box-shadow:inset 0 0 10px white!important}
+html body #app#app#app#app .opt-root td button,html body #app#app#app#app .kit-link{height:auto!important;min-width:0!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:14px!important;padding:5px!important}
+html body #app#app#app#app .opt-root th:first-child{width:20%}
+html body #app#app#app#app .opt-root .opt-line input:not([type=number]){min-width:160px!important;width:auto!important}
+html body #app#app#app#app .opt-root input[type=checkbox]{display:inline-block!important;position:static!important;opacity:1!important;appearance:auto!important}
