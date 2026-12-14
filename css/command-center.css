@@ -39792,5 +39792,5 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][
 
 .cc-tower-art [data-slot="alias"] .tower-alias-lit-text {
   fill:#fafafa;
-  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #c0c0c0);
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 calc(8px * var(--alias-gain,1)) #c0c0c0) brightness(var(--alias-gain,1));
 }
