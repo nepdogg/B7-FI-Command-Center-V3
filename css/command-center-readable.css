@@ -619,7 +619,7 @@ html body:is([data-center=options],[data-center=shipkit]) :is(.body-shell,#app#a
 html body #app#app .opt-root{display:block;width:100%;padding:8px;color:white;background:#070707;font:800 16px/1.35 Arial,sans-serif;text-transform:uppercase;box-sizing:border-box;overflow-wrap:anywhere}
 #app#app .opt-root *{box-sizing:border-box}
 #app#app .opt-root :is(article,.opt-stats>div){border:2px solid #aaa;border-radius:7px;background:linear-gradient(#171717,#070707);margin:10px 0;overflow:hidden}
-#app#app .opt-root :is(h2,.opt-stats b,th,button:hover,button[aria-pressed=true]){display:block;background:linear-gradient(110deg,#aaa,#eee,#aaa)!important;color:#070707!important;text-align:center;margin:0;padding:8px;font-size:16px;text-shadow:none!important}
+#app#app .opt-root :is(h2,.opt-stats b,th,button:hover,button[aria-pressed=true]){background:linear-gradient(110deg,#aaa,#eee,#aaa)!important;color:#070707!important;text-align:center;margin:0;padding:8px;font-size:16px;text-shadow:none!important}
 #app#app .opt-root .opt-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px}
 #app#app .opt-root :is(button,select,input:not([type=checkbox])){width:auto;min-height:42px;padding:8px 14px;color:#fff;background:#111;border:2px solid #aaa;border-radius:6px;font:inherit;text-transform:uppercase}
 #app#app .opt-root :is(button,summary,input[type=checkbox]){cursor:pointer}
@@ -671,3 +671,23 @@ dialog.tracker-edit input,dialog.tracker-edit button{padding:12px;border:1px sol
 dialog.tracker-edit input{width:100%;box-sizing:border-box}
 dialog.tracker-edit button[type=submit]{background:#ddd;color:black}
 @media print{html body #app#app#app#app .opt-root :is(th,td,small){font-size:9pt!important;padding:3px!important;overflow-wrap:anywhere!important}}
+
+
+/* Tracker headings must occupy the same columns as their checklist cells. */
+#app#app .opt-root :is(h2,.opt-stats b){display:block}
+html body #app#app#app#app .opt-root table.tracker-lines{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+html body #app#app#app#app .tracker-lines thead{display:table-header-group!important}
+html body #app#app#app#app .tracker-lines tbody{display:table-row-group!important}
+html body #app#app#app#app .tracker-lines tr{display:table-row!important}
+html body #app#app#app#app .tracker-lines tr>:is(th,td){display:table-cell!important;vertical-align:middle!important;position:static!important;white-space:normal!important;line-height:1.25!important}
+html body #app#app#app#app .tracker-lines thead tr>th{padding:10px 3px!important;word-break:normal!important;overflow-wrap:normal!important;font-size:clamp(11px,.92vw,16px)!important}
+html body #app#app#app#app .tracker-lines td:nth-child(2){text-align:left!important;padding-left:10px!important}
+html body #app#app#app#app .tracker-lines .tracker-check{display:flex!important;align-items:center;justify-content:center;min-height:36px;cursor:pointer}
+html body #app#app#app#app .tracker-lines .tracker-check input{margin:0!important;width:24px!important;height:24px!important;accent-color:#ddd}
+@media screen and (max-width:1100px){
+ html body #app#app#app#app .tracker-lines thead tr>th{overflow-wrap:anywhere!important}
+}
+@media print{
+ html body #app#app#app#app .tracker-lines tr>.opt-control{display:none!important}
+ html body #app#app#app#app .tracker-lines thead tr>th{font-size:8pt!important;overflow-wrap:anywhere!important}
+}
