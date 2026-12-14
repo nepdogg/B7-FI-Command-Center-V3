@@ -656,3 +656,18 @@ html body #app#app#app#app .opt-root td button,html body #app#app#app#app .kit-l
 html body #app#app#app#app .opt-root th:first-child{width:20%}
 html body #app#app#app#app .opt-root .opt-line input:not([type=number]){min-width:160px!important;width:auto!important}
 html body #app#app#app#app .opt-root input[type=checkbox]{display:inline-block!important;position:static!important;opacity:1!important;appearance:auto!important}
+html body #app#app#app#app .opt-root th:first-child{width:14%}
+html body #app#app#app#app .opt-root th:nth-child(2){width:22%}
+html body #app#app#app#app .opt-root th:nth-child(3){width:6%}
+html body #app#app#app#app #opt-add{align-items:end!important}
+html body #app#app#app#app #opt-add label,dialog.tracker-edit label{display:grid!important;gap:6px;flex:1 1 180px;font:bold 14px Arial;color:white}
+html body #app#app#app#app #opt-add label:nth-child(2){flex:3 1 280px}
+html body #app#app#app#app #opt-add label:nth-child(3){flex:0 1 115px}
+html body #app#app#app#app #opt-add label input{width:100%!important;min-width:0!important}
+dialog.tracker-edit{margin:auto;width:min(520px,94vw);background:#111;color:white;padding:22px;border:2px solid silver;border-radius:8px}
+dialog.tracker-edit::backdrop{background:#000b}
+dialog.tracker-edit label{margin:14px 0}
+dialog.tracker-edit input,dialog.tracker-edit button{padding:12px;border:1px solid silver;border-radius:5px;background:#222;color:white;font:bold 16px Arial}
+dialog.tracker-edit input{width:100%;box-sizing:border-box}
+dialog.tracker-edit button[type=submit]{background:#ddd;color:black}
+@media print{html body #app#app#app#app .opt-root :is(th,td,small){font-size:9pt!important;padding:3px!important;overflow-wrap:anywhere!important}}

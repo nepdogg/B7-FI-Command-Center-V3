@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.179', BUILD='20261214-V14.0.179-SHIP-KIT';
+const VERSION='14.0.180', BUILD='20261214-V14.0.180-ITEMS';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -3000,7 +3000,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.179 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.180 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3068,7 +3068,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=140179" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=140180" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -3270,7 +3270,7 @@ function optView(){
  const quarters=[...new Set([state.quarter,...state.tools.map(x=>x.quarter).filter(Boolean)])];
  if(!quarters.includes(optUI.q)&&optUI.q!=='*')optUI.q=state.quarter;
  return `<div class="opt-root"><div class="opt-line"><select id="opt-q" aria-label="Quarter">${[...quarters,'*'].map(q=>`<option value="${esc(q)}" ${q===optUI.q?'selected':''}>${q==='*'?'ALL QUARTERS':esc(q)}</option>`).join('')}</select>
- <input type="search" id="opt-search" aria-label="Search tools or options" placeholder="SEARCH TOOLS OR ITEMS" value="${esc(optUI.search)}">
+ <input type="search" id="opt-search" aria-label="Search tools or options" placeholder="SEARCH TOOL, PART NUMBER OR DESCRIPTION" value="${esc(optUI.search)}">
  ${['all','outstanding','missing','completed','archive'].map(f=>`<button data-opt="filter" aria-pressed="${optUI.filter===f}" data-filter="${f}">${f}</button>`).join('')}</div>
  <div id="opt-list">${optList()}</div></div>`;
 }
@@ -3281,7 +3281,7 @@ function optList(){
  const archived=['Shipped','Archived'].includes(toolRecordStatus(t)),s=optSummary(t,kitMode());
  return archived===(optUI.filter==='archive')&&(optUI.q==='*'||(t.quarter||state.quarter)===optUI.q)&&
  (optUI.filter!=='missing'||s.missing>0)&&(optUI.filter!=='outstanding'||s.open)&&(optUI.filter!=='completed'||s.exempt||s.n&&s.v===s.n)&&
- [t.id,t.alias,t.customer,t.codename,...(t[trackerKey()]?.rows||[]).map(x=>x.name)].join(' ').toUpperCase().includes(optUI.search.toUpperCase().trim())
+ [t.id,t.alias,t.customer,t.codename,...(t[trackerKey()]?.rows||[]).flatMap(x=>[x.partNumber,x.name])].join(' ').toUpperCase().includes(optUI.search.toUpperCase().trim())
  }).sort((a,b)=>rank(a)-rank(b)||String(a.id).localeCompare(String(b.id)));
  const totals=list.reduce((a,t)=>{const s=optSummary(t,kitMode());return [a[0]+s.n,a[1]+s.q,a[2]+s.r,a[3]+s.n-s.r,a[4]+s.v]},[0,0,0,0,0]);
  if(!list.length)return '<p>NO MATCHING TOOLS</p>';return `<div class="opt-stats">${['TOOLS',trackerTitle(),'REQUESTED','RECEIVED','OUTSTANDING','VERIFIED'].map((x,i)=>`<div><b>${x}</b><strong>${[list.length,...totals][i]}</strong></div>`).join('')}</div>
@@ -3293,9 +3293,36 @@ function optList(){
  }).join('');
 }
 const optStages=['requested','received','verified'];
+function trackerFields(row={}){
+ return `<label>PART NUMBER<input type="text" name="partNumber" maxlength="100" placeholder="PART NUMBER" value="${esc(row.partNumber||'')}"></label>
+ <label>DESCRIPTION<input name="item" maxlength="300" required placeholder="ITEM DESCRIPTION" value="${esc(row.name||'')}"></label>
+ <label>QUANTITY<input name="qty" type="number" min="1" max="99999" step="1" required value="${esc(row.qty||1)}"></label>`;
+}
+function trackerValues(fd){
+ const partNumber=String(fd.get('partNumber')||'').trim(),name=String(fd.get('item')||'').trim(),qty=Number(fd.get('qty'));
+ if(!name||!Number.isInteger(qty)||qty<1||qty>99999){alert('Enter a description and a whole quantity from 1 to 99999.');return null}
+ return {partNumber,name,qty};
+}
+function trackerEditItem(i){
+ const row=trackerTool()[trackerKey()].rows[i],box=document.createElement('dialog');
+ box.className='tracker-edit';box.setAttribute('aria-label','Edit item');
+ box.innerHTML=`<form><h2>EDIT ${trackerTitle()} ITEM</h2>${trackerFields(row)}<button type="button">CANCEL</button> <button type="submit">UPDATE ITEM</button></form>`;
+ document.body.appendChild(box);
+ box.addEventListener('close',()=>box.remove(),{once:true});
+ box.querySelector('button').onclick=()=>box.close();
+ box.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const values=trackerValues(new FormData(e.target));if(!values)return;
+  const reset=values.qty!==row.qty||(row.partNumber&&row.partNumber!==values.partNumber);
+  if(reset&&(row.requested||row.missing||row.received||row.verified)&&!confirm('Changing a known part number or quantity resets this line’s checklist and shortages. Continue?'))return;
+  box.close();
+  optCommit(d=>{const x=d.rows[i];if(reset)optSet(x,'requested',false);Object.assign(x,values)});
+ };
+ box.showModal();
+}
 function optTable(rows,read){
  if(!rows.length)return '<p>NO ITEMS ENTERED</p>';
- return `<table><thead><tr><th>ITEM</th><th>QTY</th>${optStages.map(k=>'<th>'+k+'</th>').join('')}<th>MISSING</th><th>NOT REQUIRED</th>${read?'':'<th class="opt-control">EDIT</th>'}</tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.qty)}</td>${[...optStages,'skip'].map(k=>{
+ return `<table><thead><tr><th>PART NUMBER</th><th>DESCRIPTION</th><th>QTY</th>${optStages.map(k=>'<th>'+k+'</th>').join('')}<th>MISSING</th><th>NOT REQUIRED</th>${read?'':'<th class="opt-control">EDIT</th>'}</tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${esc(x.partNumber||"—")}</td><td>${esc(x.name)}</td><td>${esc(x.qty)}</td>${[...optStages,'skip'].map(k=>{
  const m=x[k];return `${k==='skip'?`<td>${read||x.skip?esc(x.missing||'—'):optBtn('missing',esc(x.missing||'REPORT'),i)}${x.missing&&!read&&!x.skip?optBtn('replace',x.replacement?'ON ORDER':'REORDER',i):''}</td>`:''}<td>${read?(m?'✓':'—'):`<input aria-label="${esc(x.name+' '+k)}" type="checkbox" data-stage="${k}" data-idx="${i}" ${m?'checked':''} ${x.skip&&k!=='skip'?'disabled':''}>`}${m&&m.at?`<small>${esc(new Date(m.at).toLocaleDateString())} · ${esc(m.by)}</small>`:''}</td>`}).join('')}${read?'':`<td class="opt-control">${optBtn('edit','EDIT',i)}</td>`}</tr>`).join('')}</tbody></table>`
 }
 function optDetail(t,embedded=false){
@@ -3304,7 +3331,7 @@ function optDetail(t,embedded=false){
  <article><div class="opt-rack"><h2>${optName(t)}</h2><div class="opt-line"><img alt="Tool photo" width="140" height="92" style="object-fit:contain" src="${esc(individualToolPhoto(t)||familyImage(t))}"><p>SALES ORDER · ${esc(t.salesOrder||'—')} &nbsp; DRIVER · ${esc(t.driver||'—')} &nbsp; SHIP DATE · ${esc(fmtDate(t.shipDate))}</p></div></div>
  ${optBar(optSummary(t,kitMode()))}${optTable(d.rows,read)}
  ${read?'<p>ARCHIVED · READ ONLY</p>':`<div class="opt-line opt-control">${d.rows.length?optStages.map(k=>optBtn(k,'MARK ALL '+k.toUpperCase())).join(''):optBtn('none',d.none?'REQUIRE '+trackerTitle():trackerTitle()+' NOT REQUIRED')+(d.none?'':optBtn('request',d.request?'UNDO REQUEST':'MARK REQUESTED'))}</div>
- <form class="opt-line opt-control" id="opt-add"><input name="item" maxlength="120" required placeholder="ITEM NAME OR PART NUMBER" aria-label="Item name"><label>QTY <input name="qty" type="number" min="1" max="99999" required value="1"></label><button>+ ADD ${kitMode()?"COMPONENT":"OPTION"}</button></form>
+ <form class="opt-line opt-control" id="opt-add">${trackerFields()}<button>+ ADD ${kitMode()?"COMPONENT":"OPTION"}</button></form>
  <p class="opt-control">${embedded?'DRAFT · USE THE SAVE BUTTON ABOVE':'CHECKLIST CHANGES SAVE AUTOMATICALLY'} · CHECK RECEIVED ONCE THE FULL QUANTITY ARRIVES</p>`}</article>
  <article><h2>STORAGE LOCATION</h2>${read?'<p>'+esc(d.location||'—')+'</p>':`<form class="opt-line" id="opt-location"><input name="location" aria-label="Storage location" maxlength="100" value="${esc(d.location||'')}"><button class="opt-control">SET LOCATION</button></form>`}</article>
  <article><h2>${trackerTitle()} MESSAGES</h2>${read?'':`<form class="opt-line opt-control" id="opt-note"><input name="note" required maxlength="500" placeholder="ADD A MESSAGE OR DELIVERY UPDATE" aria-label="Message"><button>ADD MESSAGE</button></form>`}
@@ -3327,8 +3354,8 @@ function optCommit(change,optSubmitted=null){
  const events=[];
  d.rows.forEach((x,i)=>{
   const old=before[i]||{};
-  const fields=['name','qty','requested','received','verified','missing','replacement','skip'].filter(k=>JSON.stringify(x[k])!==JSON.stringify(old[k]));
-  if(fields.length)events.push(x.name+' × '+x.qty+' · '+fields.map(k=>k+' '+(x[k]?(typeof x[k]==='object'?'YES':x[k]):'CLEARED')).join(', '));
+  const fields=['partNumber','name','qty','requested','received','verified','missing','replacement','skip'].filter(k=>JSON.stringify(x[k])!==JSON.stringify(old[k]));
+  if(fields.length)events.push([x.partNumber,x.name].filter(Boolean).join(' · ')+' × '+x.qty+' · '+fields.map(k=>(k==='partNumber'?'PART NUMBER':k==='name'?'DESCRIPTION':k)+' '+(x[k]?(typeof x[k]==='object'?'YES':x[k]):'CLEARED')).join(', '));
  });
  if(!!prev?.request!==!!d.request)events.push(d.request?'REQUESTED':'REQUEST CLEARED');
  if(prev?.location!==d.location)events.push('STORAGE · '+(d.location||'CLEARED'));
@@ -3375,13 +3402,7 @@ document.addEventListener('click',e=>{
  return optCommit(d=>{const row=d.rows[i];if(count){delete row.received;delete row.verified}if(row.missing!==count)delete row.replacement;row.missing=count})
  }
  if(a==='replace')return optCommit((d,m)=>{const row=d.rows[i];if(row.replacement)delete row.replacement;else row.replacement=m});
- if(a==='edit'){
- const x=trackerTool()[trackerKey()].rows[i],name=prompt('Item name',x.name)?.trim();
- if(!name)return;
- const qty=Number(prompt('Quantity',x.qty));if(!Number.isInteger(qty)||qty<1||qty>99999)return;
- if((name!==x.name||qty!==x.qty)&&x.requested&&!confirm('Changing the item or quantity resets its checklist. Continue?'))return;
- optCommit(d=>{const row=d.rows[i];if(row.name!==name||row.qty!==qty){row.name=name;row.qty=qty;optSet(row,'requested',false)}});return
- }
+ if(a==='edit')return trackerEditItem(i);
  if(a==='request')return optCommit((d,m)=>{d.request=d.request?null:m;d.legacyRequested=false});
  if(a==='none')return optCommit(d=>{d.none=!d.none;d.request=null;d.legacyRequested=false});
  if(['received','verified'].includes(a)&&optSummary(trackerTool(),kitMode()).missing){alert('Resolve missing parts individually before completing all items.');return}
@@ -3390,8 +3411,15 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
  const f=e.target;if(!['opt-add','opt-note','opt-location'].includes(f.id))return;
  e.preventDefault();e.stopImmediatePropagation();
- const fd=new FormData(f);if(f.id==='opt-location')return optCommit(d=>{d.location=String(fd.get('location')||'').trim()},f);const text=String(fd.get('item')||fd.get('note')||'').trim();if(!text)return;
- optCommit((d,m)=>{if(f.id==='opt-note')d.messages.unshift({...m,text});else{d.none=false;d.rows.push({name:text,qty:Number(fd.get('qty')),...(!d.rows.length&&d.request?{requested:d.request}:{})})}},f)
+ const fd=new FormData(f);if(f.id==='opt-location')return optCommit(d=>{d.location=String(fd.get('location')||'').trim()},f);
+ if(f.id==='opt-note'){
+  const text=String(fd.get('note')||'').trim();
+  if(text)optCommit((d,m)=>d.messages.unshift({...m,text}),f);
+  return;
+ }
+ const values=trackerValues(fd);if(!values)return;
+ optCommit(d=>{d.none=false;d.rows.push({...values,...(!d.rows.length&&d.request?{requested:d.request}:{})})},f)
+
 },true);
 document.addEventListener('input',e=>{
  if(e.target.id==='opt-search'){optUI.search=e.target.value;document.querySelector('#opt-list').innerHTML=optList()}
@@ -4489,7 +4517,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.179 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.180 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5360,7 +5388,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.179':label+' · V14.0.179';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.180':label+' · V14.0.180';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
