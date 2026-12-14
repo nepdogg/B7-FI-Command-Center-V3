@@ -1,4 +1,7 @@
-FI COMMAND CENTER V14.0.183
+FI COMMAND CENTER V14.0.184
+
+SIGNAL TOWER
+Silver illumination on black for the alias and priority. Status colors are unchanged.
 
 SHIP READINESS
 Estimated dates use FI completion plus 3 packing days or 5 for Regera and Celestiq. Pending kit or options verification makes dates conditional. A reported shortage or critical hold overrides the estimate. Confirm shipment separately.
@@ -279,4 +282,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.183 after reloading.
+Keep existing assets and confirm V14.0.184 after reloading.
