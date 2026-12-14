@@ -27,7 +27,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='14.0.185', BUILD='20261214-V14.0.185-SILVER';
+const VERSION='14.0.186', BUILD='20261214-V14.0.186-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -2770,10 +2770,11 @@ function shipReadiness(t){
  const late=plan.ship&&estimate>plan.ship;
  return (late?'EST LATE · ':'EST READY · ')+fmtDate(estimate)+(pending?' · '+pending+' PENDING':'');
 }
-function readinessRows(t){
+function readinessRows(t,compact=false){
  const message=shipReadiness(t);
  const carry=fiSummaryStatus(t)!=='Shipped'&&isCarryoverTool(t)?'CARRIED OVER FROM '+toolHomeQuarter(t):'';
- return [['SHIP READINESS',message,'cc-ship-ready'],['QUARTER CARRYOVER',carry,'cc-carry-badge']].map(([label,value,cls])=>
+ return [['SHIP READINESS',message,'cc-ship-ready'],['QUARTER CARRYOVER',carry,'cc-carry-badge']].map(([label,value,cls])=>compact?
+  `<div class="compact-tool-badge ${cls}" title="${esc(value)}"><span>${label}</span><strong>${esc(value)||'&nbsp;'}</strong></div>`:
   `<div class="c11-id-badge b761-uniform-badge ${cls}" title="${esc(value)}"><small>${label}</small><strong>${esc(value)||'&nbsp;'}</strong></div>`).join('');
 }
 
@@ -2813,7 +2814,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
     ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
     : `<div class="c11-status-card cc44-daily-status clickable" ${quickField('latestStatus')} role="button" tabindex="0" aria-label="Update latest daily system status for ${toolId}"><span class="label">${esc(alias)} LATEST SYSTEM STATUS</span>${cc44DailySystemStatus(t)}</div>`;
   const leadNotesCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan ${towerLayout?'cc78-editable-card':'clickable'}" ${towerLayout?'':`${quickField('leadNotes')} role="button" tabindex="0"`}><span class="label">${towerLayout?'LEAD NOTES / REMINDERS':esc(alias)+' LEAD NOTES / REMINDERS'}</span><div class="${towerLayout?'cc54-well cc79-notes':'c11-lines'}">${esc(t.notes||'No lead notes entered.')}</div>${towerLayout?sectionUpdate('UPDATE LEAD NOTES',quickField('leadNotes')):''}</div>`;
-  const rearranged=towerLayout&&!document.body.classList.contains('presentation-mode')&&!document.body.classList.contains('screenshot-mode');
+  const rearranged=towerLayout&&!document.body.classList.contains('screenshot-mode');
   const statusColumn=`<section class="c11-column c11-status-column">
         ${towerLayout?`<div class="cc55-card cc59-badges cc78-editable-card"><h3 class="cc55-title">TOOL BADGES</h3>${badgesPanel}${sectionUpdate('UPDATE TOOL BADGES',`data-lead-tasks="${toolId}"`)}</div>`:shipCountdownCard+nextActionCard}
         ${towerLayout?(rearranged?packingRow:leadNotesCard):latestStatusCard+leadNotesCard}
@@ -3056,7 +3057,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V14.0.185 straight-sided master: precise optical-band bounds. Keep the
+// V14.0.186 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3126,7 +3127,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=140185" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=140186" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -3137,7 +3138,7 @@ window.B7TowerPreview={
   currentTool(){const picker=document.querySelector('.daily-workspace-picker');const card=[...document.querySelectorAll('.daily-workspace-content>[data-daily]')].find(c=>c.dataset.daily===picker?.value);if(!card)return null;try{return dailyVisualDraft(card)}catch(e){return state.tools.find(t=>t.id===card.dataset.daily)||null}},
   render:(t,spec)=>b1224Tower(t,false,true,spec)
 };
-function b1217CompactCard(t,{showUpdate=true}={}){
+function b1217CompactCard(t,{showUpdate=true,hybrid=false}={}){
   // V13.0.12: true compact Universal Tool mini-card: tower, image, badges and identity fields.
   const p=priorityBadgeInfo(t),signal=b1217Signal(t),img=individualToolPhoto(t)||familyImage(t);
   const fieldKeys=['utid','toolType','model','customer','salesOrder','driver','quarter','shipDate','fiHandoffDate','fiPoweredDownDate'];
@@ -3149,7 +3150,7 @@ function b1217CompactCard(t,{showUpdate=true}={}){
     <div class="b1312-mini-media"><div class="b139-mini-photo"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div>
     <div class="b139-mini-info">${fields.map(([label,value],index)=>`<div class="compact-tool-badge" title="${esc(label)} — ${esc(value||'—')}"><span>${esc(customBadgeLabel(fieldKeys[index],label))}</span><strong>${esc(String(value||'—'))}</strong></div>`).join('')}</div>
     <div class="cc47-mini-process compact-tool-badge"><span>${esc(customBadgeLabel('reduced','FI PROCESS'))}</span><strong>${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</strong></div>
-    <div class="cc47-mini-carry">${isCarryoverTool(t)?'⚠ QUARTER CARRYOVER — SHIP ASAP ⚠':''}</div>
+    ${hybrid?readinessRows(t,true):`<div class="cc47-mini-carry">${isCarryoverTool(t)?'⚠ QUARTER CARRYOVER — SHIP ASAP ⚠':''}</div>`}
     </div>
     ${showUpdate?`<button type="button" class="fleet-compact-update" data-tool="${esc(t.id)}" aria-label="Update tool status for ${esc(t.id)}">UPDATE TOOL STATUS →</button>`:''}
   </article>`;
@@ -3165,7 +3166,7 @@ function hybridPresentationView(){
   });
   return `<section class="b1217-hybrid cc81-hybrid cc84-presentation-overview">
     ${presentationQuarterOverview(q,a,sh,left,qt)}
-    <div class="b1217-carousel">${positions.length?positions.map(({tool,offset})=>`<div class="b1217-carousel-slot ${offset===0?'active':'side'}" data-carousel-offset="${offset}" ${offset!==0?`tabindex="0" role="button" aria-label="Select ${esc(tool.id)}"`:''}>${b1217CompactCard(tool,{showUpdate:offset===0})}</div>`).join(''):'<p>NO TOOLS AVAILABLE</p>'}</div>
+    <div class="b1217-carousel">${positions.length?positions.map(({tool,offset})=>`<div class="b1217-carousel-slot ${offset===0?'active':'side'}" data-carousel-offset="${offset}" ${offset!==0?`tabindex="0" role="button" aria-label="Select ${esc(tool.id)}"`:''}>${b1217CompactCard(tool,{hybrid:true,showUpdate:offset===0})}</div>`).join(''):'<p>NO TOOLS AVAILABLE</p>'}</div>
     <nav class="b1217-hybrid-nav presentation-inline-nav quarter-summary-switchbar" aria-label="Hybrid presentation controls"><button class="presentation-nav-cell" data-carousel="prev">◀ PREVIOUS</button><button class="presentation-nav-cell" data-carousel="${livePaused?'play':'pause'}">${livePaused?'PLAY':'PAUSE'} ROTATION</button><button class="presentation-nav-cell" data-carousel="next">NEXT ▶</button><span class="presentation-nav-cell presentation-nav-count">${n?idx+1:0} / ${n}</span><button class="presentation-nav-cell" data-presentation-view="live">TOOL CARD</button><button class="presentation-nav-cell" data-presentation-view="summary">QUARTER SUMMARY</button><button class="presentation-nav-cell" data-presentation-view="hybrid" aria-current="page">HYBRID MODE</button><button class="presentation-nav-cell" type="button" data-presentation-exit="1">EXIT PRESENTATION</button></nav>
   </section>`;
 }
@@ -4575,7 +4576,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.185 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V14.0.186 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5447,7 +5448,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.185':label+' · V14.0.185';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V14.0.186':label+' · V14.0.186';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

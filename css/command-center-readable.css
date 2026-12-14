@@ -705,3 +705,29 @@ html body #app#app#app#app .cc58-information .cc55-tool-details>:is(.cc-ship-rea
 html body #app#app#app#app .cc58-information .cc55-tool-details>.cc-ship-ready>strong{
  white-space:normal!important;line-height:1.05!important;text-align:center!important;overflow-wrap:anywhere!important;
 }
+
+/* Presentation layouts scale within their own stage. */
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid {grid-template-rows:minmax(0,1fr) clamp(153px,18vh,230px)!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 15%!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .c11-progress-column{grid-template-rows:repeat(4,minmax(0,1fr))!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .c11-column>*{height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc58-information{--live-badge-height:clamp(21px,3.1vh,56px)}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc57-photo{grid-template-rows:minmax(0,1fr) var(--live-badge-height)!important;height:100%!important;min-height:0!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc57-photo>.cc57-tool-image{grid-row:1!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc57-photo>.b133-priority-alias{grid-row:2!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .c11-badges{grid-template-rows:repeat(14,minmax(0,1fr))!important;height:100%!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .c11-badges>*{box-sizing:border-box!important;min-height:0!important;height:100%!important;max-height:none!important;padding:0!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .tracker-pair{background:transparent!important;border:none!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout .live-unified-intelligence>.live-overall-body{grid-template-rows:minmax(0,1.2fr) minmax(0,1fr) 17%!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout :is(.live-overall-facts,.live-intelligence-detail)>div{display:grid!important;grid-template-rows:34% 66%!important;grid-template-columns:1fr!important;gap:0!important;padding:0!important;overflow:hidden!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout :is(.live-overall-facts,.live-intelligence-detail)>div>*{display:grid!important;place-items:center!important;text-align:center!important;margin:0!important;padding:0 2px!important;font:900 clamp(9px,1.07vh,17px)/1.04 Arial,sans-serif!important;white-space:normal!important;min-height:0!important;overflow:auto!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout :is(.live-overall-facts dt,.live-intelligence-detail b){background:var(--cc79-silver,#ccc)!important;color:black!important;-webkit-text-fill-color:black!important;text-shadow:none!important}
+html body.presentation-mode #app#app#app#app#app .cc80-tool-stage .cc135-live-layout :is(.cc55-title,.c11-status-card>.label,.c11-progress-head>b,.cc74-tower-heading){text-align:center!important;align-self:center!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content{--compact-badge-height:clamp(21px,3.85vh,64px);grid-template-rows:minmax(0,1fr) var(--compact-badge-height) calc(5 * var(--compact-badge-height) + 8px) repeat(3,var(--compact-badge-height))!important;gap:3px!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content>.b1312-mini-media{grid-row:1!important;min-height:0!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content>.b139-mini-head{grid-row:2!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content>.b139-mini-info{grid-row:3!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content>.cc47-mini-process{grid-row:4!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .cc62-mini-content>:is(.cc-ship-ready,.cc-carry-badge){display:grid!important;grid-template-rows:42% 58%!important;grid-column:1/-1!important;height:100%!important;min-height:0!important;padding:0!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .compact-tool-badge>*{font-size:clamp(9px,1.37vh,22px)!important;line-height:1.02!important}
+html body.presentation-mode #app#app#app#app#app .cc81-hybrid .hero-progress .bar-value span{text-shadow:0 1px 2px black,1px 0 black,-1px 0 black,0 -1px black!important}
