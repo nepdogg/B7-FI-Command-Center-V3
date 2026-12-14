@@ -1,4 +1,10 @@
-FI COMMAND CENTER V14.0.181
+FI COMMAND CENTER V14.0.183
+
+SHIP READINESS
+Estimated dates use FI completion plus 3 packing days or 5 for Regera and Celestiq. Pending kit or options verification makes dates conditional. A reported shortage or critical hold overrides the estimate. Confirm shipment separately.
+
+SIGNAL TOWER
+The alias fills the available display width with or without a priority.
 
 OPTIONS AND SHIP KIT CENTERS
 Fixed checklist header alignment and enlarged the checkbox click areas.
@@ -18,7 +24,7 @@ Clearing an earlier step clears dependent steps. Mark excluded lines Not Require
 Messages and checklist changes save with the tool through its existing save path.
 The Archive filter shows shipped and archived tools for the selected quarter.
 Print a tracking sheet or rack label from a tool's detail page.
-The patch goes over V14.0.180. Extract it into the existing site root, preserving folders.
+The patch goes over V14.0.182. Extract it into the existing site root, preserving folders.
 Back up the existing site and data before updating. Refresh the page after publishing.
 
 Ship Countdown shows FI handoff deadlines based on the packing window and FI target. Centered Live Operations headings and removed inset gaps in quarter progress fills.
@@ -273,4 +279,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.181 after reloading.
+Keep existing assets and confirm V14.0.183 after reloading.

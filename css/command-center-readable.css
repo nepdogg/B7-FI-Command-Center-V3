@@ -691,3 +691,17 @@ html body #app#app#app#app .tracker-lines .tracker-check input{margin:0!importan
  html body #app#app#app#app .tracker-lines tr>.opt-control{display:none!important}
  html body #app#app#app#app .tracker-lines thead tr>th{font-size:8pt!important;overflow-wrap:anywhere!important}
 }
+
+/* Reserve one more badge row from the photo area. */
+html body #app#app#app#app .cc58-information .cc55-tool-details:has(.cc-ship-ready){
+ grid-template-rows:auto repeat(4,var(--identity-badge-height,27px))!important;
+}
+html body #app#app#app#app .cc58-information .cc57-photo>.cc57-tool-image{
+ object-fit:contain!important;object-position:center top!important;margin-top:0!important;padding-top:0!important;align-self:start!important;
+}
+html body #app#app#app#app .cc58-information .cc55-tool-details>:is(.cc-ship-ready,.cc-carry-badge){
+ grid-column:1/-1!important;grid-row:auto!important;visibility:visible!important;display:grid!important;
+}
+html body #app#app#app#app .cc58-information .cc55-tool-details>.cc-ship-ready>strong{
+ white-space:normal!important;line-height:1.05!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
