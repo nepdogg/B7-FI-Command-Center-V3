@@ -1,10 +1,10 @@
-FI COMMAND CENTER V14.0.186
+FI COMMAND CENTER V14.0.187
 
 PRESENTATION
 Tool Card uses the Live Operations section order. Hybrid retains the carousel and displays the current readiness and carryover badges.
 
 SIGNAL TOWER
-Update Command Center > Signal Tower Lighting > Priority / Alias Brightness. Preview 25-200%, then Save on this browser. 100% restores the original silver glow.
+Update Command Center > Signal Tower Lighting > Priority / Alias Brightness. Preview 5-100%, then Save on this browser. 50% restores the original silver glow.
 Silver illumination on black for the alias and priority. Status colors are unchanged.
 
 SHIP READINESS
@@ -286,4 +286,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.186 after reloading.
+Keep existing assets and confirm V14.0.187 after reloading.
