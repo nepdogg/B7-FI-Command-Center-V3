@@ -791,3 +791,32 @@ html body #app#app#app#app#app#app .cc59-badges .c11-badges.b761-badge-grid>.b76
  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.04!important;
 }
 html body #app#app#app#app#app#app .cc59-badges .c11-badges.b761-badge-grid>.b761-uniform-badge:is(.c11-wafer-badge,.equipment-badge) {grid-column:1/-1!important}
+
+/* The whole image remains visible; match the studio background at the edges. */
+html body #app#app#app#app#app#app#app :is(.cc57-tool-image,.b139-mini-photo img,.mini-tool-image img,.v1210-photo-image img,.tool-photo-preview img,.tool-specific-photo-preview img,.opt-line img[alt="Tool photo"]){
+  object-fit:contain!important;object-position:center!important;background:#fff!important;padding:0!important;margin:0!important;box-sizing:border-box!important;
+}
+html body #app#app#app#app#app#app#app :is(.cc57-tool-image,.b139-mini-photo img,.mini-tool-image img,.v1210-photo-image img){
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:100%!important;
+}
+html body #app#app#app#app#app#app#app :is(.b139-mini-photo,.mini-tool-image,.v1210-photo-image){background:#fff!important;padding:0!important}
+html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] .cc55-tool-details{--identity-badge-height:var(--photo-row-height)!important}
+html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] .cc57-photo{grid-template-rows:minmax(0,1fr) var(--photo-row-height)!important}
+html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] :is(.b133-priority-alias>button,.c11-id-badge,.b783-date-badge,.c11-reduced){
+  height:var(--photo-row-height)!important;min-height:0!important;max-height:var(--photo-row-height)!important;grid-template-rows:38% minmax(0,1fr)!important;
+}
+html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body) {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:safe center!important;
+  box-sizing:border-box!important;min-width:0!important;min-height:0!important;padding:5px 7px!important;gap:3px!important;text-align:center!important;overflow:hidden!important;
+}
+html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body)>.live-ship-outlook{display:contents!important}
+html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body)>:not(.live-ship-outlook),html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body)>.live-ship-outlook>*{
+  flex:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none!important;
+  padding:0!important;margin:0!important;line-height:1.08!important;white-space:normal!important;text-wrap:balance!important;overflow-wrap:anywhere!important;text-align:center!important;overflow:visible!important;
+}
+html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body)>:empty{display:none!important}
+html body #app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{
+  width:clamp(17px,2.9vh,34px)!important;height:auto!important;aspect-ratio:1!important;max-height:96%!important;padding:0!important;
+}
+html body #app#app#app#app#app#app#app .live-packing-step.done .live-packing-checkbox{background:#080808!important;border:2px solid #080808!important;color:#fff!important}
+html body #app#app#app#app#app#app#app .live-packing-step.done .live-packing-checkbox svg{display:block!important;width:100%!important;height:100%!important;min-height:0!important}
