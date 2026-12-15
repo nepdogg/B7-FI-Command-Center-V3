@@ -1,4 +1,4 @@
-FI COMMAND CENTER V14.0.187
+FI COMMAND CENTER V14.0.188
 
 PRESENTATION
 Tool Card uses the Live Operations section order. Hybrid retains the carousel and displays the current readiness and carryover badges.
@@ -286,4 +286,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.187 after reloading.
+Keep existing assets and confirm V14.0.188 after reloading.

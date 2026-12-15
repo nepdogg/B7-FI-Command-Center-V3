@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 import webbrowser
 
-VERSION = '14.0.187'
+VERSION = '14.0.188'
 ROOT = Path(__file__).resolve().parent
 URL = 'http://localhost:5500/'
 REQUIRED = ('index.html', 'css/command-center.css', 'css/command-center-readable.css',
