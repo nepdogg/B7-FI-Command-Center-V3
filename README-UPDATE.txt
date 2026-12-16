@@ -1,4 +1,6 @@
-FI COMMAND CENTER V14.0.189
+FI COMMAND CENTER V14.0.190
+
+Fixed photo frames, right-aligned quarter thumbnails, tower glass and badge selections.
 
 Tool photos, fitted FI and shipping messages, and bold handoff check marks.
 
@@ -288,4 +290,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.189 after reloading.
+Keep existing assets and confirm V14.0.190 after reloading.

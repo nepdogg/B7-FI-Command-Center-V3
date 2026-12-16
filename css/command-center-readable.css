@@ -800,11 +800,6 @@ html body #app#app#app#app#app#app#app :is(.cc57-tool-image,.b139-mini-photo img
   width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:100%!important;
 }
 html body #app#app#app#app#app#app#app :is(.b139-mini-photo,.mini-tool-image,.v1210-photo-image){background:#fff!important;padding:0!important}
-html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] .cc55-tool-details{--identity-badge-height:var(--photo-row-height)!important}
-html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] .cc57-photo{grid-template-rows:minmax(0,1fr) var(--photo-row-height)!important}
-html body #app#app#app#app#app#app#app .cc73-information-body[data-photo-fit] :is(.b133-priority-alias>button,.c11-id-badge,.b783-date-badge,.c11-reduced){
-  height:var(--photo-row-height)!important;min-height:0!important;max-height:var(--photo-row-height)!important;grid-template-rows:38% minmax(0,1fr)!important;
-}
 html body #app#app#app#app#app#app#app .cc135-live-layout :is(.ship>.cc54-countdown,.live-cycle-card>.live-metric-body) {
   display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:safe center!important;
   box-sizing:border-box!important;min-width:0!important;min-height:0!important;padding:5px 7px!important;gap:3px!important;text-align:center!important;overflow:hidden!important;
@@ -820,3 +815,18 @@ html body #app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox
 }
 html body #app#app#app#app#app#app#app .live-packing-step.done .live-packing-checkbox{background:#080808!important;border:2px solid #080808!important;color:#fff!important}
 html body #app#app#app#app#app#app#app .live-packing-step.done .live-packing-checkbox svg{display:block!important;width:100%!important;height:100%!important;min-height:0!important}
+
+/* Thumbnail rows grow from the right within the space left by the tool name. */
+html body #app#app#app#app#app#app#app .family-cell.name:has(.family-tool-fleet){column-gap:clamp(14px,1.2vw,28px)!important}
+html body #app#app#app#app#app#app#app .family-cell.name>.family-tool-fleet{
+ grid-column:2!important;height:auto!important;max-height:none!important;display:flex!important;flex-flow:row-reverse wrap!important;justify-content:flex-start!important;
+ direction:ltr!important;align-content:center!important;justify-self:stretch!important;
+ width:100%!important;box-sizing:border-box!important;gap:4px!important;padding:0!important;
+}
+html body #app#app#app#app#app#app#app .family-cell.name>.family-tool-fleet>.mini-tool-photo{max-width:100%!important;min-width:0!important;flex-shrink:1!important}
+html body #app#app#app#app#app#app#app .cc57-photo{min-width:0!important;min-height:0!important;grid-template-columns:minmax(0,1fr)!important}
+html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #app#app#app#app#app#app#app .b139-mini-photo img{
+ contain:size!important;display:block!important;min-width:0!important;min-height:0!important;
+ width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+}
+html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
