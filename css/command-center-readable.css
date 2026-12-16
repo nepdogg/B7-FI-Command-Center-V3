@@ -830,3 +830,36 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
  width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
+
+/* V14.0.192. Size rows to their photos. Keep the navigation outside the overflow area. */
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll>.family-matrix{height:auto!important;min-height:62px!important;max-height:none!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-matrix :is(.family-cell,.reveal-btn){font-size:14px!important;height:auto!important;align-self:stretch!important;border-radius:5px!important;border-color:#aaa!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-cell.name{padding:3px 10px!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master button.mini-tool-photo{width:100px!important;flex:0 1 100px!important;height:54px!important;min-height:54px!important;max-height:54px!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .mini-tool-photo>.mini-tool-alias{font:900 11px/18px Arial,sans-serif!important;height:18px!important;flex:0 0 18px!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-progress .track{height:46px!important;min-height:0!important;max-height:46px!important;align-self:center!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master :is(.bar-value,.bar-value>span,.family-progress .track>span){color:white!important;text-shadow:-1px 0 #111,1px 0 #111,0 -1px #111,0 1px #111!important}
+html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-progress .track>span{font-size:14px!important}
+/* The mark fits its own silver cell at any scale, including five-step plans. */
+html body #app#app#app#app#app#app#app#app .live-packing-step{container-type:size!important}
+html body #app#app#app#app#app#app#app#app .live-packing-step>b{font-size:min(11cqi,15cqh,13px)!important}
+html body #app#app#app#app#app#app#app#app .live-packing-step .plan187 small{font-size:min(11cqi,14cqh,13px)!important}
+html body #app#app#app#app#app#app#app#app .live-packing-step .plan187 strong{font-size:min(19cqi,23cqh,21px)!important}
+html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-check-cell{container-type:size!important;display:grid!important;place-items:center!important;grid-template:100% / 100%!important}
+html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
+html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
+
+/* V14.0.192. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
+html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
+ display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
+ transform:translate(-50%,-52%) rotate(-8deg)!important;width:auto!important;height:auto!important;
+ color:#ff244f!important;-webkit-text-fill-color:#ff244f!important;-webkit-text-stroke:0.035em #ff244f!important;
+ font:1000 min(142cqh,108cqw)/.7 Arial,sans-serif!important;letter-spacing:0!important;
+ text-shadow:0 0 3px #000,0 0 8px #000!important;z-index:30!important;pointer-events:none!important;
+}
+html body #app#app#app#app .quarter-summary-master .family-tool-x::before,
+html body #app#app#app#app .quarter-summary-master .family-tool-x::after{display:none!important;content:none!important}

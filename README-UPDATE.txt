@@ -1,4 +1,8 @@
-FI COMMAND CENTER V14.0.190
+FI COMMAND CENTER V14.0.192
+
+Quarter Summary navigation, report access and bold shipped marks. Verify Tools is on the quarter tools page.
+
+Cross-quarter active work, quarter close accounting, presentation rows and packing checks.
 
 Fixed photo frames, right-aligned quarter thumbnails, tower glass and badge selections.
 
@@ -290,4 +294,4 @@ START-COMMAND-CENTER.bat from the new folder.
 
 GITHUB PAGES
 Replace index.html, css/command-center.css and js/command-center.js together.
-Keep existing assets and confirm V14.0.190 after reloading.
+Keep existing assets and confirm V14.0.192 after reloading.
