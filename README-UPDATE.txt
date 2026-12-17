@@ -1,4 +1,4 @@
-FI COMMAND CENTER V15.0.1
+FI COMMAND CENTER V15.0.2
 Extract into a new folder or apply the update over V15.0.0. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.

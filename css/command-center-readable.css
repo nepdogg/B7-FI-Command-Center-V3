@@ -831,7 +831,7 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
 
-/* V15.0.1. Size rows to their photos. Keep the navigation outside the overflow area. */
+/* V15.0.2. Size rows to their photos. Keep the navigation outside the overflow area. */
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
@@ -852,7 +852,7 @@ html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-chec
 html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
 html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
 
-/* V15.0.1. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+/* V15.0.2. Use the Shipping Center glyph instead of the thin diagonal overlays. */
 html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
 html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
  display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
