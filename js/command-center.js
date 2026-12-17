@@ -63,7 +63,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.2', BUILD='20261214-V15.0.2-SILVER';
+const VERSION='15.0.3', BUILD='20261214-V15.0.3-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -387,7 +387,7 @@ function canonicalToolStatus(value){
   const raw=String(value??'').trim();
   const key=raw.toLowerCase().replace(/[\s_/-]+/g,' ').trim();
   const statuses={
-    opi:'OPI',oi:'OI','waiting for fi':'OI','waiting fi':'OI',fi:'FI','in fi':'FI','fi testing':'FI',
+    opi:'OPI',oi:'OI','not in fi':'OI','waiting for fi':'OI','waiting fi':'OI',fi:'FI','in fi':'FI','fi testing':'FI',
     engineering:'Engineering','powered down':'Powered Down',packing:'Packing',
     'packing and shipping':'Packing','packing shipping':'Packing',shipped:'Shipped',
     archive:'Archived',archived:'Archived'
@@ -1323,6 +1323,7 @@ function dailyVisualTargets(template){
  mark('[data-quick-field="currentLeadTask"]','fi','leadtask');
  mark('[data-quick-field="currentChecklist"]','system-intelligence','check');
  mark('[data-quick-field="microSchedule"]','system-intelligence','micro');
+ mark('[data-quick-field="toolStatus"]','system-intelligence','status');
  mark('[data-quick-field="shipDate"]','system-intelligence','ship');
  mark('[data-quick-field="sourceWorkflow"]','workflow','source-required');
  mark('[data-quick-field="strWorkflow"]','workflow','str-required');
@@ -2043,13 +2044,28 @@ function saveIndicatorUpdate(id,key){let i=state.tools.findIndex(x=>String(x.id)
 function setIndicatorState(t,key,v){t.indicatorStates=t.indicatorStates||{};if(key==='optionsTesting')t.indicatorStates.testingManual=v==='Need to Complete Options Testing'&&badgeChoice(t,key)!==v;t.keyTests=t.keyTests||{};if(key==='driver'){t.driver=document.querySelector('#indicator-driver')?.value||'Unassigned';return}if(key==='reduced'){t.reducedProcess=v==='Reduced Process';t.process=t.reducedProcess?'Reduced Process':'Full Process';return}if(key==='source'){t.sourceRequired=document.querySelector('#indicator-source-required')?.value||'TBD';t.sourceStatus=document.querySelector('#indicator-source-status')?.value||'Not Started';return}if(key==='str'){t.strRequired=document.querySelector('#indicator-str-required')?.value||'TBD';t.strStatus=document.querySelector('#indicator-str-status')?.value||'Not Started';return}if(key==='ironman'){t.keyTests.ironman=v||'Not Run';return}if(key==='sccCleanup'){t.keyTests.sccCleanup=v||'Not Started';return}if(key==='backup'){t.keyTests.backup=v||'Not Started';return}if(key==='avData'){t.keyTests.avData=v||'Not Run';return}if(key==='ctd'){t.ctdStatus=v;return}if(key==='ccl'){t.cclStatus=v;return}let map={options:'options',shipKit:'shipKit',postmag:'postmag',opk:'opk',optionsTesting:'completeOptions',thermalRack:'thermalRack',laser:'laser',wwc:'wwcType',imc:'imcConfig',poweredDown:'poweredDown',shipMeeting:'shipMeeting',calChips:'calChips',systemWafers:'systemWafers',ncClose:'ncBadge',loader:'loader',eqChecklists:'eqChecklists',chiller:'chiller',optionFiles:'optionFiles',externalCables:'externalCables',pod:'pod'};if(map[key])t.indicatorStates[map[key]]=v}
 function toolDataHealth(t){let missing=[];if(!String(t.id||'').trim())missing.push('UTID');if(!String(t.codename||'').trim())missing.push('Tool Type');if(!String(t.model||'').trim())missing.push('Model');if(!String(t.customer||'').trim())missing.push('Customer');if(!String(t.salesOrder||'').trim())missing.push('Sales Order');if(!String(t.driver||'').trim()||/^unassigned$/i.test(String(t.driver)))missing.push('Driver');return {missing,complete:missing.length===0}}
 function toolStatusButton(t){let h=toolDataHealth(t);return `<button class="utc-edit-tool-bar utc-edit-tool-bar-bottom direct-editable ${h.complete?'data-complete':'data-missing'}" type="button" data-open-tool="${esc(t.id)}" title="${h.complete?'Required tool data complete':esc(h.missing.join(', ')+' missing')} — open tool editor"><span>UPDATE TOOL STATUS</span><b>›</b></button>`}
+function status153Label(value,menu=false){
+ const status=canonicalToolStatus(value);
+ if(status==='OI'||status==='OPI')return menu?'NOT IN FI ('+status+')':'NOT IN FI';
+ return String(status||'NOT SET').toUpperCase();
+}
+function processStatusRow(t,compact=false,interactive=true){
+ const id=esc(t.id),status=toolRecordStatus(t);
+ const cell=(label,value,attributes)=> {
+   const tag=interactive?'button':'div';
+   const head=compact?'span':'small';
+   return `<${tag} class="${compact?'compact-tool-badge':'c11-id-badge b761-uniform-badge'}" ${interactive?'type="button" '+attributes:''} title="${esc(label)} — ${esc(value)}${interactive?' · Click to update':''}"><${head}>${esc(label)}</${head}><strong>${esc(value)}</strong></${tag}>`;
+ };
+ return `<div class="fi-process-status${compact?' cc47-mini-process':''}">${cell(customBadgeLabel('reduced','FI PROCESS'),t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS',`data-direct-indicator="reduced" data-indicator-tool="${id}"`)}${cell('TOOL STATUS',status153Label(status),`data-quick-field="toolStatus" data-quick-tool="${id}"`)}</div>`;
+}
+
 function quickCardFieldModal(id,key){
   let t=state.tools.find(x=>String(x.id)===String(id));if(!t)return;
   let title='',body='';
   const strictSelect=(label,value,values,inputId='quick-field-value')=>`<div class="field"><label>${esc(label)}</label><select id="${inputId}">${[...new Set(values)].map(v=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(v)}</option>`).join('')}</select><small class="field-choice-hint">Choose a value from the pull-down menu.</small></div>`;
   const hybridQuick=(label,value,values,inputId='quick-field-value')=>hybridField(label,inputId,value,[...new Set(values)]);
   if(key==='shipDate'){title='SHIP DATE';body=`<div class="field"><label>SHIP DATE</label><input id="quick-field-value" type="date" value="${esc(t.shipDate||'')}"></div>`}
-  else if(key==='toolStatus'){title='CURRENT SYSTEM STATUS';body=strictSelect(title,t.toolStatus,['OPI','OI','FI','Engineering','Powered Down','Packing','Shipped'])}
+  else if(key==='toolStatus'){title='TOOL STATUS';body=intelligenceSelect(title,'quick-field-value',STATUS.filter(v=>v!=='Archived').map(v=>[v,status153Label(v,true)]),toolRecordStatus(t))}
   else if(key==='currentChecklist'){title='CURRENT FI CHECKLIST';body=strictSelect(title,t.currentChecklist,routeFor(t).map(x=>x[0]))}
   else if(key==='microSchedule'){title='CURRENT MICRO SCHEDULE';body=strictSelect(title,t.microSchedule,routeFor(t).map(x=>x[0]))}
   else if(key==='currentLeadTask'){title='CURRENT LEAD / ADMIN TASK';body=strictSelect(title,t.currentLeadTask||'', ['',...LEAD_TASKS])}
@@ -2068,7 +2084,17 @@ function quickCardFieldModal(id,key){
 function saveQuickCardField(id,key){
   let i=state.tools.findIndex(x=>String(x.id)===String(id));if(i<0)return;let t=state.tools[i],v=document.querySelector('#quick-field-value')?.value??'';
   if(key==='shipDate')t.shipDate=v;
-  else if(key==='toolStatus'){setToolStatus(t,v||t.toolStatus);applyRules(t)}
+  else if(key==='toolStatus'){
+    if(!STATUS.includes(v)||v==='Archived'||t.toolStatus==='Archived')return;
+    if(v===t.toolStatus){closeModal();return}
+    const updated=mergeIntelligenceInputs(t,{...t,toolStatus:v});
+    state.tools[i]=normalizeTool(updated);
+    if(!saveState('TOOL STATUS UPDATED · '+t.id+' · '+status153Label(v,true))){state.tools[i]=t;return}
+    if(route.center==='operations'&&['live','hybrid'].includes(route.sub)){
+      const at=carouselTools().findIndex(x=>String(x.id)===String(id));if(at>=0)liveIndex=at;
+    }
+    closeModal();render();if(presentationActive)requestAnimationFrame(()=>requestAnimationFrame(fitPresentation));return
+  }
   else if(key==='currentChecklist')t.currentChecklist=v||t.currentChecklist;
   else if(key==='microSchedule')t.microSchedule=v||t.microSchedule;
   else if(key==='currentLeadTask')applyLeadBaseline(t,v);
@@ -2360,7 +2386,7 @@ function toolIntelligenceSection(t){
   return `<div class="subsection tool-intelligence-inputs"><h3>SYSTEM INTELLIGENCE</h3>
     <div class="form-grid tool-intelligence-identity">
       ${hybridField('Tool Type','tf-code',t.codename,[...FAMILIES,...state.tools.map(x=>x.codename)])}
-      ${intelligenceSelect('Tool Status','tf-status',statuses.map(status=>[status,status]),t.toolStatus)}
+      ${intelligenceSelect('Tool Status','tf-status',statuses.map(status=>[status,status153Label(status,true)]),t.toolStatus)}
       ${field('Ship Date','tf-ship',t.shipDate,'date')}
     </div>
     <div class="form-grid tool-intelligence-checklists">
@@ -2547,7 +2573,7 @@ function intelligenceEditorView(){
     <div class="panel-head"><h2>UPDATE SYSTEM INTELLIGENCE · ${esc(t.id)}</h2><span class="state-chip">${esc(t.codename)} · ${esc(t.model||'—')}</span></div>
     <div class="subsection"><h3>TOOL STATUS &amp; SHIP COMMITMENT</h3><div class="form-grid intelligence-fields">
       ${intelligenceSelect('Tool Type','ie-type',types.map(type=>[type,type]),t.codename)}
-      ${intelligenceSelect('Tool Status','ie-status',statuses.map(status=>[status,status]),t.toolStatus)}
+      ${intelligenceSelect('Tool Status','ie-status',statuses.map(status=>[status,status153Label(status,true)]),t.toolStatus)}
       ${field('Ship Date','ie-ship',t.shipDate,'date')}
     </div></div>
     <div class="subsection"><h3>FI / MICRO SCHEDULE</h3><div class="form-grid intelligence-checklists">
@@ -3020,7 +3046,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
           <button type="button" class="c11-id-badge b761-uniform-badge ${!t.shipDate?'missing':''}" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" title="SHIP DATE — click to update" ${towerLayout?'':'style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"'}><small ${towerLayout?'':'style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;"'}>SHIP DATE</small><strong ${towerLayout?'':'style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;"'}>${esc(t.shipDate?fmtDate(t.shipDate):'NO SHIP DATE')}</strong></button>
         </div>
         ${fiDateBadgeRow(t,towerLayout)}
-        <button type="button" class="c11-reduced ${t.reducedProcess?'active':''}" data-direct-indicator="reduced" data-indicator-tool="${esc(t.id)}">${towerLayout?`<span>${esc(customBadgeLabel('reduced','FI PROCESS'))}</span><strong>`:''}${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}${towerLayout?'</strong>':''}</button>
+        ${processStatusRow(t)}
         ${towerLayout?readinessRows(t):carry?`<div class="c11-carry">⚠ QUARTER CARRYOVER — SHIP ASAP ⚠</div>`:`<div class="c11-carry c11-carry-placeholder" aria-hidden="true"></div>`}
         ${towerLayout?`</div></div>${sectionUpdate('UPDATE TOOL STATUS',`data-tool="${toolId}"`)}</div>${rearranged?liveCycleCard(t,cyc,target):latestStatusCard}`:`${badgesPanel}${updateButton}`}
       </section>
@@ -3241,7 +3267,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.2 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.3 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3309,7 +3335,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150002" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150003" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -3331,7 +3357,7 @@ function b1217CompactCard(t,{showUpdate=true,hybrid=false}={}){
     <div class="b139-mini-head"><div class="compact-tool-badge"><span>${esc(customBadgeLabel('priority','PRIORITY'))}</span><strong>#${esc(p.rank||t.priority||'—')}</strong></div><div class="compact-tool-badge"><span>${esc(customBadgeLabel('alias','ALIAS'))}</span><strong>${esc(String(t.alias||'NO ALIAS').toUpperCase())}</strong></div></div>
     <div class="b1312-mini-media"><div class="b139-mini-photo"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div>
     <div class="b139-mini-info">${fields.map(([label,value],index)=>`<div class="compact-tool-badge" title="${esc(label)} — ${esc(value||'—')}"><span>${esc(customBadgeLabel(fieldKeys[index],label))}</span><strong>${esc(String(value||'—'))}</strong></div>`).join('')}</div>
-    <div class="cc47-mini-process compact-tool-badge"><span>${esc(customBadgeLabel('reduced','FI PROCESS'))}</span><strong>${t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS'}</strong></div>
+    ${processStatusRow(t,true,showUpdate)}
     ${hybrid?readinessRows(t,true):`<div class="cc47-mini-carry">${isCarryoverTool(t)?'⚠ QUARTER CARRYOVER — SHIP ASAP ⚠':''}</div>`}
     </div>
     ${showUpdate?`<button type="button" class="fleet-compact-update" data-tool="${esc(t.id)}" aria-label="Update tool status for ${esc(t.id)}">UPDATE TOOL STATUS →</button>`:''}
@@ -4804,7 +4830,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.2 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.3 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5678,7 +5704,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.2':label+' · V15.0.2';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.3':label+' · V15.0.3';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
