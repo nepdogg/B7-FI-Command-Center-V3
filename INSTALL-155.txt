@@ -1,0 +1,1 @@
+Stop the server. Extract these files beside START-COMMAND-CENTER.bat in V15.0.4. Run APPLY-UPDATE.bat once, then start as usual. Python 3 is required. Original files are backed up in the installation directory.
