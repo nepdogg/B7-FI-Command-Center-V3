@@ -831,7 +831,7 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
 
-/* V14.0.192. Size rows to their photos. Keep the navigation outside the overflow area. */
+/* V15.0.0. Size rows to their photos. Keep the navigation outside the overflow area. */
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
@@ -852,7 +852,7 @@ html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-chec
 html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
 html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
 
-/* V14.0.192. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+/* V15.0.0. Use the Shipping Center glyph instead of the thin diagonal overlays. */
 html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
 html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
  display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
@@ -863,3 +863,15 @@ html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool
 }
 html body #app#app#app#app .quarter-summary-master .family-tool-x::before,
 html body #app#app#app#app .quarter-summary-master .family-tool-x::after{display:none!important;content:none!important}
+
+html body #stickyShell#stickyShell #fi-buildings{display:flex!important;align-items:center;justify-content:center;gap:clamp(3px,.4vw,10px);min-width:0;width:100%;font:900 clamp(11px,1.25vw,26px)/1 Arial,sans-serif;color:white}
+html body #stickyShell#stickyShell #fi-buildings button,.fi-start button,.b5setup button{border:2px solid #aaa!important;border-radius:6px;background:linear-gradient(#262626,#040404)!important;color:white!important;font:inherit!important;padding:.36em .7em!important;cursor:pointer}
+html body #stickyShell#stickyShell #fi-buildings button[aria-pressed=true],.fi-start button:first-child,.b5setup #b5save{background:linear-gradient(#fff,#bcbcbc)!important;color:#070707!important;-webkit-text-fill-color:#070707!important;text-shadow:none!important}
+#fi-buildings small{font-size:.7em;white-space:nowrap}
+#fi-buildings button:hover,.b5setup button:hover,.fi-start button:hover{outline:1px solid white}
+.fi-start{height:100%;display:grid;align-content:center;text-align:center;gap:14px;padding:3vw;background:linear-gradient(#181818,#050505);color:#fff;border:2px solid #bbb;border-radius:10px}
+.fi-start h2{font:900 clamp(22px,2.3vw,48px) Arial;color:#fff}
+.b5setup{display:grid;gap:14px;padding:18px;max-width:1050px;margin:auto}
+.b5setup label{display:grid;gap:6px}
+.b5setup :is(input,select,textarea){width:100%;background:#111;color:white;border:1px solid #aaa;padding:10px}
+.b5setup textarea{height:190px!important;max-height:none!important}
