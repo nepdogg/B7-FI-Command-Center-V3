@@ -831,7 +831,7 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
 
-/* V15.0.3. Size rows to their photos. Keep the navigation outside the overflow area. */
+/* V15.0.4. Size rows to their photos. Keep the navigation outside the overflow area. */
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
@@ -852,7 +852,7 @@ html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-chec
 html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
 html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
 
-/* V15.0.3. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+/* V15.0.4. Use the Shipping Center glyph instead of the thin diagonal overlays. */
 html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
 html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
  display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
@@ -894,3 +894,46 @@ html body #app#app#app#app#app#app#app#app .fi-process-status>*>:first-child{bac
 html body #app#app#app#app#app#app#app#app .fi-process-status>*>strong{background:linear-gradient(#161616,#050505)!important;color:white!important;-webkit-text-fill-color:white!important;font-size:min(8cqw,40cqh,21px)!important}
 html body #app#app#app#app#app#app#app#app .fi-process-status>button{cursor:pointer!important}
 html body #app#app#app#app#app#app#app#app .fi-process-status>button:is(:hover,:focus-visible){outline:2px solid white!important;outline-offset:-2px!important}
+/* Live and presentation use the same column order and tracks. */
+html body #app#app#app#app#app#app#app#app#app#app .modern154{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"overview progress operations" "overall overall overall"!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.c11-column{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important;min-height:0!important;align-self:stretch!important;gap:6px!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.c11-identity-column{grid-area:overview!important;grid-template-rows:16% minmax(0,1fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.c11-progress-column{grid-area:progress!important;grid-template-rows:minmax(0,24fr) minmax(0,33fr) minmax(0,23fr) minmax(0,20fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.c11-status-column{grid-area:operations!important;grid-template-rows:minmax(0,1fr) 17%!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.live-unified-intelligence{grid-area:overall!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154>.c11-column>*{grid-column:1!important;grid-row:auto!important;min-height:0!important;min-width:0!important;max-height:none!important;height:100%!important;box-sizing:border-box!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .cc73-information-body{grid-template-rows:minmax(0,1fr) auto!important;overflow:hidden!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-tool-progress>.live-fi-comparison-body{grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;min-height:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-tool-progress .live-fi-metric{display:grid!important;grid-template-rows:minmax(0,40fr) minmax(0,20fr) minmax(0,40fr)!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;max-height:none!important;height:100%!important;box-sizing:border-box!important;padding:1px 6px!important;gap:0!important;container-type:size!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-fi-metric-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;white-space:nowrap!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-fi-metric-heading>*{font-size:min(3.6cqw,30cqh)!important;line-height:1!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-fi-metric small{display:block!important;align-self:center!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;font-size:min(3cqw,27cqh)!important;line-height:1.1!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-fi-metric .live-fi-track{min-height:0!important;height:100%!important;box-sizing:border-box!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .cycle154 .live-fi-track>i{background:var(--cycle154)!important;opacity:1!important;filter:none!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .cycle154 small{color:var(--cycle154)!important;-webkit-text-fill-color:var(--cycle154)!important}
+html body #app#app#app#app#app#app#app#app#app#app .layout154{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0;font-weight:900}
+html body #app#app#app#app#app#app#app#app#app#app #layout154{width:auto!important;max-width:100%;font-weight:900}
+html body #app#app#app#app#app#app#app#app#app#app .signal154{display:grid!important;grid-template-rows:minmax(0,36fr) minmax(0,64fr)!important;grid-template-columns:minmax(0,1fr)!important;background:linear-gradient(110deg,#555,#fff 10%,#737373 25%,#ddd 42%,#aaa 65%,#eee 88%,#555)!important;gap:3px!important;border-radius:10px!important;border:1px solid #999!important;padding:5px!important;box-sizing:border-box!important;overflow:hidden!important;width:100%!important;height:100%!important;min-height:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .signal154>div{position:relative;overflow:hidden;background:#080808;border:2px solid #252525;border-radius:6px;box-shadow:0 1px 1px #fff9;min-height:0}
+html body #app#app#app#app#app#app#app#app#app#app .signal154 svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;max-height:none!important;fill:white}
+html body #app#app#app#app#app#app#app#app#app#app .plate154 svg{filter:brightness(var(--alias-gain,1)) drop-shadow(0 0 3px #fff9)}
+html body #app#app#app#app#app#app#app#app#app#app .lens154:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0003,transparent 45%,#fff3),repeating-linear-gradient(55deg,#fff2 0 3px,transparent 3px 10px),repeating-linear-gradient(-55deg,#0001 0 3px,transparent 3px 10px),var(--lamp154);box-shadow:inset 0 0 15px #0009;filter:brightness(clamp(.25,var(--b7-light-brightness,1),1.45));opacity:calc(.68 + .32 * var(--b7-light-glow,.8))}
+html body #app#app#app#app#app#app#app#app#app#app .lens154 text{paint-order:stroke fill;stroke:black;stroke-linejoin:round;stroke-width:calc(var(--cc147-message-glow,2) * 3px)}
+html body #app#app#app#app#app#app#app#app#app#app .signal154:is([data-tone=unknown],[data-tone=yellow],[data-tone=cyan]) .lens154 text{fill:#070707;stroke:#fff9;stroke-width:2px}
+html body #app#app#app#app#app#app#app#app#app#app .signal154[data-tone=off] .lens154:before,html[data-b7-lamps=off] body #app#app#app#app#app#app#app#app#app#app .lens154:before{display:none}
+html body #app#app#app#app#app#app#app#app#app#app .signal154[data-tone=off] .lens154 svg{filter:brightness(var(--power-gain,1)) drop-shadow(0 0 3px #fff9)}
+html[data-b7-lamps=off] body #app#app#app#app#app#app#app#app#app#app .signal154 .lens154 text{fill:#eee;stroke:none}
+@media(prefers-reduced-motion:no-preference){
+html[data-b7-lamps=pulse] body #app#app#app#app#app#app#app#app#app#app .lens154:before{animation:glow154 var(--b7-light-duration,1.5s) ease-in-out infinite}
+html[data-b7-lamps=pulse][data-b7-pattern=double] body #app#app#app#app#app#app#app#app#app#app .lens154:before{animation-name:double154}}
+@keyframes glow154{50%{opacity:.58}}
+@keyframes double154{15%,45%{opacity:.55}30%,60%{opacity:1}}
+html body #app#app#app#app#app#app#app#app#app#app .cc144-lighting-tower:has(.signal154){height:auto!important;aspect-ratio:3.4!important;width:100%!important;align-self:start!important}
+html body #app#app#app#app#app#app#app#app#app#app .cc144-lighting-layout:has(.signal154){grid-template-columns:minmax(0,32%) minmax(0,1fr)!important}
+@container cc-workspace (max-width:900px){
+html body:not(.presentation-mode) #app#app#app#app#app#app#app#app#app#app .modern154{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"overview" "progress" "operations" "overall"!important;grid-template-rows:auto!important}}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .live-fi-metric-heading>strong{font-variant-numeric:tabular-nums!important}
+html body #app#app#app#app#app#app#app#app#app#app .modern154 .cycle154:focus-visible{outline:2px solid white!important;outline-offset:-2px}
+html body #app#app#app#app#app#app#app#app#app#app .signal154 svg text{font-family:"Arial Black",Arial,sans-serif!important;font-weight:900!important;letter-spacing:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .signal154 .plate154 text{font-size:94px!important;fill:white!important}
+html body #app#app#app#app#app#app#app#app#app#app .signal154 .lens154 text{font-size:101px!important}
