@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.10
-Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8 or V15.0.9. Stop the old server first.
+FI COMMAND CENTER V15.0.11
+Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8, V15.0.9 or V15.0.10. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -16,3 +16,11 @@ V15.0.9 — Tool cards and System Intelligence
 Lead notes move below Tool Information. The horizontal signal opens tool status. Edit handoff and power down dates in Update Tool Status. The FI Cycle Time bar shows handoff. Select Remaining Activities for dated steps and handoffs. EST dates use calendar days, evenly spaced FI steps, the configured cycle target (otherwise 25 days), and 3 packing days or 5 for Regera/Celestiq. PLAN dates are scheduled, TBD dates are unavailable. Forecasts do not overwrite tool data.
 
 V15.0.10 — The signal tower replaces duplicate priority and alias badges. Select the horizontal tower's rank to edit priority or the alias to open the tool editor. Lead Notes has more space. Completed packing tiles are silver throughout.
+
+V15.0.11 — Live Operations and verification
+Back up the installation and export your records before upgrading. Close the old server. Extract the update over the existing files or unzip the full version to a new folder. Keep the same browser profile and server address.
+
+Select System Assessment to review exceptions. Use Update System Intelligence to enter recorded dates and handoffs. Use Verify Tools in All Tools for the fleet check. A shipped tool can have 100% operational progress with outstanding record checks. Shipped status alone no longer supplies dates or completes handoff tiles. Review older dates that earlier releases may have filled in automatically. Historical records are not rewritten by this update.
+FI cycle measures calendar days from FI handoff to power down. Packing runs from power down to confirmed shipment. Early or late compares the actual date to the current scheduled ship date. Missing information stays unknown. Final micro schedule and lead/admin percentages reflect the last recorded values.
+Tool Badges counts applicable tasks with completion states, including verified options and ship kits. It excludes equipment configuration, tracking summaries and not-required items. Silver indicates completed, gray indicates progress, muted means not required and a white outline calls for review. The counter does not change operational progress. Latest System Status shows the author and time for new status text changes when available.
+Administration Center > Master Catalogs holds separate Options and Ship Kit lists per browser, dataset and building. Copy from Excel as tab-separated Part Number, Description, Quantity and optional Tool Type. Use text formatting for leading zeros. Separate multiple types or models with commas. All applies to every tool. Save List replaces that master list only. Keep your spreadsheet as a backup. The picker also includes previously entered items. Select visible master items selects the filtered master entries before you review quantities and add them. No company parts are preloaded.
