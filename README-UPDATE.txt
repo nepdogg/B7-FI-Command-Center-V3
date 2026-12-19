@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.8
-Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6 or V15.0.7. Stop the old server first.
+FI COMMAND CENTER V15.0.9
+Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7 or V15.0.8. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -12,3 +12,5 @@ V15.0.8 — Options and Ship Kit
 Open a tool and click Select from catalog. Search by part number or description, check multiple items, adjust quantities and click Add selected. In Update Command Center, use Save Updates to commit the draft.
 Items from existing tools appear automatically with quantity 1. To preload more, open Load a list from Excel. Paste part number, description and optional quantity in adjacent columns, or paste a single column of descriptions. Use text format for leading zeros. Save to catalog, then select items. Matching part numbers update catalog defaults only.
 Imported lists are local to this browser, building, dataset and tracker. Keep the spreadsheet for other PCs. Clearing browser data removes imported lists. Adding items uses normal tracker saving.
+V15.0.9 — Tool cards and System Intelligence
+Lead notes move below Tool Information. The horizontal signal opens tool status. Edit handoff and power down dates in Update Tool Status. The FI Cycle Time bar shows handoff. Select Remaining Activities for dated steps and handoffs. EST dates use calendar days, evenly spaced FI steps, the configured cycle target (otherwise 25 days), and 3 packing days or 5 for Regera/Celestiq. PLAN dates are scheduled, TBD dates are unavailable. Forecasts do not overwrite tool data.
