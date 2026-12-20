@@ -39803,6 +39803,6 @@ html body:not(.presentation-mode):not(.screenshot-mode)[data-center=operations][
   filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 calc(8px * var(--alias-gain,1)) #c0c0c0) brightness(var(--alias-gain,1));
 }
 
-/* V15.0.17: standard tool photography only. */
+/* V15.0.18: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
