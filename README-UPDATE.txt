@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.18
-Apply the update over V15.0.17 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.19
+Apply the update over V15.0.18 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -49,3 +49,6 @@ Gray indicates pending or active. Black with a white check mark indicates comple
 
 V15.0.18 — Sequential overall progress
 Entering FI checks FI Handoff. Reaching Power Down or Packing checks the first three milestones. Packing remains active until all applicable handoffs are complete. Shipped checks all five. Earlier checks can be inferred from the tool stage. Dates, individual handoffs and the weighted percentage remain unchanged. System Assessment still flags missing records.
+
+V15.0.19 — Live Operations and Tool Card presentation
+Latest System Status matches the height of Lead Notes / Reminders and uses the Status Center entry format. Its heading retains the timestamp. Click the section to edit. Long entries scroll within the section. Ship Countdown and FI Tool Progress share the extra space.
