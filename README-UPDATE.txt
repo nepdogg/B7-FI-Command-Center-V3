@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.19
-Apply the update over V15.0.18 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.20
+Apply the update over V15.0.19 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -52,3 +52,7 @@ Entering FI checks FI Handoff. Reaching Power Down or Packing checks the first t
 
 V15.0.19 — Live Operations and Tool Card presentation
 Latest System Status matches the height of Lead Notes / Reminders and uses the Status Center entry format. Its heading retains the timestamp. Click the section to edit. Long entries scroll within the section. Ship Countdown and FI Tool Progress share the extra space.
+
+V15.0.20 — Banner alignment, progress fill and tool badges
+Full-width single-row banners follow the three card columns. Choose Silver or Match Signal Tower beside the layout selectors in Administration. This preference is saved in this browser.
+FACTD has independent storage. Power-down records remain in the tool workflow. Postmag is automatic except for Vanquish and Zephyr. CCL is for Intel and Cal Chips for Regera and Celestiq. Save customer or type changes before editing newly applicable badges.
