@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.13', BUILD='20261214-V15.0.13-SILVER';
+const VERSION='15.0.14', BUILD='20261214-V15.0.14-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -657,7 +657,7 @@ function deriveToolState(t){
   const open=openToolNcs(t),critical=open.find(isCriticalToolNc);
   const outlook=toolShipOutlook(t);
   const breakdown=workload?automaticPriorityScore(t,open):{score:0,urgency:0,nc:0,schedule:0,duration:0};
-  const signal=b1217Signal(t);
+  const signal=phaseSignal14(t);
   let severity='normal';
   if(workload){
     if(critical){
@@ -1321,6 +1321,8 @@ function dailyVisualDraft(card){
  return preview;
 }
 function dailyVisualTargets(template){
+ template.querySelectorAll('.cc59-badges').forEach(el=>el.classList.remove('viewACTIVE','viewPENDING'));
+ template.querySelectorAll('.badges14 button').forEach(el=>el.textContent='EDIT BADGES');
  const mark=(selector,section,field='')=>template.querySelectorAll(selector).forEach(el=>{
    el.dataset.visualEditSection=section;if(field)el.dataset.visualEditField=field;
  });
@@ -2637,7 +2639,7 @@ window.addEventListener('storage',e=>{if(e.key===teamKey157)applyTeam157(e.newVa
 let initialTeam157;try{initialTeam157=teamStore157.getItem(teamKey157)}catch(e){}
 applyTeam157(initialTeam157);
 
-function adminView(){return `${teamPanel157()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#b7-admin-presentation">📺 PRESENTATION MODE</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty">0 TOOL TEST</button><button class="btn" data-dataset="one">1 TOOL TEST</button><button class="btn" data-dataset="nine">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallFiWeight??50)}"></div><div class="field"><label>Overall Progress · Packing/Shipping Weight</label><input id="brain-overall-packing" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallPackingWeight??30)}"></div></div><p class="helper"><b>OVERALL TOOL PROGRESS</b> is calculated automatically by the Brain from FI, Lead/Admin and Packing/Shipping. Recommended weights: 50 / 20 / 30.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
+function adminView(){return `${teamPanel157()}${badgeSettings14()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#b7-admin-presentation">📺 PRESENTATION MODE</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty">0 TOOL TEST</button><button class="btn" data-dataset="one">1 TOOL TEST</button><button class="btn" data-dataset="nine">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallFiWeight??50)}"></div><div class="field"><label>Overall Progress · Packing/Shipping Weight</label><input id="brain-overall-packing" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallPackingWeight??30)}"></div></div><p class="helper"><b>OVERALL TOOL PROGRESS</b> is calculated automatically by the Brain from FI, Lead/Admin and Packing/Shipping. Recommended weights: 50 / 20 / 30.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
 function toolValidationIssues(t){
   let issues=[],req=(label,val)=>{if(val===undefined||val===null||String(val).trim()===''||String(val).trim()==='TBD'||String(val).trim()==='Not Set')issues.push(label)};
   req('UTID / Serial',t.id);req('Code Name',t.codename);req('Model',t.model);req('Ship Quarter',t.quarter);req('Tool Status',t.toolStatus);
@@ -2946,6 +2948,13 @@ function summary11(t){
 function review11(t,o){
  const s=lifecycle11(t);
  const tasks=s.done?[]:o.tasks.slice();
+ if(!s.done){
+  if(s.start&&s.plan&&s.start>s.plan)s.issues.push('FI handoff after scheduled shipment');
+  if(!s.packing&&!s.power&&s.pending.length<s.all)s.issues.push('Verify handoffs recorded before packing');
+  if(o.shipDate14&&t.quarter&&calendarQuarter(dateOnly(o.shipDate14))!==t.quarter)s.issues.push('Review forecast quarter · '+calendarQuarter(dateOnly(o.shipDate14)));
+  if(!t.driver||/^unassigned$/i.test(t.driver))s.issues.push('Assign driver');
+  if(!t.statusStamp11?.at)s.issues.push('Confirm latest status update');
+ }
  for(const x of s.issues)if(!tasks.some(([name])=>name.toLowerCase()===x.toLowerCase()))tasks.push([x,'REVIEW']);
  const base=s.done?(s.actual?'SHIPPED · '+s.result:'SHIPMENT RECORDED'):o.assessment;
  const assessment=base+(s.issues.length?' • '+s.issues[0]+(s.issues.length>1?' + '+(s.issues.length-1)+' MORE':''):'');
@@ -2958,12 +2967,11 @@ function note11(t,value){
 }
 function heading12(t){
  const stamp=t.statusStamp11,d=new Date(stamp?.at||'');
- const text=Number.isFinite(d.getTime())?d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'TIME UNKNOWN';
+ const text=Number.isFinite(d.getTime())?d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'—';
  return `<span class="label heading12"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${esc(text)}</small></span>`
 }
 function cc44DailySystemStatus(t){
- const records=[ [t.id,t.cleanroom,t.model,t.codename,t.customer].filter(Boolean).join(' · '),checklistLabel(t,t.currentChecklist),
- [t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS','LAMP '+(Number(t.lamp)||0)+' HRS',t.lampState==='OFF'?'LAMP OFF':'',t.sw?'SW '+t.sw:''].filter(Boolean).join(' · '),
+ const records=[
  ...String(t.latestStatus||'NO LATEST STATUS ENTERED').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>'– '+x.replace(/^[-–•]\s*/,'')),
  ...openToolNcs(t).flatMap(n=>[toolNcLabel(n)+' · '+(n.state||'OPEN')+' · '+(n.description||''),n.poa?'POA · '+n.poa:'']).filter(Boolean)];
  return `<div class="status11">${records.map(line=>'<div>'+esc(line)+'</div>').join('')}</div>`
@@ -2982,6 +2990,25 @@ function mark11(t,k){
  if(!finish11[k])return 'info';
  if(finish11[k].includes(v))return 'done';
  return v===Object.keys(badgeRules[k])[0]?'pending':'active'
+}
+const modes14=['ALL','ACTIVE','PENDING'];
+function badgeMode14(){
+ const m=localStorage.getItem('fi.badges.view14');
+ return modes14.includes(m)?m:'ALL'
+}
+function badgeSettings14(){
+ return `<section class="panel"><h2>TOOL BADGE DISPLAY</h2><label>LIVE OPERATIONS AND PRESENTATION <select id="badgeFilter14">${modes14.map(m=>option(m,m+' BADGES',badgeMode14())).join('')}</select></label><p>ACTIVE hides not-applicable badges. PENDING shows unfinished tracked tasks. Select the count on a tool card to cycle views.</p></section>`
+}
+document.addEventListener('change',e=>{if(e.target.id==='badgeFilter14'&&modes14.includes(e.target.value))localStorage.setItem('fi.badges.view14',e.target.value)});
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('[data-cycle14]'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ localStorage.setItem('fi.badges.view14',modes14[(modes14.indexOf(badgeMode14())+1)%3]);
+ render()
+},true);
+function badgeHeading14(t){
+ const mode=badgeMode14();
+ return `<h3 class="cc55-title badges14"><span ${edit13("badges",t.id,"tool badges")}>TOOL BADGES</span><button type="button" data-cycle14 title="Change badge view · All / Active / Pending">${mode==='ALL'?'':mode+' · '}${esc(badgeTitle11(t).split(' · ')[1])} ▾</button></h3>`
 }
 function badgeTitle11(t){
  if(!fiPhaseActive(t))return 'TOOL BADGES · PRE-FI';
@@ -3105,7 +3132,7 @@ function livePackingCard(t) {
   const milestones=[['subsystems','SUBSYSTEMS'],['cables','CABLE KIT'],['accessories','ACCESSORIES'],['mat','MST INSTALL'],['is','IS']].filter(([k])=>required.has(k));
   const buttons = milestones.map(([key,label]) => {
     const applicable=required.has(key);
-    const date=plan.dates[key], weekday=date?dateOnly(date).toLocaleDateString('en-US',{weekday:'long'}).toUpperCase():'';
+    const actual=shippingPlanDate(completed[key]),date=actual||plan.dates[key], weekday=date?dateOnly(date).toLocaleDateString('en-US',{weekday:'long'}).toUpperCase():'';
     const when=date?date.slice(5).replace('-','/'):'TBD';
     const done=applicable&&!!completed[key];
     const checked=done?'true':'false';
@@ -3117,10 +3144,10 @@ function livePackingCard(t) {
       `data-handoffs="${esc(t.id)}" data-handoff-step="${key}"`;
     const title=!applicable?'MST applies to Regera and Celestiq':shipped?'Shipment recorded':done?
       'Completed '+(completed[key]||'')+' — click to undo':'Click to '+(active?'mark complete':'open packing milestones');
-    return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" aria-checked="${checked}" aria-label="${esc(label+' · '+weekday+' '+when+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(label)}</b><span class="plan187"><small>${weekday||"PLAN"}</small><strong>${when}</strong></span><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
+    return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" aria-checked="${checked}" aria-label="${esc(label+' · '+weekday+' '+when+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(label)}</b><span class="plan187"><small>${actual?"ACTUAL":weekday||"PLAN"}</small><strong>${when}</strong></span><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
   }).join('');
   return `<section class="c11-progress-row live-packing-card" aria-label="Packing and shipping">
-    <div class="c11-progress-head" ${edit13("packing",t.id,"PACKING / SHIPPING")}><b>PACKING / SHIPPING</b></div>
+    <div class="c11-progress-head" ${edit13("packing",t.id,"PACKING / SHIPPING")}><b>PACKING / SHIPPING · ${milestones.filter(([k])=>completed[k]).length} OF ${milestones.length} COMPLETE</b></div>
     <div class="cc54-meter-well live-packing-body"><div class="live-packing-steps" style="--steps:${milestones.length}">${buttons}</div></div>
   </section>`;
 }
@@ -3229,21 +3256,26 @@ function outlook159(t){
   if(verify.length)messages.push('VERIFY '+verify.join(' + '));
   if(!messages.length)messages.push('CHECK REMAINING ACTIVITIES')
  }
- return {power:display(power),ship:display(ship),next:completed?'FI COMPLETE':next&&(waiting||idx>=0)?next[0]+' · '+display(nextStart):'TBD',
+ return {shipDate14:ship,power:display(power),ship:display(ship),next:completed?'FI COMPLETE':next&&(waiting||idx>=0)?next[0]+' · '+display(nextStart):'TBD',
  powerTitle:actual?'POWERED DOWN':packed||done?'POWER DOWN RECORD':'ESTIMATED POWER DOWN',shipTitle:done?'ACTUAL SHIP DATE':'BEST ESTIMATED SHIP DATE',
  tasks,assessment:messages.join('  •  ')};
 }
-function liveOverallProgress(t,signal){
- const progress=overallToolProgress(t),o=outlook159(t),r=review11(t,o);
+function liveOverallProgress(t,signal,wide=false){
+ const o=outlook159(t),r=review11(t,o);
  const view='data-tasks159="'+esc(t.id)+'"',edit='data-intelligence-edit="'+esc(t.id)+'"';
- const tile=(label,value,attrs=edit,extra='')=>`<button type="button" class="fact159" ${attrs} title="${esc([label,value,extra].filter(Boolean).join(' · '))}"><span>${esc(label)}</span><strong>${esc(value)}${extra?'<small>'+esc(extra)+'</small>':''}</strong></button>`;
+ const tile=(label,value,attrs=edit,extra='')=>`<button type="button" class="fact159" ${attrs} title="${esc([label,value,extra].filter(Boolean).join(' · '))}"><span>${esc(label)}</span><strong>${esc(value)}${extra?extra.split('\n').map(line=>'<small>'+esc(line)+'</small>').join(''):''}</strong></button>`;
  const waiting=['OI','OPI'].includes(toolRecordStatus(t)),next=r.pending[0],count=r.tasks.length;
  const due=next?shippingPlan(t).dates[next[0]]:'';
  const messages=o.assessment.split('  •  ');
  const alert=messages.find(x=>/CRITICAL NC|ENGINEERING HOLD/.test(x));
- const info=alert||r.issues[0]||(r.done?'SHIPMENT COMPLETE':messages[0]);
- const assessment=tile('SYSTEM ASSESSMENT',info,view,count?count+(count===1?' OPEN ITEM':' OPEN ITEMS')+' · VIEW →':'ALL COMPLETE');
- const forecast=tile('COMPLETION FORECAST',r.power?'DOWN · '+fmtDate(r.power):r.packing?'DOWN DATE NEEDED':'EST. DOWN · '+o.power,edit,'EST. SHIP · '+o.ship);
+ const late=r.plan&&r.plan<today()&&!r.done;
+ const gap=r.plan&&o.shipDate14?dayDiff11(r.plan,o.shipDate14):null;
+ const over=r.start&&!r.power&&!r.packing&&!r.done?actualCycleDays(t)-(cycleAverageDays(t)||25):0;
+ const status=r.done?(count?'SHIPMENT RECORDED':'SHIPMENT COMPLETE'):alert||(late?'BEHIND SCHEDULE':(signal||b1217Signal(t)).text);
+ const variance=gap==null?'':gap===0?'FORECAST ON PLAN':'FORECAST '+Math.abs(gap)+(Math.abs(gap)===1?' DAY':' DAYS')+(gap>0?' LATE':' EARLY');
+ const detail=r.done?[r.issues[0]]:[over>0?over+(over===1?' DAY':' DAYS')+' OVER FI TARGET':'',variance||r.issues[0]||messages.find(x=>x!==status)];
+ const assessment=tile('SYSTEM ASSESSMENT',status,view,[...detail,count?count+(count===1?' OPEN ITEM':' OPEN ITEMS')+' · VIEW →':'ALL COMPLETE'].filter(Boolean).join('\n'));
+ const forecast=tile('COMPLETION FORECAST',r.power?'ACTUAL POWER DOWN':'EST. POWER DOWN',edit,[r.power?fmtDate(r.power):r.packing?'RECORD NEEDED':o.power,'EST. SHIP',o.ship].join('\n'));
  let milestone;
  if(r.packing||r.power){
   milestone=tile('NEXT MILESTONE',next?next[1]:'CONFIRM SHIPMENT',next?'data-handoffs="'+esc(t.id)+'"':edit,next?(due?'PLAN · '+fmtDate(due):'DATE TBD'):'EST. · '+o.ship);
@@ -3252,7 +3284,8 @@ function liveOverallProgress(t,signal){
  else if(o.next==='FI COMPLETE')milestone=tile('NEXT MILESTONE','POWER DOWN',edit,'EST. · '+o.power);
  else{
   const [step,date]=o.next.split(' · ');
-  milestone=tile('NEXT MILESTONE',step==='TBD'?'CONFIRM FI CHECKLIST':step,edit,date&&date!=='TBD'?'EST. START · '+date:'START DATE TBD')
+  const name=routeFor(t).find(row=>row[0]===step)?.[1];
+  milestone=tile('NEXT MILESTONE',step==='TBD'?'CONFIRM FI CHECKLIST':step,edit,[name,date&&date!=='TBD'?'EST. START · '+date:'START DATE TBD'].filter(Boolean).join('\n'))
  }
  const panels=r.done?[assessment,
   tile('ACTUAL DURATION','FI · '+r.cycle,edit,'PACKING · '+r.pack),
@@ -3262,7 +3295,7 @@ function liveOverallProgress(t,signal){
     <div class="c11-progress-head" ${edit13("intel",t.id,"SYSTEM INTELLIGENCE")}><b>SYSTEM INTELLIGENCE</b></div>
     <div class="cc54-meter-well live-overall-body">
       <div class="facts159">${panels.join('')}</div>
-      <div class="live-overall-track" style="--cc146-progress:${Math.max(0,Math.min(100,Number(progress.pct)||0))}%" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.pct}"><span class="live-overall-progress-label">OVERALL PROGRESS · ${progress.pct}%</span></div>
+      ${wide?"":progress14(t)}
     </div>
   </section>`;
 }
@@ -3360,8 +3393,12 @@ function v11ToolCard(towerLayout=false,previewTool=null){
   const photoBadges=`<div class="b133-priority-alias"><button type="button" class="b133-priority-badge" data-direct-priority="${esc(t.id)}" title="Update priority">${towerLayout?badgeFace({state:priorityValue},customBadgeLabel('priority','PRIORITY')):`${esc(priorityValue)} PRIORITY`}</button><button type="button" class="b133-alias-badge" data-tool="${esc(t.id)}" title="Open tool to edit alias">${towerLayout?badgeFace({state:aliasValue},customBadgeLabel('alias','ALIAS')):esc(aliasValue)}</button></div>`;
   const towerSignal=towerLayout?b1217Signal(t):null;
   const outlook=countdownOutlook(t);
+  if(towerLayout&&outlook.label==='OVERDUE'){
+    outlook.label='SHIP PLAN AT RISK';
+    if(outlook.reason==='Shipment has not been recorded.')outlook.reason='';
+  }
   const plannedPowerOff=towerLayout&&outlook.level!=='shipped'?shippingPlan(t).dates.plannedPowerDown:'';
-  const shipCountdownCard=towerLayout&&fiSummaryStatus(t)==="Shipped"?summary11(t):`<div class="c11-status-card ship ${outlook.level==='risk'?'critical':outlook.level==='unknown'?'warning':outlook.level==='shipped'?'complete':'normal'} clickable" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" role="button" tabindex="0"><span class="label">${towerLayout?'SHIP COUNTDOWN':esc(alias)+' TOOL SHIP COUNTDOWN'}</span>${towerLayout?'<div class="cc54-well cc54-countdown">':''}<strong class="c11-hero">${esc(outlook?.headline||count.big||'NO SHIP DATE')}</strong><span class="sub">${esc(outlook?.date??(count.small||'SET MANUFACTURING SHIP DATE'))}</span>${plannedPowerOff?`<span class="live-planned-power-off">${fi200Started(t)?'POWER OFF PLAN':'POWER OFF BY'} ${esc(fmtDate(plannedPowerOff))}</span>`:''}${towerLayout?`<div class="live-ship-outlook" data-outlook="${outlook.level}" title="${esc(outlook.reason)}"><b>${esc(outlook.label)}</b><small>${esc(outlook.reason)}</small></div></div>`:''}</div>`;
+  const shipCountdownCard=towerLayout&&fiSummaryStatus(t)==="Shipped"?summary11(t):`<div class="c11-status-card ship ${outlook.level==='risk'?'critical':outlook.level==='unknown'?'warning':outlook.level==='shipped'?'complete':'normal'} clickable" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" role="button" tabindex="0"><span class="label">${towerLayout?'SHIP COUNTDOWN':esc(alias)+' TOOL SHIP COUNTDOWN'}</span>${towerLayout?'<div class="cc54-well cc54-countdown">':''}<strong class="c11-hero">${esc(outlook?.headline||count.big||'NO SHIP DATE')}</strong><span class="sub">${esc(outlook?.date??(count.small||'SET MANUFACTURING SHIP DATE'))}</span>${plannedPowerOff?`<span class="live-planned-power-off">${fi200Started(t)?'POWER OFF PLAN':'POWER OFF BY'} ${esc(fmtDate(plannedPowerOff))}</span>`:''}${towerLayout?`<div class="live-ship-outlook" data-outlook="${outlook.level}" title="${esc(outlook.reason)}"><b>${esc(outlook.label)}</b>${outlook.reason?`<small>${esc(outlook.reason)}</small>`:""}</div></div>`:''}</div>`;
   const nextActionCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan"><span class="label">${towerLayout?'NEXT ACTION':esc(alias)+' NEXT SYSTEM TASKS'}</span>${towerLayout?'<div class="cc54-well cc54-action"><span class="cc54-icon" aria-hidden="true">→</span>':''}<div class="c11-tasks">${tasks.length?tasks.slice(0,5).map((x,i)=>`<div class="c11-task"><i>${i+1}</i><span>${esc(x.text)}</span></div>`).join(''):'<div class="c11-task"><i>✓</i><span>NO OPEN SYSTEM TASKS</span></div>'}</div>${towerLayout?'</div>':''}</div>`;
   const workflowBadges=towerLayout?[
     ['CA SOURCE','sourceWorkflow',source],['STR','strWorkflow',str]
@@ -3380,13 +3417,13 @@ function v11ToolCard(towerLayout=false,previewTool=null){
   const modern=layout!=='classic',wide=layout==='single'||layout==='stacked';
   const rearranged=towerLayout;
   const statusColumn=`<section class="c11-column c11-status-column">
-        ${towerLayout?`<div class="cc55-card cc59-badges cc78-editable-card"><h3 class="cc55-title" ${edit13("badges",t.id,"tool badges")}>${badgeTitle11(t)}</h3>${badgesPanel}</div>`:shipCountdownCard+nextActionCard}
+        ${towerLayout?`<div class="cc55-card cc59-badges cc78-editable-card view${badgeMode14()}">${badgeHeading14(t)}${badgesPanel}</div>`:shipCountdownCard+nextActionCard}
         ${towerLayout?(rearranged?packingRow:leadNotesCard):latestStatusCard+leadNotesCard}
         ${towerLayout?'':c11OverallProgressCard(alias,t,fi,lead,packing)}
       </section>`;
   return `<section class="c11-tool-card cc41-live-card ${towerLayout?'cc53-live cc58-live cc74-live cc135-live-layout':''}" data-universal-tool-card="${esc(t.id)}">
     <div class="c11-card-grid b1224-universal-grid ${towerLayout?modern?'cc53-grid modern154'+(wide?' wide155'+(layout==='stacked'?' stack155':''):''):'cc53-grid':'b1226-three-column'}">
-      ${wide?horizontalSignal(t,null,layout):''}
+      ${wide?horizontalSignal(t,null,layout)+progress14(t):''}
       ${towerLayout&&!modern?`<section class="cc75-signal-column live-signal-tower" aria-label="Signal Tower"><h3 class="cc74-tower-heading">SIGNAL TOWER</h3><div class="cc77-signal-inset"><div class="cc57-tower-media">${b1224Tower(t,false,true)}</div></div></section>`:''}
       <section class="c11-column c11-identity-column">
         ${modern&&!wide?horizontalSignal(t):''}
@@ -3424,7 +3461,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
         ${c11ProgressRow(`${alias} STR PROGRESS`,str.pct,str.tone,str.sub,t,'strWorkflow',str.label,towerLayout)}
         ${packingRow}`}
       </section>
-      ${towerLayout?statusColumn+liveOverallProgress(t,towerSignal):''}
+      ${towerLayout?statusColumn+liveOverallProgress(t,towerSignal,wide):''}
     </div>
   </section>`;
 }
@@ -3534,7 +3571,33 @@ function packingWindow(t){
   return {days:plan.days,ship,start:planned<standard?planned:standard,today:dateOnly(today()),plan,standard};
 }
 
+function progress14(t){
+ const p=overallToolProgress(t),r=lifecycle11(t),pct=p.pct;
+ const stages=[
+  ['FI HANDOFF',!!r.start,false],
+  ['FI TESTING',p.fi===100,t.toolStatus==='FI'],
+  ['POWER DOWN',!!r.power,t.toolStatus==='Powered Down'],
+  ['PACKING',!r.pending.length,t.toolStatus==='Packing'],
+  ['SHIPPED',r.done,false]
+ ];
+ const markers=stages.map(([name,done,active])=>`<span title="${name} · ${done?'COMPLETE':active?'IN PROGRESS':'NOT CONFIRMED'}">${done?'✓':active?'●':'○'} ${name}</span>`).join('');
+ const summary='FI '+p.fi+'% · PACKING '+p.packing+'% · WEIGHTS '+p.weights.fi+' / '+p.weights.packing;
+ return `<div class="meter14" title="${esc(summary)}" style="--fill14:${pct}%"><div class="value14" role="progressbar" aria-label="Overall progress" aria-valuetext="${esc(pct+'% · '+summary)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">OVERALL PROGRESS · ${pct}%</div><div class="steps14">${markers}</div></div>`
+}
 function b1217Signal(t){
+ const base=phaseSignal14(t);
+ if(t.toolStatus!=='FI'||base.tone==='off'||base.tone==='purple')return base;
+ if(base.tone==='red')return {...base,text:openToolNcs(t).some(n=>/^escalated$/i.test(n.state||n.status))?'ESCALATION':'CRITICAL'};
+ const plan=shippingPlanDate(t.shipDate);
+ if(plan&&plan<today())return {tone:'red',text:'BEHIND SCHEDULE',reason:'Scheduled ship date passed.'};
+ if(base.tone==='yellow')return base;
+ const check=toolShipOutlook(t),o=outlook159(t);
+ if(!plan||!t.currentChecklist||check.level==='risk'||o.shipDate14&&o.shipDate14>plan||o.ship==='TBD'||actualCycleDays(t)>(cycleAverageDays(t)||25))
+  return {tone:'yellow',text:'ATTENTION',reason:!plan?'Ship date missing':o.assessment};
+ if(check.label==='AHEAD OF SHIP PLAN'&&o.shipDate14<plan)return {tone:'cyan',text:'AHEAD OF SCHEDULE',reason:o.assessment};
+ return base
+}
+function phaseSignal14(t){
   const phase=String(t.toolStatus||'').toLowerCase();
   if(phase==='shipped'||(phase==='archived'&&fiSummaryStatus(t)==='Shipped'))return {tone:'purple',text:'SHIPPED',reason:'Shipment is recorded.'};
   if(phase==='archived')return {tone:'unknown',text:'ARCHIVED',reason:'The tool is archived.'};
@@ -3624,7 +3687,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.13 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.14 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3692,7 +3755,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150013" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150014" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -4910,7 +4973,7 @@ document.addEventListener('click',e=>{
 },true);
 
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#modal:not(.hidden)'))e.stopPropagation();},true);
-const PRESENTATION_INTERACTIVE='[data-edit13],[data-intelligence-edit],[data-tasks159],[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-packing-toggle],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
+const PRESENTATION_INTERACTIVE='[data-cycle14],[data-edit13],[data-intelligence-edit],[data-tasks159],[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-packing-toggle],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
 document.addEventListener('click',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 function handlePresentationExitClick(event){
@@ -5178,7 +5241,7 @@ function fitTitles13(){
  for(const el of nodes){
   const w=el.clientWidth,h=el.clientHeight;
   if(!w||!h)continue;
-  const parts=el.matches('.heading12')?[el.firstElementChild,el.lastElementChild]:[el.querySelector('b')||el];
+  const parts=el.matches('.heading12,.badges14')&&el.childElementCount===2?[el.firstElementChild,el.lastElementChild]:[el.querySelector('b')||el];
   const paint=n=>parts.forEach((part,i)=>part?.style.setProperty('font-size',(n*(i?0.78:1))+'px','important'));
   let low=5,high=Math.floor(h*0.84);
   const range=document.createRange(),scale=el.getBoundingClientRect().width/el.offsetWidth||1;
@@ -5310,7 +5373,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.13 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.14 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6217,7 +6280,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.13':label+' · V15.0.13';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.14':label+' · V15.0.14';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

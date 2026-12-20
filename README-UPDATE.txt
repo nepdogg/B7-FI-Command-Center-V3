@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.13
-Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8, V15.0.9, V15.0.10, V15.0.11 or V15.0.12. Stop the old server first.
+FI COMMAND CENTER V15.0.14
+Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8, V15.0.9, V15.0.10, V15.0.11, V15.0.12 or V15.0.13. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -31,3 +31,9 @@ The status header uses the recorded update time in your local time zone. Hover o
 
 V15.0.13 — Direct editing
 Select a section heading to edit. The photo opens the tool editor. The status and notes panels open their own editors. Use System Assessment for the dated list and the System Intelligence heading for its editor. Update Command Center remains in the top navigation.
+
+V15.0.14 — Overall progress and forecasts
+Use Single or Stacked wide banners in Live Operations and presentation for the top meter. Classic and compact tower arrangements retain progress below the columns.
+The bar still uses the configured FI and packing weights. A check indicates a recorded milestone, a solid circle an active phase and an open circle an unconfirmed milestone. Missing FI handoff and power-down dates remain unconfirmed even after shipment. Hover over the bar for its breakdown.
+System Assessment opens remaining activities and date checks. Forecasts are estimates. They do not change scheduled dates, quarters or priorities.
+Administration Center > Tool Badge Display selects All, Active or Pending. The badge count cycles views. The Tool Badges title still opens editing.
