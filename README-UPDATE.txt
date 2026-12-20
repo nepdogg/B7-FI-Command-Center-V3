@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.21
-Apply the update over V15.0.20 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.22
+Apply the update over V15.0.21 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -59,3 +59,6 @@ FACTD has independent storage. Power-down records remain in the tool workflow. P
 
 V15.0.21 — Recessed horizontal signal tower
 Brushed metal housing, illuminated nameplate and textured signal lens. Priority and alias remain separately clickable. Removed redundant borders from the controls and overall meter. No changes to progress calculations.
+
+V15.0.22 — Steel and glass signal tower
+The horizontal banner uses a shared steel housing and a dynamically illuminated lens. Preserve the assets folder when installing. Priority, alias, tool status and Administration lighting controls remain live.

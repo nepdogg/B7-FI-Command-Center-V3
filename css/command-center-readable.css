@@ -1192,7 +1192,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:nth-child(2) strong small:first-child:not(:last-child){font-size:min(3.6cqw,10.8cqh)!important;max-width:98%!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159>.fact159:first-child strong small{font-size:min(4.1cqw,12cqh)!important}
 
-/* V15.0.21: standard tool photography only. */
+/* V15.0.22: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
 
@@ -1231,7 +1231,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14[style*="--progress20"]::before{background:linear-gradient(#ffffff38,transparent 55%,#0002),var(--progress20)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges button[disabled][data-fixed20]{cursor:default!important;opacity:1!important}
 
-/* V15.0.21 | Shared horizontal lamp assembly. No additional layout tracks. */
+/* V15.0.22 | Shared horizontal lamp assembly. No additional layout tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --lip:linear-gradient(103deg,#26272a,#999b9d 3%,#fafafa 7%,#737577 14%,#353638 24%,#b9babd 43%,#fff 46%,#737478 54%,#313234 72%,#ddd 91%,#555 99%);
  border:0!important;box-shadow:none!important;
@@ -1271,3 +1271,57 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .meter14{border:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{border:none!important;box-shadow:none!important}
+
+/* 15.0.22. The two views of the same unlettered steel casting meet at
+   x=743. Only the live lens is tinted. Keep the original button overlay. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
+ --steel22:url("../assets/tower-steel-22.png");
+ --height22:287.302%;
+ background:#000!important;border-radius:0!important;padding:0!important;
+ gap:0!important;box-shadow:none!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154.single155{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154.single155>.plate154{grid-column:1!important;grid-row:1!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154.single155>.lens154{grid-column:2/4!important;grid-row:1!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>:is(.plate154,.lens154){
+ box-shadow:none!important;border-radius:0!important;background:#000 var(--steel22) var(--x22) 49.788% / var(--width22) var(--height22) no-repeat!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154{--x22:0%;--width22:292.3297%}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.lens154{--x22:100%;--width22:151.9944%}
+/* Reflected light from the honeycomb. Retain brightness, pulse and off state. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.lens154::before{
+ inset:0!important;z-index:0;
+ background:var(--lamp154) var(--steel22) 100% 49.788% / var(--width22) var(--height22) no-repeat!important;
+ background-blend-mode:multiply!important;
+ filter:brightness(calc(3.65 * clamp(.25,var(--b7-light-brightness,1),1.45))) saturate(1.23)!important;
+ clip-path:inset(18% 2.05% 20% 1.6% round 2.4% / 13%);
+ -webkit-mask-image:linear-gradient(transparent 18%,#000 27%,#000 71%,transparent 80%);
+ mask-image:linear-gradient(transparent 18%,#000 27%,#000 71%,transparent 80%);
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154 svg{
+ inset:16% 4% 18% 6%!important;width:90%!important;height:66%!important;
+ filter:brightness(var(--alias-gain,1)) drop-shadow(0 0 2px #fff9) drop-shadow(0 0 6px #fffa)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154 path{stroke:#eee!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.lens154 svg{
+ inset:15% 2% 17%!important;width:96%!important;height:68%!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154:not([data-tone=off]) .lens154 svg{
+ filter:drop-shadow(0 1px 1px #0008) drop-shadow(0 0 4px #fff7)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .lens154 svg text{
+ stroke-width:clamp(.55px,calc(var(--cc147-message-glow,2) * .58px),2px)!important;
+ stroke-opacity:.68!important;
+}
+/* The glass is above the lettering and below the keyboard focus indicator. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>:is(.plate154,.lens154)::after{
+ z-index:3;inset:20% 3% 22% 2%!important;border-radius:3% / 18%!important;
+ background:radial-gradient(ellipse 51% 27% at 50% 2%,#fff4,transparent 100%),
+ linear-gradient(112deg,transparent 12%,#ffffff0e 24%,transparent 36%,transparent 73%,#ffffff0a 86%,transparent)!important;
+ box-shadow:inset 0 -3px 5px #0005!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{inset:20% 4% 22% 6%!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .plate154>button.hit1510{z-index:4!important}
