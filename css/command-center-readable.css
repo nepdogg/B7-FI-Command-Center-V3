@@ -831,7 +831,7 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
 
-/* V15.0.14. Size rows to their photos. Keep the navigation outside the overflow area. */
+/* V15.0.15. Size rows to their photos. Keep the navigation outside the overflow area. */
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
@@ -852,7 +852,7 @@ html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-chec
 html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
 html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
 
-/* V15.0.14. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+/* V15.0.15. Use the Shipping Center glyph instead of the thin diagonal overlays. */
 html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
 html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
  display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
@@ -1162,7 +1162,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--fill14);background:linear-gradient(#aaa,#eee 38%,#ccc 65%,#929292);z-index:-1}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14 span{display:grid!important;place-items:center!important;white-space:nowrap!important;font-family:"Arial Black",Arial,sans-serif!important;font-weight:900!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important;line-height:1!important;text-shadow:0 1px 3px #000,0 0 2px #000!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14{font-size:min(5.4cqw,58cqh)!important;paint-order:stroke fill;-webkit-text-stroke:.075em #050505!important;letter-spacing:.025em!important}
-html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#0009!important;border-top:1px solid #aaa!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#000!important;border-top:1px solid #aaa!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14 span{font-size:min(1.95cqw,21cqh)!important;letter-spacing:.045em}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14 span+span{border-left:1px solid #999}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .live-unified-intelligence>.live-overall-body{grid-template-rows:minmax(0,1fr)!important;gap:0!important;overflow:hidden!important}
