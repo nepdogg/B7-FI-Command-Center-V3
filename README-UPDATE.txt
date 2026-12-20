@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.22
-Apply the update over V15.0.21 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.23
+Apply the update over V15.0.22 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -62,3 +62,6 @@ Brushed metal housing, illuminated nameplate and textured signal lens. Priority 
 
 V15.0.22 — Steel and glass signal tower
 The horizontal banner uses a shared steel housing and a dynamically illuminated lens. Preserve the assets folder when installing. Priority, alias, tool status and Administration lighting controls remain live.
+
+V15.0.23 — System Intelligence
+Single and stacked full-width cards group the signal and gauge under one clickable heading. The lower panels align with the three columns. Active milestones light silver, completed are black and pending are grey. Existing settings and records are preserved.
