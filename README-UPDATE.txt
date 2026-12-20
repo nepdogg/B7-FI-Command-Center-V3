@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.24
-Apply the update over V15.0.23 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.25
+Apply the update over V15.0.24 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -68,3 +68,6 @@ Single and stacked full-width cards group the signal and gauge under one clickab
 
 V15.0.24 — Matching panel frames and a clearer priority display
 The full-width System Intelligence, Tool Information and lower panels share a common rim, title height and inset. The priority and alias window has a dark face without the top highlight. All status and editing logic remains unchanged.
+
+V15.0.25 — Square signal housing and recessed gauge
+Straight metal rails, inset glass and automatic dark text on white lamps. The wide display retains the selected progress fill and has taller milestone windows. No data migration or changes to progress calculations.
