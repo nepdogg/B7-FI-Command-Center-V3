@@ -58,12 +58,25 @@
         result:operation==='sharedAction'?target.dataset.sharedAction:undefined});
     }
   },true);
-  window.addEventListener('error',event=>window.B7Log('APP_ERROR',{result:event.error?.name||'Error'}));
+  const seen12=new Map();
+  function report12(code){
+    const now=Date.now(),prior=seen12.get(code);
+    if(prior&&now-prior.time<60000){prior.count++;return}
+    const record={time:now,count:0};seen12.set(code,record);
+    window.B7Log('APP_ERROR',{result:code});
+    setTimeout(()=>{if(seen12.get(code)===record)seen12.delete(code);if(record.count)window.B7Log('APP_ERROR',{result:code+' · repeated '+record.count+' times in 60s'})},60000)
+  }
+  window.addEventListener('error',event=>{
+    const file=String(event.filename||'').split(/[?#]/)[0].split('/').pop().replace(/[^a-z0-9._-]/gi,'').slice(-60);
+    const type=/ResizeObserver/.test(event.message||'')?'ResizeObserver':event.error?.name||'Error';
+    report12(type+' '+(file||'browser')+' '+(event.lineno||0)+':'+(event.colno||0))
+  });
+  window.addEventListener('unhandledrejection',event=>report12('Promise '+(event.reason?.name||'Error')));
   window.B7Log('APP_START');
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.11', BUILD='20261214-V15.0.11-SILVER';
+const VERSION='15.0.12', BUILD='20261214-V15.0.12-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1219,7 +1232,7 @@ document.addEventListener('click',event=>{
   openQuarterReport();
 },true);
 
-function syncStickyShellHeight(){if(document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode')){document.documentElement.style.setProperty('--sticky-shell-height','0px');return}let sh=document.querySelector('#stickyShell');if(sh)document.documentElement.style.setProperty('--sticky-shell-height',Math.ceil(sh.getBoundingClientRect().height)+'px')}
+
 function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions();balancePageNavigation()}
 function fitSingleLineText(el,minPx=7,maxPx=27){
   if(!el)return;
@@ -2943,13 +2956,17 @@ function note11(t,value){
  t.latestStatus=value;
  t.statusStamp11={at:nowISO(),by:window.B7Shared?.optionsUser?.()||'LOCAL USER'}
 }
+function heading12(t){
+ const stamp=t.statusStamp11,d=new Date(stamp?.at||'');
+ const text=Number.isFinite(d.getTime())?d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'TIME UNKNOWN';
+ return `<span class="label heading12"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${esc(text)}</small></span>`
+}
 function cc44DailySystemStatus(t){
- const stamp=t.statusStamp11;
  const records=[ [t.id,t.cleanroom,t.model,t.codename,t.customer].filter(Boolean).join(' · '),checklistLabel(t,t.currentChecklist),
  [t.reducedProcess?'REDUCED PROCESS':'NORMAL PROCESS','LAMP '+(Number(t.lamp)||0)+' HRS',t.lampState==='OFF'?'LAMP OFF':'',t.sw?'SW '+t.sw:''].filter(Boolean).join(' · '),
  ...String(t.latestStatus||'NO LATEST STATUS ENTERED').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>'– '+x.replace(/^[-–•]\s*/,'')),
  ...openToolNcs(t).flatMap(n=>[toolNcLabel(n)+' · '+(n.state||'OPEN')+' · '+(n.description||''),n.poa?'POA · '+n.poa:'']).filter(Boolean)];
- return `<div class="status11">${records.map(line=>'<div>'+esc(line)+'</div>').join('')}<small>${stamp?.at?'STATUS UPDATED · '+esc(new Date(stamp.at).toLocaleString())+' · '+esc(stamp.by):'STATUS UPDATE TIME UNKNOWN'}</small></div>`
+ return `<div class="status11">${records.map(line=>'<div>'+esc(line)+'</div>').join('')}</div>`
 }
 const finish11={pod:['POD Received','POD Started'],ironman:['Passed'],sccCleanup:['Completed'],backup:['Completed'],ctd:['CTD Approved'],opk:['OPK Installed and Tested'],optionsTesting:['Options Testing Completed'],avData:['Completed & Approved'],ccl:['CCL Approved'],shipMeeting:['Ship Meeting Completed'],calChips:['Cal Chips Replaced'],ncClose:['All NCs Closed'],eqChecklists:['All EQ Checklists Completed'],optionFiles:['DVDs Created']};
 function mark11(t,k){
@@ -3140,7 +3157,7 @@ document.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  const t=state.tools.find(x=>String(x.id)===btn.dataset.tasks159);if(!t)return;
  const o=review11(t,outlook159(t));
- modal(`<h2>${esc(t.id)} · ${o.done?"SHIPMENT RECORD CHECKS":"REMAINING ACTIVITIES"}</h2><div class="tasks159">${o.tasks.map(([name,date])=>`<p><b>${esc(name)}</b><strong>${esc(date)}</strong></p>`).join('')||'ALL COMPLETE'}</div>
+ modal(`<h2>${esc(t.id)} · ${o.done?"SHIPMENT RECORD CHECKS":"REMAINING ACTIVITIES"}</h2><p>${esc(o.done?(o.actual?o.result:"SHIPMENT RECORDED"):outlook159(t).assessment)}</p><div class="tasks159">${o.tasks.map(([name,date])=>`<p><b>${esc(name)}</b><strong>${esc(date)}</strong></p>`).join('')||'ALL COMPLETE'}</div>
  <p>Use Update System Intelligence to correct dates and handoffs. Check Options and Ship Kit in their centers.</p><p>EST uses the FI cycle target (${cycleAverageDays(t)||25} calendar days), equal time per checklist step and ${shippingPlan(t).days} packing days. PLAN shows scheduled handoffs. TBD means a date is unavailable. Estimates do not change the ship plan.</p>`)
 },true);
 function outlook159(t){
@@ -3218,24 +3235,27 @@ function outlook159(t){
 }
 function liveOverallProgress(t,signal){
  const progress=overallToolProgress(t),o=outlook159(t),r=review11(t,o);
- const view='data-tasks159="'+esc(t.id)+'"';
- const tile=(label,value,attrs='')=>`<button type="button" class="fact159" ${attrs} title="${esc(value)}"><span>${esc(label)}</span><strong>${esc(value)}</strong></button>`;
- const edit='data-intelligence-edit="'+esc(t.id)+'"';
- const count=r.tasks.length;
+ const view='data-tasks159="'+esc(t.id)+'"',edit='data-intelligence-edit="'+esc(t.id)+'"';
+ const tile=(label,value,attrs=edit,extra='')=>`<button type="button" class="fact159" ${attrs} title="${esc([label,value,extra].filter(Boolean).join(' · '))}"><span>${esc(label)}</span><strong>${esc(value)}${extra?'<small>'+esc(extra)+'</small>':''}</strong></button>`;
+ const waiting=['OI','OPI'].includes(t.toolStatus),next=r.pending[0],count=r.tasks.length;
+ const due=next?shippingPlan(t).dates[next[0]]:'';
+ const dates=tile('POWER DOWN / SHIP',(r.power?'DOWN · ':'EST. DOWN · ')+(r.power?fmtDate(r.power):r.packing?'RECORD NEEDED':o.power),edit,'EST. SHIP · '+o.ship);
+ const panels=r.done?[
+  tile('ACTUAL DURATION','FI · '+r.cycle,edit,'PACKING · '+r.pack),
+  tile('SCHEDULE PERFORMANCE',r.actual?fmtDate(r.actual):'SHIP DATE REQUIRED',edit,r.actual?r.result:'')
+ ]:[
+  dates,r.packing?tile('NEXT HANDOFF',next?next[1]:'COMPLETE',view,next?(due?fmtDate(due):'DATE TBD'):''):
+  waiting?tile('EXPECTED FI HANDOFF',shippingPlanDate(t.microStart)?fmtDate(t.microStart):'TBD'):tile('NEXT CHECKLIST START',o.next,edit)
+ ];
+ const summary=o.assessment.split('  •  ');
+ const info=r.issues[0]||(r.done?'SHIPMENT RECORDED':summary[0]);
+ const extra=r.packing?'REMAINING HANDOFFS · '+r.pending.length+' OF '+r.all:
+  r.done?'':summary.find(x=>x.toUpperCase()!==info.toUpperCase())||'';
+ panels.push(tile('ASSESSMENT & TASKS · '+(count?count+' OPEN':'ALL COMPLETE')+' →',info,view,extra));
  return `<section class="c11-progress-row b7-section-tone-neutral live-overall-detail live-unified-intelligence" aria-label="System Intelligence">
     <div class="c11-progress-head"><b>SYSTEM INTELLIGENCE</b></div>
     <div class="cc54-meter-well live-overall-body">
-      <div class="facts159">
-      ${r.done?[
-       ['ACTUAL FI CYCLE TIME',r.cycle],['ACTUAL PACKING TIME',r.pack],['ACTUAL SHIP DATE',r.actual?fmtDate(r.actual):'REQUIRED'],['SCHEDULE PERFORMANCE',r.result]
-      ].map(([k,v])=>tile(k,v,edit)).join(''):r.packing?[
-        ['ACTUAL POWER DOWN',r.power?fmtDate(r.power):'REQUIRED'],
-        ['NEXT HANDOFF',r.pending.length?r.pending[0][1]+' · '+fmtDate(shippingPlan(t).dates[r.pending[0][0]]):'COMPLETE'],
-        [o.shipTitle,o.ship],['REMAINING HANDOFFS',r.pending.length+' OF '+r.all+' →']
-      ].map(([k,v],i)=>tile(k,v,i===3?view:edit)).join(''):
-      (['OI','OPI'].includes(t.toolStatus)?tile('EXPECTED FI HANDOFF',shippingPlanDate(t.microStart)?fmtDate(t.microStart):'TBD',edit):tile(o.powerTitle,o.power,edit))+tile('NEXT CHECKLIST START',o.next,edit)+tile(o.shipTitle,o.ship,edit)+tile('REMAINING ACTIVITIES',count?count+' · VIEW DATES →':'ALL COMPLETE',view)}
-      </div>
-      <button type="button" class="assessment159" ${view} title="Review dates and records"><span>SYSTEM ASSESSMENT${r.issues.length?' · '+r.issues.length+' TO REVIEW →':''}</span><strong>${esc(r.assessment)}</strong></button>
+      <div class="facts159">${panels.join('')}</div>
       <div class="live-overall-track" style="--cc146-progress:${Math.max(0,Math.min(100,Number(progress.pct)||0))}%" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.pct}"><span class="live-overall-progress-label">OVERALL PROGRESS · ${progress.pct}%</span></div>
     </div>
     <button type="button" class="c11-update cc78-section-update live-intelligence-update" data-intelligence-edit="${esc(t.id)}">UPDATE SYSTEM INTELLIGENCE →</button>
@@ -3331,7 +3351,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
   const sectionUpdate=(label,fields)=>`<button type="button" class="c11-update cc78-section-update" ${fields}>${label} →</button>`;
   const quickField=key=>`data-quick-field="${key}" data-quick-tool="${toolId}"`;
   const latestStatusCard=towerLayout
-    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card"><span class="label">LATEST SYSTEM STATUS</span><div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
+    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card">${heading12(t)}<div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div>${sectionUpdate('UPDATE LATEST SYSTEM STATUS',quickField('latestStatus'))}</div>`
     : `<div class="c11-status-card cc44-daily-status clickable" ${quickField('latestStatus')} role="button" tabindex="0" aria-label="Update latest daily system status for ${toolId}"><span class="label">${esc(alias)} LATEST SYSTEM STATUS</span>${cc44DailySystemStatus(t)}</div>`;
   const leadNotesCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan ${towerLayout?'cc78-editable-card':'clickable'}" ${towerLayout?'':`${quickField('leadNotes')} role="button" tabindex="0"`}><span class="label">${towerLayout?'LEAD NOTES / REMINDERS':esc(alias)+' LEAD NOTES / REMINDERS'}</span><div class="${towerLayout?'cc54-well cc79-notes':'c11-lines'}">${esc(t.notes||'No lead notes entered.')}</div>${towerLayout?sectionUpdate('UPDATE LEAD NOTES',quickField('leadNotes')):''}</div>`;
   const layout=towerLayout?bannerLayout(document.body.classList.contains('presentation-mode')):'classic';
@@ -3582,7 +3602,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.11 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.12 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3650,7 +3670,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150011" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150012" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -4965,6 +4985,20 @@ window.B7ApplySharedScenario=function(shared){if(FI_B5)return;if(!shared||!Array
 
 /* V11.17.1: Equipment tracking now runs INSIDE the application closure, sharing the real state and helpers. */
 /* V11.17: centralized computer/component tracking. Shared app state; no parallel localStorage key. */
+document.addEventListener('click',function modernHybridControls(e){
+  let idx=e.target.closest('[data-live-index]');if(idx){liveIndex=Number(idx.dataset.liveIndex)||0;render();return}
+  let nav=e.target.closest('[data-live]');if(nav){let a=carouselTools();if(!a.length)return;if(nav.dataset.live==='prev')liveIndex=(liveIndex-1+a.length)%a.length;if(nav.dataset.live==='next')liveIndex=(liveIndex+1)%a.length;if(nav.dataset.live==='play'){livePaused=!livePaused}render();return}
+  let goBtn=e.target.closest('[data-go-center]');if(goBtn){go(goBtn.dataset.goCenter);return}
+  let filt=e.target.closest('[data-modern-filter]');if(filt){let kind=filt.dataset.modernFilter,a=carouselTools(),i=a.findIndex(t=>kind==='shipped'?t.toolStatus==='Shipped':kind==='packing'?t.toolStatus==='Packing':kind==='fi'?['FI','Engineering','Powered Down'].includes(t.toolStatus):!t.fiHandoffDate&&!['Shipped','Packing'].includes(t.toolStatus));if(i>=0){liveIndex=i;render()}return}
+},true);
+
+
+
+// FI milestone badges open the original Tool Editor; dates persist with the normal tool save workflow.
+document.addEventListener('click',function(e){const b=e.target.closest('[data-fi-milestone]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.getAttribute('data-fi-milestone-tool');if(id&&typeof openTool==='function')openTool(id);},true);
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fi-milestone]')){e.preventDefault();e.target.click();}},true);
+
+
 /* Equipment catalogs initialized at startup, before the first render. */
 function equipmentTypes(kind){
   if(kind==='computers')return EQUIPMENT_COMPUTERS;
@@ -5040,14 +5074,6 @@ document.addEventListener('click',e=>{
 // fixes Next System Tasks FACTD scope error, Presentation Tool Edit browser scrolling, and adds persistent Save/Cancel/X actions.
 
 // V6.5.88 PRESENTATION TOOL EDIT OVERLAY LOCK: Presentation remains on the live wallboard; Tool Edit is a dedicated fixed overlay with its own scroll owner and persistent actions.
-
-document.addEventListener('click',function modernHybridControls(e){
-  let idx=e.target.closest('[data-live-index]');if(idx){liveIndex=Number(idx.dataset.liveIndex)||0;render();return}
-  let nav=e.target.closest('[data-live]');if(nav){let a=carouselTools();if(!a.length)return;if(nav.dataset.live==='prev')liveIndex=(liveIndex-1+a.length)%a.length;if(nav.dataset.live==='next')liveIndex=(liveIndex+1)%a.length;if(nav.dataset.live==='play'){livePlaying=!livePlaying;resetLiveTimer()}render();return}
-  let goBtn=e.target.closest('[data-go-center]');if(goBtn){go(goBtn.dataset.goCenter);return}
-  let filt=e.target.closest('[data-modern-filter]');if(filt){let kind=filt.dataset.modernFilter,a=carouselTools(),i=a.findIndex(t=>kind==='shipped'?t.toolStatus==='Shipped':kind==='packing'?t.toolStatus==='Packing':kind==='fi'?['FI','Engineering','Powered Down'].includes(t.toolStatus):!t.fiHandoffDate&&!['Shipped','Packing'].includes(t.toolStatus));if(i>=0){liveIndex=i;render()}return}
-},true);
-
 
 /* V10.3.4 measured Live Operations geometry.
    Normal Live Operations has an auto-height page, so percentage heights on the
@@ -5143,6 +5169,7 @@ function fitLiveReadouts(){
     if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))attach();
   }).observe(app,{childList:true,subtree:true});
 })();
+function syncStickyShellHeight(){if(document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode')){document.documentElement.style.setProperty('--sticky-shell-height','0px');return}let sh=document.querySelector('#stickyShell');if(sh)document.documentElement.style.setProperty('--sticky-shell-height',Math.ceil(sh.getBoundingClientRect().height)+'px')}
 function syncLiveCardGeometry(){
   const normal=!document.body.classList.contains('presentation-mode')&&!document.body.classList.contains('screenshot-mode');
   const live=normal&&document.body.dataset.center==='operations'&&document.body.dataset.sub==='live'&&
@@ -5198,10 +5225,6 @@ function syncLiveCardGeometry(){
   };
 })();
 
-// FI milestone badges open the original Tool Editor; dates persist with the normal tool save workflow.
-document.addEventListener('click',function(e){const b=e.target.closest('[data-fi-milestone]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.getAttribute('data-fi-milestone-tool');if(id&&typeof openTool==='function')openTool(id);},true);
-document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fi-milestone]')){e.preventDefault();e.target.click();}},true);
-
 // V12.0.20: handle tool-type navigation once, before legacy bubbling handlers.
 // This prevents a second toggle handler from reopening the menu after selection.
 document.addEventListener('click',function(e){
@@ -5248,7 +5271,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.11 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.12 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -5262,12 +5285,22 @@ let manualConnectRequested=false;
 function initMsal(){
   if(authInit)return authInit;
   authInit=(async()=>{
+    if(!window.msal){
+      await new Promise((resolve,reject)=>{
+        const src=document.querySelector('script[src*="@azure/msal-browser@"]')?.src;
+        if(!src)return reject(new Error('Microsoft authentication library unavailable'));
+        const script=document.createElement('script');
+        script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error('Microsoft authentication library unavailable'));document.head.appendChild(script)
+      })
+    }
     if(!window.msal)throw new Error('Microsoft authentication library did not load. Check network access to cdn.jsdelivr.net.');
     const app=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:`https://login.microsoftonline.com/${CFG.tenantId}`,redirectUri:CFG.redirectUri,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});
     await app.initialize();
     const reply=await app.handleRedirectPromise?.();
     msalApp=app;
-    account=reply?.account||app.getActiveAccount?.()||app.getAllAccounts()[0]||null;
+    const accounts=app.getAllAccounts(),hint=localStorage.getItem('b7fi-last-login-hint')?.toLowerCase();
+    const remembered=hint&&accounts.find(a=>a.username?.toLowerCase()===hint);
+    account=reply?.account||remembered||(!hint&&(app.getActiveAccount?.()||(accounts.length===1?accounts[0]:null)))||null;
     if(account)useAccount(account);
     if(reply?.account){sessionStorage.removeItem(AUTH_REDIRECT_KEY);sessionStorage.removeItem(AUTH_ATTEMPT_KEY)}
     return app;
@@ -5737,7 +5770,7 @@ function activity(msg,type='ok'){
 function updateFooter(env){
   let au=document.querySelector('#activeUsers'),health=document.querySelector('#footerDataHealth'),sync=document.querySelector('#footerLastSync');
   let tm=lastSyncSuccess?new Date(lastSyncSuccess).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}):'—';
-  if(env==='PRODUCTION'){
+  if(env==='PRODUCTION'&&!sharedActive&&localStorage.getItem(SHARED_MODE_KEY)!=='1'){
     setFooterStatus('LOCAL DATA');if(au)au.textContent='USERS: —/7';if(health)health.textContent=`DATA HEALTH: ${window.state?.tools?.length||0} LOCAL TOOLS`;if(sync)sync.textContent='LOCAL MODE · SYNC NOT REQUIRED';let topSync=document.querySelector('#commandCenterActivityTime');if(topSync&&!window.B7ActivityState)topSync.textContent='↻ LOCAL';setModeIdentity('local','offline');renderPresenceBadges();return;
   }
   setFooterStatus(!sharedActive?'LIST DISCONNECTED':syncState==='ERROR'?'LIST SYNC PAUSED · LOCAL COPY SAVED':syncState==='RETRYING'?'LIST RETRY SCHEDULED · LOCAL COPY SAVED':syncState==='SYNCING'?'LIST SYNCING':'LIST CONNECTED · 1 ROW/TOOL');
@@ -5746,7 +5779,7 @@ function updateFooter(env){
   let label=!sharedActive?'MULTI-USER · LIST DISCONNECTED':syncState==='SYNCING'?'MULTI-USER · LIST CONNECTED · SYNCING…':syncState==='ERROR'?`MULTI-USER · LIST CONNECTED · SYNC ERROR · LAST OK ${tm}`:syncState==='PAUSED'?`MULTI-USER · LIST CONNECTED · SYNC PAUSED WHILE EDITING · LAST OK ${tm}`:`MULTI-USER · LIST CONNECTED · SYNCED · ${tm}`;
   if(sync)sync.textContent=label;
   let topSync=document.querySelector('#commandCenterActivityTime');if(topSync)topSync.textContent=sharedActive?(syncState==='SYNCING'?'↻ SYNCING…':`↻ SYNC: ${tm}`):'↻ SYNC: —';
-  setModeIdentity('shared',authRequired?'paused':syncState==='ERROR'?'error':syncState==='RETRYING'?'retrying':!sharedActive?'offline':syncState==='SYNCING'?'syncing':syncState==='PAUSED'?'paused':'connected');renderPresenceBadges();
+  setModeIdentity('shared',authRequired?'paused':sessionConnect&&!sharedActive&&syncState!=='ERROR'?'connecting':syncState==='ERROR'?'error':syncState==='RETRYING'?'retrying':!sharedActive?'offline':syncState==='SYNCING'?'syncing':syncState==='PAUSED'?'paused':'connected');renderPresenceBadges();
 }
 function showActiveUsers(){let a=activeUserDetails();alert(a.length?'ACTIVE USERS\n\n'+a.map(x=>`${x.user||x.username} · last seen ${new Date(x.lastSeen).toLocaleTimeString()}`).join('\n'):'No shared users are currently active.')}
 function downloadJson(obj,name){let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -5787,8 +5820,9 @@ function oneClickConnect(interactive=true){
   return sessionConnect;
 }
 async function startStartupRedirect(manual=false){
-  if(location.origin!==new URL(CFG.redirectUri).origin||(!manual&&(sessionStorage.getItem(AUTH_ATTEMPT_KEY)||manualConnectRequested)))return false;
-  sessionStorage.setItem(AUTH_ATTEMPT_KEY,'1');
+  const prior=sessionStorage.getItem(AUTH_ATTEMPT_KEY);
+  if(location.origin!==new URL(CFG.redirectUri).origin||(!manual&&((prior&&Date.now()-Number(prior)<300000)||manualConnectRequested||editingIsActive()||localStorage.getItem(SHARED_MODE_KEY)==='0')))return false;
+  sessionStorage.setItem(AUTH_ATTEMPT_KEY,String(Date.now()));
   sessionStorage.setItem(AUTH_REDIRECT_KEY,'1');
   status('Microsoft requires sign-in. Opening Microsoft sign-in…');
   try{
@@ -5873,7 +5907,12 @@ async function connectSession(interactive){
 async function autoSync(){
   if(sessionConnect||autoSyncBusy||pendingWrites||Date.now()<graphCooldownUntil)return;
   if(authRequired){
-    if(!account||Date.now()<nextAuthCheck)return;
+    if(localStorage.getItem(SHARED_MODE_KEY)!=='1'||Date.now()<nextAuthCheck)return;
+    if(!account){
+      nextAuthCheck=Date.now()+60000;
+      if(!sharedActive&&!editingIsActive())await oneClickConnect(false).catch(()=>{});
+      return
+    }
     nextAuthCheck=Date.now()+60000;
     try{await token(true);authRequired=false;nextAuthCheck=0;nextPollAt=0;window.B7Log?.('AUTH_RESTORED',{result:'silent renewal'});}
     catch{return}
@@ -5882,7 +5921,7 @@ async function autoSync(){
   if(saveRetryAt&&Date.now()>=saveRetryAt){await flushSharedSaves();return}
   if(Date.now()<nextPollAt||nextSave||activeSave||failedSyncSnapshot)return;
   if(!sharedActive){
-    if(localStorage.getItem(SHARED_MODE_KEY)==='1'&&Date.now()>=startupRetryAt)await oneClickConnect(false).catch(()=>{});
+    if(localStorage.getItem(SHARED_MODE_KEY)==='1'&&Date.now()>=startupRetryAt)await startup12();
     return;
   }
   if(!account||!list||editingIsActive())return;
@@ -5918,28 +5957,39 @@ async function autoSync(){
 function showConnectionPanel(){let who=account?`${account.name||''}${account.username?' · '+account.username:''}`:'Not signed in';let listText=list?(CFG.listName+' · CONNECTED'):(CFG.listName+' · DISCONNECTED');alert(`KLA MULTI-USER CONNECTION\n\nUSER: ${who}\nLIST: ${listText}\nMODE: ${sharedActive?'MULTI-USER MODE':'LOCAL PRODUCTION'}\n\nAutomatic shared synchronization: ${sharedActive?'ACTIVE (10 second check)':'OFF'}`)}
 function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!authRequired&&!['ERROR','PAUSED','RETRYING'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(async e=>{console.warn('Manual reconnect:',e);if(['popup_window_error','empty_window_error','monitor_window_timeout'].includes(e?.errorCode||e?.code)&&await startStartupRedirect(true))return;alert('MICROSOFT LIST CONNECTION FAILED — '+friendly(e))})};h.addEventListener('click',e=>{if(e.target.closest('.kla-presence-badge')&&sharedActive&&!authRequired)return;e.preventDefault();e.stopPropagation();go()},{capture:true});h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 window.B7Shared={flushSharedSaves,optionsUser:()=>account?.name||account?.username,enterScenario,leaveScenario,oneClickConnect,autoSync,queueStateSync,deleteSharedTool,isActive:()=>sharedActive,updateFooter,activity,resetSharedScenario,clearEntireList,refreshScenario,showActiveUsers,activeUsers,exportSharedBackup,restoreSharedBackup,replaceSharedScenario,publishLocalProduction,datasetKind:sharedKind};
-setInterval(autoSync,10000);
+setInterval(()=>autoSync().catch(e=>console.warn('List retry:',errorCode(e))),10000);
 
+async function startup12(){
+  if(location.protocol==='file:'||localStorage.getItem(SHARED_MODE_KEY)==='0'||sessionConnect||sharedActive)return;
+  if(navigator.onLine===false){startupRetryAt=Date.now()+30000;return}
+  setModeIdentity('shared','connecting');
+  try{
+    await oneClickConnect(false);
+  }catch(error){
+    if(msalApp&&(authRequired||isInteractionRequired(error)||!account&&!error.transient)){
+      authRequired=true;
+      nextAuthCheck=Date.now()+60000;
+      if(!editingIsActive()&&!manualConnectRequested&&localStorage.getItem(SHARED_MODE_KEY)==='1'){
+        if(await startStartupRedirect())return
+      }
+    }
+    updateFooter('SCENARIO TEST')
+  }
+}
+function wake12(){
+ if(localStorage.getItem(SHARED_MODE_KEY)!=='1'||location.protocol==='file:'||sessionConnect||autoSyncBusy)return;
+ if(!sharedActive&&!authRequired){startupRetryAt=0;startup12();return}
+ autoSync().catch(e=>console.warn('Connection retry:',errorCode(e)))
+}
 document.addEventListener('DOMContentLoaded',async()=>{
   inject();bindHeaderLogin();
   document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);
-  const preference=localStorage.getItem(SHARED_MODE_KEY);
-  if(preference==='0'||location.protocol==='file:'){updateFooter('PRODUCTION');return}
+  if(localStorage.getItem(SHARED_MODE_KEY)==='0'||location.protocol==='file:'){updateFooter('PRODUCTION');return}
   localStorage.setItem(SHARED_MODE_KEY,'1');
-  setModeIdentity('shared','connecting');
-  try{
-    await initMsal();
-    await oneClickConnect(false);
-  }catch(error){
-    if(!msalApp)window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
-    console.warn('Automatic Microsoft List connection:',error);
-    if(msalApp&&(!account||authRequired||isInteractionRequired(error))){
-      authRequired=true;
-      await startStartupRedirect();
-    }
-    updateFooter('SCENARIO TEST');
-  }
+  await startup12()
 });
+window.addEventListener('online',wake12);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=startupRetryAt)wake12()});
 })();
 
 ;
@@ -6128,7 +6178,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.11':label+' · V15.0.11';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.12':label+' · V15.0.12';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
