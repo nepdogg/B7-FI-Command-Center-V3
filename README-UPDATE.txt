@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.12
-Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8, V15.0.9, V15.0.10 or V15.0.11. Stop the old server first.
+FI COMMAND CENTER V15.0.13
+Extract into a new folder or apply the update over V15.0.0, V15.0.1, V15.0.2, V15.0.3, V15.0.4, V15.0.5, V15.0.6, V15.0.7, V15.0.8, V15.0.9, V15.0.10, V15.0.11 or V15.0.12. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -28,3 +28,6 @@ Administration Center > Master Catalogs holds separate Options and Ship Kit list
 V15.0.12 — B7 startup, Live Operations and presentation
 Run START-COMMAND-CENTER.bat and use http://localhost:5500/ in the same browser profile. B7 attempts to restore Microsoft sign-in and connect to the List. An intentional sign-out or local-mode selection remains local. Click KLA to re-enable connection. Microsoft may still require you to complete sign-in or MFA. B5 and file-only use remain local.
 The status header uses the recorded update time in your local time zone. Hover over it for the author. No timestamps are invented. System Intelligence shows three tiles and the overall progress bar. Select Assessment & Tasks for the complete list of checks. Select Update System Intelligence to edit.
+
+V15.0.13 — Direct editing
+Select a section heading to edit. The photo opens the tool editor. The status and notes panels open their own editors. Use System Assessment for the dated list and the System Intelligence heading for its editor. Update Command Center remains in the top navigation.

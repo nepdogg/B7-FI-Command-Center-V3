@@ -831,7 +831,7 @@ html body #app#app#app#app#app#app#app .cc57-photo>.cc57-tool-image,html body #a
 }
 html body #app#app#app#app#app#app#app .cc59-badges .c11-badges>button.b761-uniform-badge>.badge-face-state{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.02!important;text-align:center!important}
 
-/* V15.0.12. Size rows to their photos. Keep the navigation outside the overflow area. */
+/* V15.0.13. Size rows to their photos. Keep the navigation outside the overflow area. */
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master{--cc81-metrics-height:clamp(134px,25vh,274px)!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-panel-v526{display:grid!important;grid-template-rows:30px minmax(0,1fr)!important;min-height:0!important;height:100%!important}
 html body.presentation-mode[data-sub=summary] #app#app#app#app#app#app#app#app .quarter-summary-master .family-rows-scroll{display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important;min-height:0!important;gap:3px!important}
@@ -852,7 +852,7 @@ html body #app#app#app#app#app#app#app#app .live-packing-step>.live-packing-chec
 html body #app#app#app#app#app#app#app#app .live-packing-step .live-packing-checkbox{width:min(80cqh,80cqw,34px)!important;height:min(80cqh,80cqw,34px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-self:center!important;justify-self:center!important}
 html body.presentation-mode #app#app#app#app#app#app .cc80-tool-stage .cc135-live-layout .cc53-grid>:is(.c11-identity-column,.c11-status-column){grid-template-rows:minmax(0,1fr) 17%!important}
 
-/* V15.0.12. Use the Shipping Center glyph instead of the thin diagonal overlays. */
+/* V15.0.13. Use the Shipping Center glyph instead of the thin diagonal overlays. */
 html body #app#app#app#app .quarter-summary-master .mini-tool-image{position:relative!important;overflow:hidden!important;container-type:size!important}
 html body #app#app#app#app .quarter-summary-master .mini-tool-image>.family-tool-x{
  display:block!important;position:absolute!important;inset:50% auto auto 50%!important;
@@ -1134,3 +1134,20 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:last-child>strong{font-size:min(4.2cqw,16cqh,22px)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159>strong small{font-size:inherit!important;color:inherit!important;line-height:inherit!important;font-weight:inherit!important;background:transparent!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:last-child>span{font-size:min(3.95cqw,19cqh,21px)!important}
+
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout :is(.cc78-editable-card,.live-unified-intelligence,.live-tool-progress,.live-packing-card,.c11-status-card.ship){grid-template-rows:40px minmax(0,1fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout :is(.cc55-title,.cc74-tower-heading,.c11-status-card>.label,.c11-progress-head){box-sizing:border-box!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;max-height:none!important;display:flex!important;align-items:center!important;justify-content:center!important;padding-block:0!important;margin:0!important;overflow:hidden!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout :is(.cc55-title,.cc74-tower-heading,.c11-status-card>.label,.heading12>*,.c11-progress-head>b,.fact159>span){font-family:"Arial Black",Arial,sans-serif!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;-webkit-text-stroke:.018em currentColor!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .heading12{justify-content:space-between!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .c11-progress-head>b{width:auto!important;max-width:100%!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159>span{font-size:min(6.2cqw,21cqh)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159>strong{font-size:min(5cqw,20cqh,30px)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:first-child>strong{font-size:min(4.5cqw,17cqh,26px)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .live-overall-track{height:100%!important;min-height:0!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app article.banner156{grid-template-rows:clamp(56px,5vw,90px) auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc81-hybrid article.banner156{grid-template-rows:11% minmax(0,1fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app [data-edit13]{cursor:pointer!important;pointer-events:auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app [data-edit13]:is(:hover,:focus-visible){outline:2px solid currentColor!important;outline-offset:-3px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .cc59-badges>.c11-badge-region{height:100%!important;min-height:0!important;overflow:hidden!important}
+html body:is(.presentation-mode,.screenshot-mode) #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout :is(.cc78-editable-card,.live-unified-intelligence,.live-tool-progress,.live-packing-card,.c11-status-card.ship){grid-template-rows:clamp(16px,3vh,60px) minmax(0,1fr)!important}
