@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.31', BUILD='20261214-V15.0.31-SILVER';
+const VERSION='15.0.32', BUILD='20261214-V15.0.32-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1262,7 +1262,9 @@ document.addEventListener('click',event=>{
 },true);
 
 
-function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions();balancePageNavigation()}
+function shell(){normalizeConsolidatedRoute();setTheme();document.body.dataset.build=BUILD;nav();renderActions();balancePageNavigation();
+ document.getElementById('adminButton')?.setAttribute('aria-pressed',String(route.center==='admin'));
+ document.querySelectorAll('#mainNav button.active,#mainNav .is-current').forEach(b=>b.setAttribute('aria-current','page'))}
 function fitSingleLineText(el,minPx=7,maxPx=27){
   if(!el)return;
   el.style.fontSize=maxPx+'px';
@@ -1294,6 +1296,82 @@ function fitHeaderGeometry(){
   /* V14.0.90: b7-header-fit measures the title span with logo width excluded. */
 }
 let toolEditorSectionKey='system-intelligence',adminSectionKey='system';
+function showWorkspace32(body,nav,key,kind){
+ const data=kind+'Section';
+ const buttons=[...nav.querySelectorAll('button')];
+ const items=[...body.querySelectorAll('[data-'+kind+'-section]')];
+ if(!items.some(el=>el.dataset[data]===key))return false;
+ for(const el of items){
+  const visible=el.dataset[data]===key;
+  el.hidden=!visible;
+  if(!visible)el.style.setProperty('display','none','important');
+  else if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');
+ }
+ for(const b of buttons){
+  const active=b.dataset[data+'Button']===key;
+  b.classList.toggle('active',active);
+  if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ }
+ body.scrollTop=0;
+ return true
+}
+function stepMenu32(event){
+ const delta={ArrowUp:-1,ArrowDown:1,Home:0,End:0};
+ if(!Object.hasOwn(delta,event.key)||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const button=event.target.closest?.('[data-admin-section-button],[data-editor-section-button],button[data-daily-section]');
+ if(!button)return;
+ const host=button.closest('.section-workspace-nav');
+ if(!host)return;
+ const peers=[...host.querySelectorAll('[data-admin-section-button],[data-editor-section-button],button[data-daily-section]')].filter(b=>!b.disabled&&!b.hidden);
+ const index=peers.indexOf(button);
+ if(index<0)return;
+ event.preventDefault();event.stopPropagation();
+ const target=event.key==='Home'?0:event.key==='End'?peers.length-1:(index+delta[event.key]+peers.length)%peers.length;
+ peers[target].focus()
+}
+document.addEventListener('keydown',stepMenu32,true);
+document.addEventListener('click',event=>{
+ const cell=event.target.closest?.('#commandCenterFooter .footer-admin,#commandCenterFooter .footer-presentation');
+ if(cell&&!event.target.closest('button'))cell.querySelector('button')?.click()
+});
+
+function adminKey32(panel){
+ const keys={'b7-admin-mode':'system','b7-admin-quarter':'quarter','b7-admin-cycle':'quarter','b7-admin-brain':'rules','b7-admin-mystery':'mystery','b7-admin-photos':'photos','b7-admin-integrity':'diagnostics','b7-admin-customize':'customize','b7-admin-presentation':'presentation','b7-admin-equipment':'equipment','cc187-admin-light':'lighting',master11:'catalogs',theme157:'themes',badgePanel32:'badges'};
+ return keys[panel.id]||(panel.classList.contains('b7-admin-index')?'directory':'other')
+}
+function statusHistory32(t){
+ const rows=(state.statusRecords||[]).flatMap(record=>{
+  const tool=Array.isArray(record.tools)&&record.tools.find(entry=>String(entry.id)===String(t.id));
+  return tool?[{tool,record}]:[]
+ }).sort((a,b)=>String(b.record.savedAt||b.record.date||'').localeCompare(String(a.record.savedAt||a.record.date||'')));
+ const entry=(x,label)=>`<article><h3>${esc(label)}</h3><p>${esc(x.latestStatus||'No status entered.')}</p>${(x.ncs||[]).filter(n=>n.state!=='Closed').map(n=>`<p>${esc(n.id)} · ${esc(n.description||'')}${n.poa?' — '+esc(n.poa):''}</p>`).join('')}</article>`;
+ const stamp=at=>Number.isFinite(Date.parse(at))?new Date(at).toLocaleString('en-US'):'';
+ return `<div class="review32"><h2>${esc(t.id)} · STATUS HISTORY</h2><button type="button" class="btn" id="statusEdit32">EDIT LATEST STATUS</button>
+ ${entry(t,['CURRENT',stamp(t.statusStamp11?.at),t.statusStamp11?.by].filter(Boolean).join(' · '))}
+ <h3>SAVED STATUS REPORTS · ${rows.length}</h3>${rows.map(({tool,record})=>entry(tool,[record.kind,stamp(record.savedAt)||record.date,tool.statusStamp11?.by].filter(Boolean).join(' · '))).join('')||'<p>No saved status reports for this tool.</p>'}</div>`
+}
+function openReadout32(id,photo){
+ const t=state.tools.find(item=>String(item.id)===String(id));
+ if(!t)return;
+ if(!photo){
+  modal(statusHistory32(t));
+  document.getElementById('statusEdit32').onclick=()=>{closeModal();quickCardFieldModal(id,'latestStatus')};
+  return
+ }
+ modal(`<div class="photo32"><h2>${esc([t.id,t.model,t.codename].filter(Boolean).join(' · '))}</h2>
+ <img src="${esc(individualToolPhoto(t)||familyImage(t))}" alt="${esc(t.codename||t.id)}">
+ <div class="modal-actions"><button class="btn" id="editTool32">EDIT TOOL</button><button class="btn" id="check32">FI CHECKLIST</button><button class="btn" id="badges32">TOOL BADGES</button></div></div>`);
+ for(const [key,fn] of [['editTool32',openTool],['check32',fiChecklistModal],['badges32',leadTaskModal]]){
+  document.getElementById(key).onclick=()=>{closeModal();fn(id)}
+ }
+}
+function handoffTiming32(date,done,shipped){
+ if(done||shipped||!date)return '';
+ const now=today();
+ return date===now?'DUE TODAY':date<now?'OVERDUE':''
+}
+
+
 function enhanceSectionWorkspaces(){
   if(route.center==='operations'&&route.sub==='tool'&&!isSingleToolVisualEditor()){
     const editor=document.querySelector('#app .tool-editor'); if(editor&&!editor.dataset.sectionNavReady){
@@ -1309,17 +1387,18 @@ function enhanceSectionWorkspaces(){
         const head=editor.querySelector(':scope > .panel-head'); const shell=document.createElement('div');shell.className='section-workspace tool-section-workspace';
         const nav=document.createElement('aside');nav.className='section-workspace-nav';nav.innerHTML=defs.map(([k,l])=>`<button type="button" data-editor-section-button="${k}" class="${k===toolEditorSectionKey?'active':''}">${l}</button>`).join('');
         const body=document.createElement('div');body.className='section-workspace-body';sections.forEach(x=>body.appendChild(x));shell.append(nav,body);head.after(shell);editor.dataset.sectionNavReady='1';
-        const show=k=>{toolEditorSectionKey=k;body.querySelectorAll('[data-editor-section]').forEach(x=>x.hidden=x.dataset.editorSection!==k);nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.editorSectionButton===k));};show(toolEditorSectionKey);
+        const show=k=>{if(showWorkspace32(body,nav,k,'editor'))toolEditorSectionKey=k};show(toolEditorSectionKey);
         nav.addEventListener('click',e=>{const b=e.target.closest('[data-editor-section-button]');if(b)show(b.dataset.editorSectionButton)});
       }
     }
   }
   if(route.center==='admin'&&route.sub!=='audit'){
     const panels=[...document.querySelectorAll('#app > section.panel')]; if(panels.length&&!document.querySelector('#app>.admin-section-workspace')){
-      const keyFor=(x,i)=>{if(x.id==='master11')return 'catalogs';if(x.id==='theme157')return 'themes';if(x.id==='b7-admin-mode')return 'system';if(x.id==='cc187-admin-light')return 'lighting';if(x.id==='b7-admin-customize')return 'customize';let h=(x.querySelector('h2')?.textContent||'').toUpperCase();if(h.includes('MODE'))return'system';if(h.includes('QUARTER PLANNING')||h.includes('ACTIVE QUARTER'))return'quarter';if(h.includes('BRAIN'))return'rules';if(h.includes('MYSTERY'))return'mystery';if(h.includes('PHOTO'))return'photos';if(h.includes('INTEGRITY'))return'diagnostics';return'other'};
-      panels.forEach((x,i)=>x.dataset.adminSection=keyFor(x,i));const defs=[['system',FI_B5?'B5 SETUP':'SYSTEM / DATA'],['quarter','QUARTER / CYCLE'],['rules','BRAIN / RULES'],['mystery','MYSTERY BOXES'],['catalogs','MASTER CATALOGS'],['themes','TEAM THEME'],['lighting','SIGNAL TOWER LIGHTING'],['photos','TOOL PHOTOS'],['diagnostics','DIAGNOSTICS'],['customize','CUSTOMIZE'],['other','OTHER']].filter(([k])=>panels.some(x=>x.dataset.adminSection===k));if(!defs.some(x=>x[0]===adminSectionKey))adminSectionKey=defs[0]?.[0]||'system';
+      const keyFor=adminKey32;
+      panels.forEach((x,i)=>x.dataset.adminSection=keyFor(x,i));const defs=[['system',FI_B5?'B5 SETUP':'SYSTEM / DATA'],['quarter','QUARTER / CYCLE'],['rules','BRAIN / RULES'],['mystery','MYSTERY BOXES'],['catalogs','MASTER CATALOGS'],['themes','TEAM THEME'],['presentation','PRESENTATION MODE'],['equipment','EQUIPMENT TRACKING'],['badges','TOOL BADGE DISPLAY'],['lighting','SIGNAL TOWER LIGHTING'],['photos','TOOL PHOTOS'],['diagnostics','DIAGNOSTICS'],['customize','CUSTOMIZE'],['directory','DIRECTORY'],['other','OTHER']].filter(([k])=>panels.some(x=>x.dataset.adminSection===k));if(!defs.some(x=>x[0]===adminSectionKey))adminSectionKey=defs[0]?.[0]||'system';
       const shell=document.createElement('div');shell.className='admin-section-workspace section-workspace';const nav=document.createElement('aside');nav.className='section-workspace-nav';nav.innerHTML=defs.map(([k,l])=>`<button type="button" data-admin-section-button="${k}" class="${k===adminSectionKey?'active':''}">${l}</button>`).join('');const body=document.createElement('div');body.className='section-workspace-body';panels.forEach(x=>body.appendChild(x));shell.append(nav,body);document.querySelector('#app').appendChild(shell);
-      const show=k=>{adminSectionKey=k;body.querySelectorAll('[data-admin-section]').forEach(x=>x.hidden=x.dataset.adminSection!==k);nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.adminSectionButton===k));};show(adminSectionKey);
+      nav.setAttribute('aria-label','Administration sections');
+      const show=k=>{if(showWorkspace32(body,nav,k,'admin'))adminSectionKey=k};show(adminSectionKey);
       nav.addEventListener('click',e=>{const b=e.target.closest('[data-admin-section-button]');if(b){show(b.dataset.adminSectionButton);window.B7LightingSettings?.refresh();if(b.dataset.adminSectionButton==='lighting')window.B7LightingSettings?.previewAdmin()}});
       body.addEventListener('click', event=>{
         const link=event.target.closest('.b7-admin-index-grid a[href^="#"]');
@@ -1328,6 +1407,7 @@ function enhanceSectionWorkspaces(){
         if(!panel?.dataset.adminSection)return;
         event.preventDefault();
         show(panel.dataset.adminSection);
+        if(panel.dataset.adminSection==='lighting'){window.B7LightingSettings?.refresh();window.B7LightingSettings?.previewAdmin()}
         const heading=panel.querySelector('h2')||panel;
         heading.tabIndex=-1;
         heading.focus({preventScroll:true});
@@ -2673,7 +2753,7 @@ window.addEventListener('storage',e=>{if(e.key===teamKey157)applyTeam157(e.newVa
 let initialTeam157;try{initialTeam157=teamStore157.getItem(teamKey157)}catch(e){}
 applyTeam157(initialTeam157);
 
-function adminView(){return `${teamPanel157()}${badgeSettings14()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#b7-admin-presentation">📺 PRESENTATION MODE</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty">0 TOOL TEST</button><button class="btn" data-dataset="one">1 TOOL TEST</button><button class="btn" data-dataset="nine">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallFiWeight??50)}"></div><div class="field"><label>Overall Progress · Packing/Shipping Weight</label><input id="brain-overall-packing" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallPackingWeight??30)}"></div></div><p class="helper"><b>OVERALL TOOL PROGRESS</b> is calculated automatically by the Brain from FI, Lead/Admin and Packing/Shipping. Recommended weights: 50 / 20 / 30.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
+function adminView(){return `${teamPanel157()}${badgeSettings14()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#theme157">TEAM THEME</a><a href="#badgePanel32">TOOL BADGE DISPLAY</a><a href="#master11">MASTER CATALOGS</a><a href="#cc187-admin-light">SIGNAL TOWER LIGHTING</a><a href="#b7-admin-presentation">📺 PRESENTATION MODE</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty">0 TOOL TEST</button><button class="btn" data-dataset="one">1 TOOL TEST</button><button class="btn" data-dataset="nine">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallFiWeight??50)}"></div><div class="field"><label>Overall Progress · Packing/Shipping Weight</label><input id="brain-overall-packing" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallPackingWeight??30)}"></div></div><p class="helper"><b>OVERALL TOOL PROGRESS</b> is calculated automatically by the Brain from FI, Lead/Admin and Packing/Shipping. Recommended weights: 50 / 20 / 30.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
 function toolValidationIssues(t){
   let issues=[],req=(label,val)=>{if(val===undefined||val===null||String(val).trim()===''||String(val).trim()==='TBD'||String(val).trim()==='Not Set')issues.push(label)};
   req('UTID / Serial',t.id);req('Code Name',t.codename);req('Model',t.model);req('Ship Quarter',t.quarter);req('Tool Status',t.toolStatus);
@@ -3054,7 +3134,8 @@ function note11(t,value){
 function heading12(t){
  const stamp=t.statusStamp11,d=new Date(stamp?.at||'');
  const text=Number.isFinite(d.getTime())?d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'—';
- return `<span class="label heading12"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${text==='—'?'':esc(text)}</small></span>`
+ const stale=fiSummaryStatus(t)!=='Shipped'&&Number.isFinite(d.getTime())&&Date.now()-d.getTime()>48*3600000;
+ return `<span class="label heading12" ${edit13('history32',t.id,'status history')} data-stale32="${stale}"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${stale?'⚠ ':''}${text==='—'?'':esc(text)}</small></span>`
 }
 function cc44DailySystemStatus(t){
  // Keep the parent quick editor as the only click target.
@@ -3084,7 +3165,7 @@ function badgeMode14(){
 }
 function options26(){return modes14.map(m=>option(m,labels26[m],badgeMode14())).join('')}
 function badgeSettings14(){
- return `<section class="panel"><h2>TOOL BADGE DISPLAY</h2><label>LIVE OPERATIONS AND PRESENTATION <select id="badgeFilter14">${options26()}</select></label><p>The badge count menu filters the details shown when hovering over a group. Totals include all applicable items. Every group opens with all its sub-badges. Use Save &amp; Close to apply changes together.</p></section>`
+ return `<section class="panel" id="badgePanel32"><h2>TOOL BADGE DISPLAY</h2><label>LIVE OPERATIONS AND PRESENTATION <select id="badgeFilter14">${options26()}</select></label><p>The badge count menu filters the details shown when hovering over a group. Totals include all applicable items. Every group opens with all its sub-badges. Use Save &amp; Close to apply changes together.</p></section>`
 }
 document.addEventListener('change',e=>{
  const el=e.target;
@@ -3143,7 +3224,7 @@ function group27(t,i){
  const title=[label,alert,details].filter(Boolean).join(' · ');
  return `<button type="button" class="cluster27" data-group27="${i}" data-unit27="${esc(t.id)}" data-state27="${!total?'na':!pending.length?'done':pending[0].stage}" title="${esc(title)}">
  <span>${alert?`<em class="warning28" role="img" aria-label="${esc(alert)}">⚠︎</em>`:''}${esc(label)}<i aria-hidden="true">›</i></span>
- <strong>${total?done+' OF '+total+' COMPLETE · '+pct+'%':'N/A'}</strong>
+ <strong>${total?done+' / '+total+' · '+pct+'%':'N/A'}</strong>
  <b class="track27"><i style="width:${pct}%"></i></b>
 </button>`
 }
@@ -3384,8 +3465,9 @@ function livePackingCard(t) {
     const actual=shippingPlanDate(completed[key]),date=actual||plan.dates[key], weekday=date?dateOnly(date).toLocaleDateString('en-US',{weekday:'long'}).toUpperCase():'';
     const when=date?date.slice(5).replace('-','/'):'TBD';
     const done=applicable&&!!completed[key];
+    const timing32=handoffTiming32(date,done,shipped);
     const checked=done?'true':'false';
-    const stateText=!applicable?'NOT APPLICABLE':done?'COMPLETE':'PENDING';
+    const stateText=!applicable?'NOT APPLICABLE':done?'COMPLETE':timing32||'PENDING';
     // A packing-phase click is a real checkbox action. Before packing starts,
     // the existing full milestone editor allows the lead to set status/dates.
     const action=!applicable||shipped?'disabled':active?
@@ -3393,7 +3475,7 @@ function livePackingCard(t) {
       `data-handoffs="${esc(t.id)}" data-handoff-step="${key}"`;
     const title=!applicable?'MST applies to Regera and Celestiq':shipped?'Shipment recorded':done?
       'Completed '+(completed[key]||'')+' — click to undo':'Click to '+(active?'mark complete':'open packing milestones');
-    return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" aria-checked="${checked}" aria-label="${esc(label+' · '+weekday+' '+when+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(label)}</b><span class="plan187"><small>${actual?"ACTUAL":weekday||"PLAN"}</small><strong>${when}</strong></span><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
+    return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" data-due32="${timing32}" aria-checked="${checked}" aria-label="${esc(label+' · '+weekday+' '+when+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(label)}</b><span class="plan187"><small>${actual?"ACTUAL":timing32||weekday||"PLAN"}</small><strong>${when}</strong></span><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
   }).join('');
   return `<section class="c11-progress-row live-packing-card" aria-label="Packing and shipping">
     <div class="c11-progress-head" ${edit13("packing",t.id,"PACKING / SHIPPING")}><b>PACKING / SHIPPING <small class="count29">· ${milestones.filter(([k])=>completed[k]).length} OF ${milestones.length} ${!active&&!shipped&&milestones.some(([k])=>completed[k])?'EARLY':'COMPLETE'}</small></b></div>
@@ -3612,6 +3694,7 @@ function readinessRows(t,compact=false){
 }
 
 function edit13(action,id,label){
+ if(action==='photo32'||action==='history32')return `data-edit13="${action}" data-id13="${esc(id)}" role="button" tabindex="0" title="${action==='photo32'?'Enlarge photo and access tool controls':'View saved status history'}"`;
  return `data-edit13="${action}" data-id13="${esc(id)}" role="button" tabindex="0" title="Edit ${label}"`
 }
 function sectionEditor13(e){
@@ -3620,6 +3703,8 @@ function sectionEditor13(e){
  e.preventDefault();e.stopImmediatePropagation();
  const id=el.dataset.id13;
  switch(el.dataset.edit13){
+  case 'photo32':return openReadout32(id,true);
+  case 'history32':return openReadout32(id,false);
   case 'tool':return openTool(id);
   case 'badges':return leadTaskModal(id);
   case 'fi':return fiChecklistModal(id);
@@ -3662,7 +3747,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
   const toolId=esc(t.id);
   const quickField=key=>`data-quick-field="${key}" data-quick-tool="${toolId}"`;
   const latestStatusCard=towerLayout
-    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card" ${edit13("latestStatus",t.id,"latest system status")}>${heading12(t)}<div class="cc54-well cc77-daily-status">${cc44DailySystemStatus(t)}</div></div>`
+    ? `<div class="c11-status-card cc44-daily-status cc78-editable-card">${heading12(t)}<div class="cc54-well cc77-daily-status" ${edit13("latestStatus",t.id,"latest system status")}>${cc44DailySystemStatus(t)}</div></div>`
     : `<div class="c11-status-card cc44-daily-status clickable" ${quickField('latestStatus')} role="button" tabindex="0" aria-label="Update latest daily system status for ${toolId}"><span class="label">${esc(alias)} LATEST SYSTEM STATUS</span>${cc44DailySystemStatus(t)}</div>`;
   const leadNotesCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan ${towerLayout?'cc78-editable-card':'clickable'}" ${edit13("leadNotes",t.id,"lead notes")}><span class="label">${towerLayout?'LEAD NOTES / REMINDERS':esc(alias)+' LEAD NOTES / REMINDERS'}</span><div class="${towerLayout?'cc54-well cc79-notes':'c11-lines'}">${esc(t.notes||'No lead notes entered.')}</div></div>`;
   const layout=towerLayout?bannerLayout(document.body.classList.contains('presentation-mode')):'classic';
@@ -3679,7 +3764,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
       ${towerLayout&&!modern?`<section class="cc75-signal-column live-signal-tower" aria-label="Signal Tower"><h3 class="cc74-tower-heading">SIGNAL TOWER</h3><div class="cc77-signal-inset"><div class="cc57-tower-media">${b1224Tower(t,false,true)}</div></div></section>`:''}
       <section class="c11-column c11-identity-column">
         ${modern&&!wide?horizontalSignal(t):''}
-        ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title" ${edit13("tool",t.id,"tool information")}>TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo" ${edit13("tool",t.id,"tool information")}><img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
+        ${towerLayout?`<div class="cc55-card cc58-information cc71-mini-look cc78-editable-card" role="group" aria-label="TOOL INFORMATION"><h3 class="cc55-title" ${edit13("tool",t.id,"tool information")}>TOOL INFORMATION</h3><div class="cc73-information-body"><div class="cc57-photo" ${edit13("photo32",t.id,"tool photo")}><img class="cc57-tool-image" src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div>`:`<div class="c11-photo b796-priority-photo b1226-photo b1313-unified-photo">${photoBadges}<div class="b1226-photo-top"><div class="b1226-photo-tower">${b1224Tower(t)}</div><div class="b1226-photo-main"><div class="v1210-photo-image"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div></div></div>`}
         ${towerLayout?'<div class="cc55-well cc55-tool-details">':''}
         <div class="c11-identity-stack">
           ${c11IdentityButton(t,'utid','UTID',t.id,!t.id,towerLayout)}
@@ -3991,7 +4076,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.31 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.32 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -4059,7 +4144,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150031" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150032" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -5565,6 +5650,14 @@ function fitIdentity30(){
 }
 function fitLiveReadouts(){
   fitIdentity30();
+  document.querySelectorAll('#app .wide155 .cc77-daily-status .status19').forEach(el=>{
+   const box=el.parentElement;
+   if(!box.clientHeight||!box.clientWidth)return;
+   const limit=Math.min(23,Math.max(12,box.clientWidth*.037));
+   const set=n=>el.style.setProperty('--status32',n+'px');
+   set(limit);
+   for(let n=limit-1;n>=Math.max(11,limit*.7)&&box.scrollHeight>box.clientHeight+1;n--)set(n);
+  });
   document.querySelectorAll('#app .cc53-grid .live-fi-metric:not(.cycle154)>small').forEach(el=>{
    const parent=el.parentElement;
    if(!parent.clientHeight||!el.clientWidth)return;
@@ -5692,7 +5785,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.31 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.32 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6606,7 +6699,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.31':label+' · V15.0.31';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.32':label+' · V15.0.32';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

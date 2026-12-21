@@ -1192,7 +1192,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:nth-child(2) strong small:first-child:not(:last-child){font-size:min(3.6cqw,10.8cqh)!important;max-width:98%!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159>.fact159:first-child strong small{font-size:min(4.1cqw,12cqh)!important}
 
-/* V15.0.31: standard tool photography only. */
+/* V15.0.32: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
 
@@ -1231,7 +1231,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14[style*="--progress20"]::before{background:linear-gradient(#ffffff38,transparent 55%,#0002),var(--progress20)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges button[disabled][data-fixed20]{cursor:default!important;opacity:1!important}
 
-/* V15.0.31 | Shared horizontal lamp assembly. No additional layout tracks. */
+/* V15.0.32 | Shared horizontal lamp assembly. No additional layout tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --lip:linear-gradient(103deg,#26272a,#999b9d 3%,#fafafa 7%,#737577 14%,#353638 24%,#b9babd 43%,#fff 46%,#737478 54%,#313234 72%,#ddd 91%,#555 99%);
  border:0!important;box-shadow:none!important;
@@ -1272,7 +1272,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .meter14{border:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{border:none!important;box-shadow:none!important}
 
-/* 15.0.31. The two views of the same unlettered steel casting meet at
+/* 15.0.32. The two views of the same unlettered steel casting meet at
    x=743. Only the live lens is tinted. Keep the original button overlay. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --steel22:url("../assets/tower-steel-22.png");
@@ -1326,7 +1326,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{inset:20% 4% 22% 6%!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .plate154>button.hit1510{z-index:4!important}
 
-/* 15.0.31 — common instrument panel; reallocate the old lower heading */
+/* 15.0.32 — common instrument panel; reallocate the old lower heading */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .modern154.wide155{
  --cap23:36px;
  grid-template-rows:calc(var(--strip155) + var(--cap23)) var(--bar14) minmax(0,1fr) 14.4%!important;
@@ -1401,7 +1401,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[aria-current="step"]{background:linear-gradient(#bbb,#fff 44%,#eee 65%,#bdbdbd)!important;box-shadow:inset 0 0 4px white!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[data-complete="false"]:not([aria-current]){background:#aaa!important}
 
-/* 15.0.31. A shared lip and content inset, without changing card tracks. */
+/* 15.0.32. A shared lip and content inset, without changing card tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155{
  --rim24:5px;
  --heading24:42px;
@@ -1471,7 +1471,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{content:none!important;display:none!important}
 
-/* 15.0.31. Straight steel rails sampled from the center of the original
+/* 15.0.32. Straight steel rails sampled from the center of the original
    housing. Each glass window has its own inset and gasket. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23 {
  --steel25:repeating-linear-gradient(0deg,#ffffff19 0 1px,#00000009 1px 2px,transparent 2px 4px),linear-gradient(104deg,#666,#e9e9e9 5%,#707070 13%,#f8f8f8 22%,#898989 32%,#f7f7f7 34%,#979797 46%,#fff 57%,#797979 69%,#f3f3f3 80%,#999 94%,#dedede);
@@ -1569,7 +1569,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
  background:linear-gradient(#909090,#aeaeae 52%,#979797)!important
 }
 
-/* V15.0.31 | Keep the existing outer tracks. */
+/* V15.0.32 | Keep the existing outer tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.explain26{
  display:block!important;position:absolute!important;inset:0!important;z-index:4!important;
  appearance:none!important;background:transparent!important;cursor:pointer!important;
@@ -1602,7 +1602,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 #modalBody .report26 p{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #777}
 #modalBody .report26 strong{text-align:right;font-variant-numeric:tabular-nums}
 
-/* V15.0.31. One independent grid for the three checklists and five trackers. */
+/* V15.0.32. One independent grid for the three checklists and five trackers. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges:has(>.board27){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--heading24,40px) minmax(0,1fr)!important;gap:0!important;padding:0 var(--rim24,4px) var(--rim24,4px)!important;min-height:0!important;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges>.board27{
  grid-area:2/1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1.95fr)) repeat(4,minmax(0,1fr))!important;
@@ -1854,3 +1854,136 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .status19 .email-row .email-main{font-weight:900!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .status19 .email-row .email-latest{margin-top:.25em!important;line-height:1.13!important;white-space:normal!important}
 
+
+/* Unified instrument panel. Preserve the live card's measured grid tracks. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid.wide155{
+ --outline32:#888;--radius32:6px;--silver32:var(--cc79-silver,linear-gradient(110deg,#999,#eee 52%,#aaa));
+ --gap32:var(--rim24,5px);
+ box-sizing:border-box!important;isolation:isolate;background:#030303!important;
+ border-radius:9px!important;box-shadow:inset 0 0 0 var(--gap32) var(--line157,#bfbfbf)!important;
+ padding:0 calc(2 * var(--gap32))!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23{
+ background:none!important;border:0!important;box-shadow:none!important;padding:0!important;
+ border-radius:0!important;overflow:visible!important;
+ grid-template-rows:var(--heading24) minmax(0,1fr) var(--bar14)!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23::before{content:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.title23{
+ background:var(--silver32)!important;margin-inline:calc(-2 * var(--gap32))!important;
+ border-radius:8px 8px 0 0!important;cursor:pointer!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.signal154{
+ padding:var(--gap32) 0!important;column-gap:calc(2 * var(--gap32))!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.signal154>:is(.plate154,.lens154){
+ border:1px solid var(--outline32)!important;border-radius:var(--radius32)!important;
+ box-shadow:inset 0 3px 6px #000b,inset 0 -2px 3px #fff5!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.signal154>.plate154 svg text{filter:drop-shadow(0 0 3px #fff6)}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.meter14{
+ --markers25:45%!important;grid-template-rows:55% 45%!important;margin:0!important;
+ background:linear-gradient(#111,#292929 24%,#080808 55%,#030303 55%)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.meter14>.value14{
+ font:900 min(6cqw,48cqh)/1 "Arial Black",Arial,sans-serif!important;-webkit-text-stroke:.02em #111!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .meter14>.steps14>span{font-size:min(1.86cqw,27cqh)!important;border-radius:4px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .meter14>.steps14{padding-top:var(--gap32)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc58-information,.cc59-badges,.live-tool-progress,.cc73-information-body,.live-fi-comparison-body,.board27,.cc55-tool-details){
+ padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
+ min-width:0!important;min-height:0!important;margin:0!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc58-information,.cc59-badges,.live-tool-progress){
+ display:grid!important;grid-template-rows:minmax(0,1fr)!important;gap:0!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc58-information>.cc55-title,.cc59-badges>.cc55-title,.live-tool-progress>.c11-progress-head){display:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc58-information>.cc73-information-body,.cc59-badges>.board27,.live-tool-progress>.live-fi-comparison-body){
+ grid-area:1/1!important;height:100%!important;width:100%!important;box-sizing:border-box!important;gap:var(--gap32)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc57-photo,.c11-id-badge,.live-fi-metric,.board27 button,.c11-status-card,.live-packing-card,.panels23>.fact159,.live-packing-step){
+ border:1px solid var(--outline32)!important;border-radius:var(--radius32)!important;overflow:hidden!important;
+ box-sizing:border-box!important;box-shadow:none!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.cc57-photo,.live-fi-metric,.c11-status-card,.live-packing-card,.panels23>.fact159){
+ background:#050505!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.c11-status-card,.live-packing-card,.panels23>.fact159){
+ display:grid!important;grid-template-rows:var(--heading24) minmax(0,1fr)!important;
+ grid-template-columns:minmax(0,1fr)!important;padding:0!important;gap:0!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.c11-status-card>.label,.live-packing-card>.c11-progress-head,.panels23>.fact159>span){
+ grid-area:1/1!important;background:var(--silver32)!important;color:var(--base157,#080808)!important;
+ -webkit-text-fill-color:currentColor!important;box-sizing:border-box!important;
+ height:100%!important;width:100%!important;min-width:0!important;border-radius:4px 4px 0 0!important;
+ padding:0 1%!important;margin:0!important;border:none!important;box-shadow:none!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is(.c11-status-card>.cc54-well,.c11-status-card>.body11,.live-packing-body,.panels23>.fact159>strong,.cc79-notes){
+ background:#050505!important;border:none!important;box-shadow:none!important;border-radius:0!important;
+ min-height:0!important;box-sizing:border-box!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .live-packing-card>.live-packing-body{padding:var(--gap32)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.panels23{height:calc(100% - 2 * var(--gap32))!important;align-self:start!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .board27 button.cluster27>strong{font-size:min(6.3cqw,32cqh)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .live-tool-progress .live-fi-metric{
+ grid-template-rows:32% 34% 34%!important;align-items:center!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .live-tool-progress .live-fi-track{height:86%!important;max-height:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .cc54-countdown>.live-ship-outlook>b{font-size:min(4.9cqw,10.5cqh)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .live-packing-step[data-due32="OVERDUE"]{--date32:#ff6868}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .live-packing-step[data-due32="DUE TODAY"]{--date32:#ffc149}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .live-packing-step[data-due32]:not([data-due32=""]) .plan187 :is(small,strong){
+ color:var(--date32)!important;-webkit-text-fill-color:currentColor!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .cc77-daily-status{padding:1.5% 2%!important;overflow:auto!important;scrollbar-width:thin}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .status19 .email-row :is(.email-main,.email-subline){
+ font-size:var(--status32,min(3.5cqw,22px))!important;line-height:1.14!important;
+ white-space:normal!important;overflow-wrap:anywhere!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .status19 .email-subline{margin-top:.24em!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .status19 .email-latest{white-space:pre-line!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .heading12[data-stale32=true]>small{background:#ffcd60!important;color:#111!important;padding:2px 4px!important;border-radius:3px}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 :is([data-edit13],[data-direct-identity],[data-quick-field],[data-direct-indicator],.cc54-countdown,.fact159,.board27 button,.live-packing-step,.explain26,.signal154 button,.ship):not(:disabled):not([aria-disabled=true]):is(:hover,:focus-visible){
+ cursor:pointer!important;outline:2px solid white!important;outline-offset:-3px!important;border-color:white!important;
+ box-shadow:inset 0 0 10px #fff4!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155 .cc57-photo[data-edit13]:hover{cursor:zoom-in!important}
+html body #modal #modalBody .photo32 img{display:block;width:100%;height:60vh;object-fit:contain;background:#000}
+html body #modal:has(.photo32) .modal-card{width:min(94vw,1300px)!important}
+html body #modal #modalBody .review32 article{border:1px solid #888;border-radius:6px;padding:10px;margin:10px 0;background:#080808;color:#fff}
+html body #modal #modalBody .review32 article p{white-space:pre-wrap;overflow-wrap:anywhere;color:#fff!important}
+
+/* Common menu feedback. Keep action, save and delete buttons outside this rule. */
+html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button,#mainNav button,#commandCenterFooter :is(.footer-admin,.footer-presentation),#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.b7-admin-index-grid a,.b7-editor-tabs button,.presentation-inline-nav button,.brain-mode button,.b782-stage-buttons button,button[data-brain-mode],button[data-priority-source],button[data-shipping-plan-source],button[data-opt="filter"],button[data-status-quarter],button[data-reveal-quarter],button[data-summary-quarter],button[data-presentation-tool-quarter],button[data-tool-quarter],button[data-center-quarter],button[data-sub])){
+ --face32:var(--cc79-dark,linear-gradient(#191919,#050505));
+ --ink32:#fff;--edge32:var(--line157,#aaa);
+ background:var(--face32)!important;color:var(--ink32)!important;-webkit-text-fill-color:var(--ink32)!important;
+ border:2px solid var(--edge32)!important;border-radius:7px!important;box-sizing:border-box!important;
+ box-shadow:inset 0 1px 1px #ffffff28!important;cursor:pointer!important;
+ transition:border-color .12s ease,box-shadow .12s ease!important;
+ font-family:"Arial Black",Arial,sans-serif!important;font-weight:900!important;text-shadow:none!important;
+ text-align:center!important;text-transform:uppercase!important;text-decoration:none!important;transform:none!important
+}
+html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button,#mainNav button,#commandCenterFooter :is(.footer-admin,.footer-presentation),#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.b7-admin-index-grid a,.b7-editor-tabs button,.presentation-inline-nav button,.brain-mode button,.b782-stage-buttons button,button[data-brain-mode],button[data-priority-source],button[data-shipping-plan-source],button[data-opt="filter"],button[data-status-quarter],button[data-reveal-quarter],button[data-summary-quarter],button[data-presentation-tool-quarter],button[data-tool-quarter],button[data-center-quarter],button[data-sub])):not(:disabled):is(:hover,:focus-visible,:active,.active,.is-current,[aria-current=page],[aria-pressed=true],[aria-expanded=true],:has(>button[aria-pressed=true]),:has(#adminButton[aria-pressed=true]),:focus-within:not(:has(button:focus:not(:focus-visible))):not(button)){
+ --face32:var(--cc79-silver,linear-gradient(110deg,#aaa,#eee 48%,#aaa));
+ --ink32:var(--base157,#090909);--edge32:#eee;
+ box-shadow:inset 0 0 0 1px #2227,inset 0 1px 3px #fff9!important
+}
+html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button,#mainNav button,#commandCenterFooter button,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.b7-admin-index-grid a,.b7-editor-tabs button,.presentation-inline-nav button,button[data-opt="filter"])):focus-visible{
+ outline:2px solid #38caff!important;outline-offset:-3px!important
+}
+html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button,#mainNav button,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .presentation-inline-nav button):disabled{opacity:.48!important;cursor:default!important}
+html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button,#mainNav button,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .presentation-inline-nav button,#commandCenterFooter :is(.footer-admin,.footer-presentation)) :is(b,span,small,strong,button){
+ color:var(--ink32)!important;-webkit-text-fill-color:var(--ink32)!important;text-shadow:none!important;background:transparent!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button{justify-content:center!important;padding:7px 6px!important;white-space:normal!important;line-height:1.15!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav{max-height:calc(100dvh - var(--sticky-shell-height,160px) - 80px)!important;overflow-y:auto!important;scrollbar-width:thin}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button[hidden],html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-body>[data-admin-section][hidden],html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-body>[data-editor-section][hidden],html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-body .tool-editor>[data-daily-section][hidden]{display:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .admin-section-workspace .section-workspace-body>[data-admin-section]:not([hidden]){visibility:visible!important;pointer-events:auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .admin-section-workspace .section-workspace-nav>button{flex-shrink:0!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .b7-admin-index-grid a{padding:10px!important}
+
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button:focus-visible{outline:2px solid #1096d6!important;outline-offset:-4px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section-workspace-nav button:is(:active,.active){border-color:var(--line157,#ddd)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .b7-admin-index-grid a{justify-content:center!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .admin-section-workspace .section-workspace-body>section{scroll-margin-top:calc(var(--sticky-shell-height,160px) + 8px)!important}

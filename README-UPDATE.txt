@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.31
-Apply the update over V15.0.30 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.32
+Apply the update over V15.0.31 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -89,3 +89,6 @@ System Intelligence uses one black inset with even gaps. Tool Information labels
 
 V15.0.31 — Live Operations
 Overdue countdown compares the plan with the forecast. Open System Assessment for prioritized checks and tasks with tool driver and dates. The FI cycle bar turns amber at 85% while running and red above target. Active status updates older than 48 hours are flagged. Early handoffs are retained without starting Packing. Click Overall Progress for the calculation. Local mode remains local.
+
+V15.0.32 — Live Operations
+Unified outlined panel for full-width layouts A and B. Select the photo to enlarge it or reach tool editing, checklist and badge controls. Select Latest System Status heading for saved status snapshots and its text to edit. Amber dates are due today and red dates are overdue. Administration now has dedicated category buttons and a shared navigation style.
