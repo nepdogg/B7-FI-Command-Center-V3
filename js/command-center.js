@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.30', BUILD='20261214-V15.0.30-SILVER';
+const VERSION='15.0.31', BUILD='20261214-V15.0.31-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -2979,6 +2979,57 @@ function summary11(t){
  const s=lifecycle11(t);
  return `<button type="button" class="c11-status-card ship complete shipped11" data-intelligence-edit="${esc(t.id)}"><span class="label">SHIPMENT SUMMARY</span><span class="body11"><strong>${s.actual?esc(fmtDate(s.actual)):'DATE NEEDED'}</strong><span>SCHEDULED · ${s.plan?esc(fmtDate(s.plan)):'TBD'}</span><b>${s.actual?'SHIPMENT COMPLETE':'ENTER ACTUAL SHIP DATE →'}</b></span></button>`
 }
+function addChecks31(t,o,s,tasks){
+ const now=today(),date=shippingPlanDate;
+ const add=(name,d='REVIEW')=>{
+   if(!s.issues.includes(name))s.issues.push(name);
+   if(!tasks.some(([x])=>x===name))tasks.push([name,d])
+ };
+ if(!s.done){
+  const stamp=Date.parse(t.statusStamp11?.at);
+  if(s.plan&&s.plan<now)add('Review overdue shipment','PLAN · '+fmtDate(s.plan));
+  if(t.statusStamp11?.at&&!Number.isFinite(stamp))add('Check status timestamp');
+  if(Number.isFinite(stamp)&&Date.now()-stamp>48*3600000)add('Refresh status · over 48 hours old');
+  if(stamp>Date.now()+300000)add('Check future status timestamp');
+  if(date(t.nextForecastDate)&&t.nextForecastDate<now&&!s.power&&!s.packing&&
+    (!t.forecastChecklist||checklistIndex(t,t.forecastChecklist)>checklistIndex(t,t.currentChecklist)))
+    add('Update expired checklist forecast','EST · '+fmtDate(t.nextForecastDate));
+  if(s.start&&s.start<=now&&!s.power&&!s.packing&&actualCycleDays(t)>(cycleAverageDays(t)||25))add('Confirm FI completion date');
+  if(s.power&&!s.packing&&toolRecordStatus(t)==='FI')add('Verify phase after power down');
+  for(const [k,label] of shippingKeys(t)){
+   const v=t.shipping?.completed?.[k];
+   if(v&&!date(v))add('Confirm '+label+' handoff date');
+   if(date(v)>now)add('Check future '+label+' handoff')
+  }
+ }
+ if(s.start>now)add('Check future FI handoff');
+ if(s.power>now)add('Check future power down');
+ const priority=([name,when])=>{
+  if(/^Resolve |^Return to FI|^Record actual ship date/i.test(name))return 0;
+  if(/^Review overdue|^Check future|^Confirm FI completion|^Record |^Assign driver/.test(name))return 1;
+  if(s.issues.includes(name)||/^PAST DUE/.test(when))return 2;
+  return 3;
+ };
+ const key=([,when])=>{
+  const m=when.match(/(\d\d)\/(\d\d)\/(\d{4})/);
+  return m?Number(m[3]+m[1]+m[2]):99999999
+ };
+ tasks.sort((a,b)=>priority(a)-priority(b)||(priority(a)>=2?key(a)-key(b):0));
+}
+function actions31(r,status){
+ const labels=[];
+ for(const [name,date] of r.tasks){
+  let action=({'Review overdue shipment':'REVIEW OVERDUE SHIPMENT','Confirm FI completion date':'CONFIRM FI FINISH DATE','Verify handoffs recorded before packing':'VERIFY EARLY HANDOFFS','FI handoff after scheduled shipment':'CHECK HANDOFF VS SHIP PLAN','Refresh status · over 48 hours old':'REFRESH LATEST STATUS','Confirm latest status update':'UPDATE LATEST STATUS','Assign driver':'DRIVER NOT ASSIGNED','Record FI handoff date':'RECORD FI HANDOFF','Record power down date':'RECORD POWER DOWN','Update expired checklist forecast':'UPDATE FORECAST','Return to FI':'RESOLVE ENGINEERING HOLD'})[name]||name.toUpperCase();
+  if(/^START /.test(action))action='CONFIRM NEXT CHECKLIST';
+  if(/^RESOLVE .*NC/.test(action))action='REVIEW OPEN NCS';
+  if(/^PAST DUE/.test(date)&&/HANDOFF|INSTALLATION/.test(action))action='REVIEW PACKING PLAN';
+  if(action.length>31)action=action.slice(0,29).trim()+'…';
+  if(action!==status&&!labels.includes(action))labels.push(action);
+  if(labels.length===2)break
+ }
+ return labels;
+}
+
 function review11(t,o){
  const s=lifecycle11(t);
  const tasks=s.done?[]:o.tasks.slice();
@@ -2990,6 +3041,7 @@ function review11(t,o){
   if(!t.statusStamp11?.at)s.issues.push('Confirm latest status update');
  }
  for(const x of s.issues)if(!tasks.some(([name])=>name.toLowerCase()===x.toLowerCase()))tasks.push([x,'REVIEW']);
+ addChecks31(t,o,s,tasks);
  const base=s.done?(s.actual?'SHIPPED · '+s.result:'SHIPMENT RECORDED'):o.assessment;
  const assessment=base+(s.issues.length?' • '+s.issues[0]+(s.issues.length>1?' + '+(s.issues.length-1)+' MORE':''):'');
  return {...s,tasks,assessment}
@@ -3002,7 +3054,7 @@ function note11(t,value){
 function heading12(t){
  const stamp=t.statusStamp11,d=new Date(stamp?.at||'');
  const text=Number.isFinite(d.getTime())?d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'—';
- return `<span class="label heading12"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${esc(text)}</small></span>`
+ return `<span class="label heading12"><b>LATEST SYSTEM STATUS</b><small title="${esc(stamp?.by||'No update recorded')}">${text==='—'?'':esc(text)}</small></span>`
 }
 function cc44DailySystemStatus(t){
  // Keep the parent quick editor as the only click target.
@@ -3201,7 +3253,8 @@ function finish27(t){
 }
 function badgeHeading14(t){
  const mode=badgeMode14(),count=count27(t);
- return `<h3 class="cc55-title badges14"><span ${edit13("badges",t.id,"tool badges")}>TOOL BADGES</span><span class="filter26" title="${esc(count)} · Filter hover details">${mode==='ALL'?esc(count):labels26[mode].toUpperCase()} ▾<select data-cycle14 aria-label="Filter badge hover details · ${esc(count)}">${options26()}</select></span></h3>`
+ const {done,total,pct}=summary27(groups27.flatMap(([,keys])=>keys.map(k=>item27(t,k))));
+ return `<h3 class="cc55-title badges14"><span ${edit13("badges",t.id,"tool badges")}>TOOL BADGES</span><span class="filter26" title="${esc(count)} · Filter hover details">${mode==='ALL'?(total?done+'/'+total+' · '+pct+'%':'N/A'):labels26[mode].toUpperCase()} ▾<select data-cycle14 aria-label="Filter badge hover details · ${esc(count)}">${options26()}</select></span></h3>`
 }
 
 function badgeTitle11(t){
@@ -3286,7 +3339,7 @@ function cycle154(t,days,target){
  const stopped=['Shipped','Powered Down','Packing'].includes(t.toolStatus)||!!t.fiPoweredDownDate;
  const started=!!t.fiHandoffDate&&(!stopped||lifecycle11(t).cycle!=='TBD'&&lifecycle11(t).cycle!=='CHECK DATES'),diff=target-days;
  const pct=started?Math.round(100*days/target):0;
- const color='#dedede';
+ const color=started&&days>target?'#ff5555':started&&!stopped&&days>=target*.85?'#ffc149':'#dedede';
  const unit=Math.abs(diff)===1?' DAY':' DAYS';
  const detail=stopped&&!started?'CHECK FI HANDOFF AND POWER DOWN DATES':!started?'FI HANDOFF NOT RECORDED · TARGET '+target+' DAYS':diff===0?'ON TARGET':Math.abs(diff)+unit+(diff<0?' OVER TARGET':stopped?' UNDER TARGET':' REMAINING');
  const value=started?days+(days===1?' DAY':' DAYS'):stopped?'DATES NEEDED':'NOT STARTED';
@@ -3343,7 +3396,7 @@ function livePackingCard(t) {
     return `<button type="button" class="live-packing-step ${done?'done':''} ${applicable?'':'not-applicable'}" role="checkbox" aria-checked="${checked}" aria-label="${esc(label+' · '+weekday+' '+when+' · '+stateText)}" title="${esc(title)}" ${action}><b>${esc(label)}</b><span class="plan187"><small>${actual?"ACTUAL":weekday||"PLAN"}</small><strong>${when}</strong></span><span class="live-packing-check-cell">${applicable?`<span class="live-packing-checkbox" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`:'<span class="live-packing-na">N/A</span>'}</span></button>`;
   }).join('');
   return `<section class="c11-progress-row live-packing-card" aria-label="Packing and shipping">
-    <div class="c11-progress-head" ${edit13("packing",t.id,"PACKING / SHIPPING")}><b>PACKING / SHIPPING <small class="count29">· ${milestones.filter(([k])=>completed[k]).length} OF ${milestones.length} COMPLETE</small></b></div>
+    <div class="c11-progress-head" ${edit13("packing",t.id,"PACKING / SHIPPING")}><b>PACKING / SHIPPING <small class="count29">· ${milestones.filter(([k])=>completed[k]).length} OF ${milestones.length} ${!active&&!shipped&&milestones.some(([k])=>completed[k])?'EARLY':'COMPLETE'}</small></b></div>
     <div class="cc54-meter-well live-packing-body"><div class="live-packing-steps" style="--steps:${milestones.length}">${buttons}</div></div>
   </section>`;
 }
@@ -3379,8 +3432,8 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-tasks159]');if(!btn)return;
  e.preventDefault();e.stopImmediatePropagation();
  const t=state.tools.find(x=>String(x.id)===btn.dataset.tasks159);if(!t)return;
- const o=review11(t,outlook159(t));
- modal(`<h2>${esc(t.id)} · ${o.done?"SHIPMENT RECORD CHECKS":"REMAINING ACTIVITIES"}</h2><p>${esc(o.done?(o.actual?o.result:"SHIPMENT RECORDED"):outlook159(t).assessment)}</p><div class="tasks159">${o.tasks.map(([name,date])=>`<p><b>${esc(name)}</b><strong>${esc(date)}</strong></p>`).join('')||'ALL COMPLETE'}</div>
+ const calc=outlook159(t),o=review11(t,calc);
+ modal(`<h2>${esc(t.id)} · ${o.done?"SHIPMENT RECORD CHECKS":"REMAINING ACTIVITIES"}</h2><p>${esc(o.done?(o.actual?o.result:"SHIPMENT RECORDED"):calc.assessment)}</p><p>TOOL DRIVER · ${esc(t.driver||'UNASSIGNED')} · ${o.tasks.length} OPEN ITEMS</p><div class="tasks159">${o.tasks.map(([name,date])=>`<p><b>${esc(name)}</b><strong>${esc(date)}</strong></p>`).join('')||'ALL COMPLETE'}</div>
  <p>Use Update System Intelligence to correct dates and handoffs. Check Options and Ship Kit in their centers.</p><p>EST uses the FI cycle target (${cycleAverageDays(t)||25} calendar days), equal time per checklist step and ${shippingPlan(t).days} packing days. PLAN shows scheduled handoffs. TBD means a date is unavailable. Estimates do not change the ship plan.</p>`)
 },true);
 function outlook159(t){
@@ -3465,17 +3518,16 @@ function liveOverallProgress(t,signal,wide=false){
  const messages=o.assessment.split('  •  ');
  const alert=messages.find(x=>/CRITICAL NC|ENGINEERING HOLD/.test(x));
  const late=r.plan&&r.plan<today()&&!r.done;
- const gap=r.plan&&o.shipDate14?dayDiff11(r.plan,o.shipDate14):null;
- const over=r.start&&!r.power&&!r.packing&&!r.done?actualCycleDays(t)-(cycleAverageDays(t)||25):0;
+
  const action26=alert?(toolRecordStatus(t)==='Engineering'?'RESOLVE ENGINEERING HOLD':'RESOLVE CRITICAL NC'):
   !t.driver||/^unassigned$/i.test(t.driver)?'DRIVER NOT ASSIGNED':
   !r.plan?'SET SHIP DATE':waiting?'CONFIRM FI HANDOFF':
   !r.start?'RECORD FI HANDOFF':r.packing&&!r.power?'RECORD POWER DOWN':
   r.packing?(next?'HAND OFF '+next[1]:'CONFIRM SHIPMENT'):
   openToolNcs(t).length?'REVIEW OPEN NCS':late?'REVIEW SHIP PLAN':'';
- const status=r.done?(count?'SHIPMENT RECORDED':'SHIPMENT COMPLETE'):action26||(signal||b1217Signal(t)).text;
- const variance=gap==null?'':gap===0?'FORECAST ON PLAN':'FORECAST '+Math.abs(gap)+(Math.abs(gap)===1?' DAY':' DAYS')+(gap>0?' LATE':' EARLY');
- const detail=r.done?[r.issues[0]]:[over>0?over+(over===1?' DAY':' DAYS')+' OVER FI TARGET':r.issues.find(x=>!(/driver/i.test(x)&&/DRIVER/.test(status))&&!/handoff|power down/i.test(x))||'',variance||''].filter(Boolean).slice(0,2);
+ const recovery=late&&!alert&&!waiting&&r.start&&!r.packing&&action26==="REVIEW SHIP PLAN";
+ const status=recovery?"SHIP PLAN RECOVERY REQUIRED":r.done?(count?'SHIPMENT RECORDED':'SHIPMENT COMPLETE'):action26||(signal||b1217Signal(t)).text;
+ const detail=r.done?[r.issues[0]]:actions31(r,status);
  const assessment=tile('SYSTEM ASSESSMENT',status,view,[...detail,count?count+(count===1?' OPEN ITEM':' OPEN ITEMS')+' · VIEW →':'ALL COMPLETE'].filter(Boolean).join('\n'));
  const forecast=tile('COMPLETION FORECAST',r.power?'ACTUAL POWER DOWN':'EST. POWER DOWN',edit,[r.power?fmtDate(r.power):r.packing?'RECORD NEEDED':o.power,'EST. SHIP',o.ship].join('\n'));
  let milestone;
@@ -3598,7 +3650,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
   const outlook=towerLayout?shipDisplay26(t,countdownOutlook(t)):countdownOutlook(t);
   const actualDown26=shippingPlanDate(t.fiPoweredDownDate)||shippingPlanDate(t.poweredDownDate);
   const plannedPowerOff=towerLayout&&outlook.level!=='shipped'?shippingPlan(t).dates.plannedPowerDown:'';
-  const shipCountdownCard=towerLayout&&fiSummaryStatus(t)==="Shipped"?summary11(t):`<div class="c11-status-card ship ${outlook.level==='risk'?'critical':outlook.level==='unknown'?'warning':outlook.level==='shipped'?'complete':'normal'} clickable" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" role="button" tabindex="0"><span class="label">${towerLayout?'SHIP COUNTDOWN':esc(alias)+' TOOL SHIP COUNTDOWN'}</span>${towerLayout?'<div class="cc54-well cc54-countdown">':''}<strong class="c11-hero">${esc(outlook?.headline||count.big||'NO SHIP DATE')}</strong><span class="sub">${esc(outlook?.date??(count.small||'SET MANUFACTURING SHIP DATE'))}</span>${plannedPowerOff||actualDown26?`<span class="live-planned-power-off">${actualDown26?'ACTUAL POWER DOWN ·':plannedPowerOff<today()?'ORIGINAL POWER DOWN ·':fi200Started(t)?'POWER OFF PLAN':'POWER OFF BY'} ${esc(fmtDate(actualDown26||plannedPowerOff))}</span>`:''}${towerLayout?`<div class="live-ship-outlook" data-outlook="${outlook.level}" title="${esc(outlook.reason)}"><b>${esc(outlook.label)}</b>${outlook.reason?`<small>${esc(outlook.reason)}</small>`:""}</div></div>`:''}</div>`;
+  const shipCountdownCard=towerLayout&&fiSummaryStatus(t)==="Shipped"?summary11(t):`<div class="c11-status-card ship ${outlook.level==='risk'?'critical':outlook.level==='unknown'?'warning':outlook.level==='shipped'?'complete':'normal'} clickable" data-quick-field="shipDate" data-quick-tool="${esc(t.id)}" role="button" tabindex="0"><span class="label">${towerLayout?'SHIP COUNTDOWN':esc(alias)+' TOOL SHIP COUNTDOWN'}</span>${towerLayout?'<div class="cc54-well cc54-countdown">':''}<strong class="c11-hero">${esc(outlook?.headline||count.big||'NO SHIP DATE')}</strong><span class="sub">${esc(outlook?.date??(count.small||'SET MANUFACTURING SHIP DATE'))}</span>${outlook.forecast31?`<span class="live-planned-power-off">${esc(outlook.forecast31)}</span>`:plannedPowerOff||actualDown26?`<span class="live-planned-power-off">${actualDown26?'ACTUAL POWER DOWN ·':plannedPowerOff<today()?'ORIGINAL POWER DOWN ·':fi200Started(t)?'POWER OFF PLAN':'POWER OFF BY'} ${esc(fmtDate(actualDown26||plannedPowerOff))}</span>`:''}${towerLayout?`<div class="live-ship-outlook" data-outlook="${outlook.level}" title="${esc(outlook.reason)}"><b>${esc(outlook.label)}</b>${outlook.reason?`<small>${esc(outlook.reason)}</small>`:""}</div></div>`:''}</div>`;
   const nextActionCard=`<div class="c11-status-card c11-bottom-card b7-section-tone-cyan"><span class="label">${towerLayout?'NEXT ACTION':esc(alias)+' NEXT SYSTEM TASKS'}</span>${towerLayout?'<div class="cc54-well cc54-action"><span class="cc54-icon" aria-hidden="true">→</span>':''}<div class="c11-tasks">${tasks.length?tasks.slice(0,5).map((x,i)=>`<div class="c11-task"><i>${i+1}</i><span>${esc(x.text)}</span></div>`).join(''):'<div class="c11-task"><i>✓</i><span>NO OPEN SYSTEM TASKS</span></div>'}</div>${towerLayout?'</div>':''}</div>`;
   const workflowBadges=towerLayout?[
     ['CA SOURCE','sourceWorkflow',source],['STR','strWorkflow',str]
@@ -3775,7 +3827,12 @@ function shipDisplay26(t,base,forecast=outlook159(t).shipDate14){
  const plan=shippingPlanDate(t.shipDate);
  if(fiSummaryStatus(t)==='Shipped')return {...base,level:'shipped',label:'SHIPMENT COMPLETE'};
  if(!plan)return base;
- if(plan<today())return {...base,level:'risk',date:'SCHEDULED SHIP · '+fmtDate(plan),label:'SHIP DATE MISSED',reason:''};
+ if(plan<today()){
+  const delay=forecast?dayDiff11(plan,forecast):null;
+  return {...base,level:'risk',date:'SCHEDULED SHIP · '+fmtDate(plan),
+    forecast31:forecast?'FORECAST SHIP · '+fmtDate(forecast):'FORECAST SHIP · TBD',
+    label:delay==null?'REVIEW SHIP PLAN':'PROJECTED DELAY · '+delay+(delay===1?' DAY':' DAYS'),reason:''}
+ }
  if(forecast&&forecast>plan)return {...base,level:'risk',label:'PROJECTED DELAY',reason:'Estimated ship · '+fmtDate(forecast)};
  if(base.level==='risk')return {...base,label:'SHIP PLAN AT RISK'};
  return base.level==='ready'?{...base,label:'ON TRACK'}:base;
@@ -3787,11 +3844,13 @@ function progressDetails26(t){
  const line=(name,percent,weight)=>`<p><b>${name} · ${percent}%</b><strong>${percent}% × ${weight}/${sum} = ${(percent*weight/sum).toFixed(2)} points</strong></p>`;
  const m=milestones26(t,p);
  const group=(id,label)=>`<p><b>${label}</b><strong>${m.filter(x=>x.state===id).map(x=>x.name).join(' · ')||'None'}</strong></p>`;
+ const delta31=fiProgress(t)-microProgress(t);
  const explanation=shipped?'Shipment sets both phases to 100%. Missing records remain available for review.':t.toolStatus==='Packing'?'Packing credit uses the percentage of checked handoffs.':n?'Early handoffs are recorded. Packing contributes zero until the tool enters Packing.':'Packing credit begins when the tool enters Packing.';
  return `<h2>${esc(t.id)} · Overall progress · ${p.pct}%</h2>
  <div class="tasks159 report26">${line('FI testing',p.fi,p.weights.fi)}${line('Packing',p.packing,p.weights.packing)}
  <p><b>Weighted total</b><strong>${((p.fi*p.weights.fi+p.packing*p.weights.packing)/sum).toFixed(2)} → ${p.pct}%</strong></p></div>
  <p>${explanation} The total is rounded once. Lead/Admin and reminder badges carry no weight.</p>
+ ${!shipped&&checklistIndex(t,t.microSchedule)>=0?`<p>FI testing · ${fiProgress(t)}% · Micro schedule · ${microProgress(t)}% · ${delta31===0?'On plan':Math.abs(delta31)+' percentage points '+(delta31>0?'ahead':'behind')}. The micro schedule measures checklist pace separately from the ship deadline.</p>`:''}
  <h3>Milestones</h3><div class="tasks159 report26">${group('done','Completed')}${group('active','In progress')}${group('pending','Remaining')}</div>
  <h3>Recorded handoffs · ${n} of ${keys.length}</h3>
  <div class="tasks159 report26">${keys.map(([key,name])=>`<p><b>${esc(name)}</b><strong>${t.shipping?.completed?.[key]?'✓ Recorded':'Not recorded'}</strong></p>`).join('')}</div>
@@ -3810,10 +3869,10 @@ function milestones26(t,p){
  // Derive a continuous prefix for display only. Keep missing records visible in review11.
  const status=toolRecordStatus(t),keys=shippingKeys(t);
  const packed=keys.length>0&&keys.every(([key])=>!!t.shipping?.completed?.[key]);
- const completed=r.done?5:packed?4:
+ const completed=r.done?5:packed&&status==='Packing'?4:
   r.power||status==='Packing'||status==='Powered Down'?3:
   p.fi===100?2:r.start||status==='FI'||p.fi>0?1:0;
- const active=status==='Packing'?3:status==='FI'?1:-1;
+ const active=status==='Packing'?3:status==='FI'?(completed===2?2:1):-1;
  return ['FI HANDOFF','FI TESTING','POWER DOWN','PACKING','SHIPPED'].map((name,i)=>{
   const done=i<completed,current=!done&&i===active;
   return {name,state:done?'done':current?'active':'pending'}
@@ -3825,8 +3884,9 @@ function progress14(t){
   const done=state==='done',current=state==='active';
   return `<span${current?' aria-current="step"':''} data-complete="${done}" title="${name} · ${done?'COMPLETE':current?'IN PROGRESS':'NOT CONFIRMED'}">${done?'✓':current?'●':'○'} ${name}</span>`
  }).join('');
- const summary='FI '+p.fi+'% · PACKING '+p.packing+'% · WEIGHTS '+p.weights.fi+' / '+p.weights.packing;
- return `<div class="meter14" title="${esc(summary)}" style="--fill14:${pct}%${progressColor20(t)}"><div class="value14" role="progressbar" aria-label="Overall progress" aria-valuetext="${esc(pct+'% · '+summary)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">OVERALL PROGRESS · ${pct}%</div><div class="steps14">${markers}</div><button type="button" class="explain26" data-progress26="${esc(t.id)}" title="View progress calculation and handoffs" aria-label="View progress calculation for ${esc(t.id)}"></button></div>`
+ const early=t.toolStatus!=='Packing'&&fiSummaryStatus(t)!=='Shipped'&&shippingKeys(t).some(([k])=>t.shipping?.completed?.[k]);
+ const summary='FI '+p.fi+'% · PACKING '+p.packing+'% · WEIGHTS '+p.weights.fi+' / '+p.weights.packing+(early?' · Early handoffs count when Packing begins':'');
+ return `<div class="meter14" title="${esc(summary)}" style="--fill14:${pct}%${progressColor20(t)}"><div class="value14" role="progressbar" aria-label="Overall progress" aria-valuetext="${esc(pct+'% · '+summary)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">OVERALL PROGRESS · ${pct}%</div><div class="steps14">${markers}</div><button type="button" class="explain26" data-progress26="${esc(t.id)}" title="${esc(summary)} · View calculation and handoffs" aria-label="View progress calculation for ${esc(t.id)}"></button></div>`
 }
 function b1217Signal(t){
  const base=phaseSignal14(t);
@@ -3931,7 +3991,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.30 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.31 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -3999,7 +4059,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150030" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150031" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -5505,6 +5565,14 @@ function fitIdentity30(){
 }
 function fitLiveReadouts(){
   fitIdentity30();
+  document.querySelectorAll('#app .cc53-grid .live-fi-metric:not(.cycle154)>small').forEach(el=>{
+   const parent=el.parentElement;
+   if(!parent.clientHeight||!el.clientWidth)return;
+   const max=Math.min(22,parent.clientHeight*.28,el.clientWidth*.036);
+   const draw=n=>el.style.setProperty('font-size',n+'px','important');
+   draw(max);
+   for(let n=max-1;n>=Math.max(7,max*.48)&&el.scrollHeight>parent.clientHeight*.34+1;n--)draw(n)
+  });
 
   document.querySelectorAll('#app .cc135-live-layout :is(.cc54-countdown,.live-cycle-card>.live-metric-body)').forEach(fitMessage);
 }
@@ -5624,7 +5692,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.30 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.31 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6258,7 +6326,7 @@ async function connectSession(interactive){
   }
 }
 async function autoSync(){
-  if(sessionConnect||autoSyncBusy||pendingWrites||Date.now()<graphCooldownUntil)return;
+  if(navigator.onLine===false||sessionConnect||autoSyncBusy||pendingWrites||Date.now()<graphCooldownUntil)return;
   if(authRequired){
     if(localStorage.getItem(SHARED_MODE_KEY)!=='1'||Date.now()<nextAuthCheck)return;
     if(!account){
@@ -6331,7 +6399,8 @@ async function startup12(){
 }
 function wake12(){
  if(localStorage.getItem(SHARED_MODE_KEY)!=='1'||location.protocol==='file:'||sessionConnect||autoSyncBusy)return;
- if(!sharedActive&&!authRequired){startupRetryAt=0;startup12();return}
+ if(navigator.onLine===false||pendingWrites||Date.now()<graphCooldownUntil)return;
+ if(!sharedActive&&!authRequired&&!editingIsActive()){startupRetryAt=0;startup12();return}
  autoSync().catch(e=>console.warn('Connection retry:',errorCode(e)))
 }
 document.addEventListener('DOMContentLoaded',async()=>{
@@ -6341,7 +6410,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
   localStorage.setItem(SHARED_MODE_KEY,'1');
   await startup12()
 });
-window.addEventListener('online',wake12);
+window.addEventListener('online',()=>{
+ if(location.protocol==='file:'||localStorage.getItem(SHARED_MODE_KEY)!=='1')return;
+ if(!editingIsActive()&&!pendingWrites&&Date.now()>=graphCooldownUntil){
+  nextAuthCheck=0;nextPollAt=0;
+ }
+ wake12()
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=startupRetryAt)wake12()});
 })();
 
@@ -6531,7 +6606,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.30':label+' · V15.0.30';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.31':label+' · V15.0.31';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
