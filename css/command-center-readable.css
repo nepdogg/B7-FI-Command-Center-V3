@@ -1192,7 +1192,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:nth-child(2) strong small:first-child:not(:last-child){font-size:min(3.6cqw,10.8cqh)!important;max-width:98%!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159>.fact159:first-child strong small{font-size:min(4.1cqw,12cqh)!important}
 
-/* V15.0.29: standard tool photography only. */
+/* V15.0.30: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
 
@@ -1231,7 +1231,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14[style*="--progress20"]::before{background:linear-gradient(#ffffff38,transparent 55%,#0002),var(--progress20)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges button[disabled][data-fixed20]{cursor:default!important;opacity:1!important}
 
-/* V15.0.29 | Shared horizontal lamp assembly. No additional layout tracks. */
+/* V15.0.30 | Shared horizontal lamp assembly. No additional layout tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --lip:linear-gradient(103deg,#26272a,#999b9d 3%,#fafafa 7%,#737577 14%,#353638 24%,#b9babd 43%,#fff 46%,#737478 54%,#313234 72%,#ddd 91%,#555 99%);
  border:0!important;box-shadow:none!important;
@@ -1272,7 +1272,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .meter14{border:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{border:none!important;box-shadow:none!important}
 
-/* 15.0.29. The two views of the same unlettered steel casting meet at
+/* 15.0.30. The two views of the same unlettered steel casting meet at
    x=743. Only the live lens is tinted. Keep the original button overlay. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --steel22:url("../assets/tower-steel-22.png");
@@ -1326,7 +1326,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{inset:20% 4% 22% 6%!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .plate154>button.hit1510{z-index:4!important}
 
-/* 15.0.29 — common instrument panel; reallocate the old lower heading */
+/* 15.0.30 — common instrument panel; reallocate the old lower heading */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .modern154.wide155{
  --cap23:36px;
  grid-template-rows:calc(var(--strip155) + var(--cap23)) var(--bar14) minmax(0,1fr) 14.4%!important;
@@ -1401,7 +1401,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[aria-current="step"]{background:linear-gradient(#bbb,#fff 44%,#eee 65%,#bdbdbd)!important;box-shadow:inset 0 0 4px white!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[data-complete="false"]:not([aria-current]){background:#aaa!important}
 
-/* 15.0.29. A shared lip and content inset, without changing card tracks. */
+/* 15.0.30. A shared lip and content inset, without changing card tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155{
  --rim24:5px;
  --heading24:42px;
@@ -1471,7 +1471,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{content:none!important;display:none!important}
 
-/* 15.0.29. Straight steel rails sampled from the center of the original
+/* 15.0.30. Straight steel rails sampled from the center of the original
    housing. Each glass window has its own inset and gasket. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23 {
  --steel25:repeating-linear-gradient(0deg,#ffffff19 0 1px,#00000009 1px 2px,transparent 2px 4px),linear-gradient(104deg,#666,#e9e9e9 5%,#707070 13%,#f8f8f8 22%,#898989 32%,#f7f7f7 34%,#979797 46%,#fff 57%,#797979 69%,#f3f3f3 80%,#999 94%,#dedede);
@@ -1569,7 +1569,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
  background:linear-gradient(#909090,#aeaeae 52%,#979797)!important
 }
 
-/* V15.0.29 | Keep the existing outer tracks. */
+/* V15.0.30 | Keep the existing outer tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.explain26{
  display:block!important;position:absolute!important;inset:0!important;z-index:4!important;
  appearance:none!important;background:transparent!important;cursor:pointer!important;
@@ -1602,7 +1602,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 #modalBody .report26 p{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #777}
 #modalBody .report26 strong{text-align:right;font-variant-numeric:tabular-nums}
 
-/* V15.0.29. One independent grid for the three checklists and five trackers. */
+/* V15.0.30. One independent grid for the three checklists and five trackers. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges:has(>.board27){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--heading24,40px) minmax(0,1fr)!important;gap:0!important;padding:0 var(--rim24,4px) var(--rim24,4px)!important;min-height:0!important;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges>.board27{
  grid-area:2/1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1.95fr)) repeat(4,minmax(0,1fr))!important;
@@ -1758,3 +1758,70 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .heading12{justify-content:center!important;gap:1%!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .heading12>small{padding-left:1%!important}
+
+/* One grid under the tool photo, including the process and lamp pair. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc58-information .cc55-tool-details{
+ display:grid!important;grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr))!important;
+ gap:var(--rim24,4px)!important;min-height:0!important;align-items:stretch!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc58-information .cc55-tool-details>:is(.c11-identity-stack,.fi-process-status){display:contents!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.cc58-information .cc55-tool-details .c11-id-badge,.banner156 .cc62-mini-content .compact-tool-badge){
+ display:grid!important;grid-template:42% 58% / minmax(0,1fr)!important;
+ grid-area:auto!important;min-height:0!important;min-width:0!important;width:100%!important;height:100%!important;
+ container-type:size!important;box-sizing:border-box!important;padding:0!important;margin:0!important;gap:0!important;
+ border:1px solid #808080!important;border-radius:4px!important;overflow:hidden!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.cc58-information .cc55-tool-details .c11-id-badge,.banner156 .cc62-mini-content .compact-tool-badge)>:is(small,span,strong){
+ grid-area:auto!important;display:grid!important;place-items:center!important;text-align:center!important;
+ font:900 var(--label30,min(7cqw,30cqh))/1 "Arial Black",Arial,sans-serif!important;
+ letter-spacing:0!important;text-transform:uppercase!important;white-space:nowrap!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ padding:0!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;opacity:1!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.cc58-information .cc55-tool-details .c11-id-badge,.banner156 .cc62-mini-content .compact-tool-badge)>strong{
+ font-size:var(--value30,min(8cqw,39cqh))!important
+}
+/* The black inset starts below the shared silver title. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23{
+ --space30:var(--rim24,5px);
+ background:var(--shell24)!important;isolation:isolate;position:relative!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23::before{
+ content:"";position:absolute;inset:var(--heading24) var(--space30) var(--space30);
+ background:#050505;border-radius:6px;z-index:-1;pointer-events:none
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154::before,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154::after{content:none!important;display:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.signal154{
+ border:none!important;padding:var(--space30)!important;gap:var(--space30)!important;
+ background:transparent!important;min-height:0!important;box-sizing:border-box!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154>:is(.plate154,.lens154){
+ height:100%!important;margin:0!important;border-radius:6px!important;min-height:0!important;
+ box-shadow:inset 0 0 0 1px #777,inset 0 0 5px #000!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23>.meter14{
+ width:auto!important;height:auto!important;place-self:stretch!important;
+ margin:0 var(--space30) var(--space30)!important;border:none!important;border-radius:6px!important;
+ background:linear-gradient(#111,#292929 30%,#080808 61%,#050505 61%)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.meter14::after{
+ border-radius:6px!important;box-shadow:inset 0 0 0 1px #888,inset 0 2px 5px #000b,inset 0 -2px 3px #0008!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.meter14>.steps14{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:var(--space30)!important;padding:var(--space30) 0 0!important;background:#050505!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.meter14>.steps14>span{
+ border:1px solid #777!important;border-radius:4px!important;box-sizing:border-box!important;
+ font-size:min(1.8cqw,24cqh)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .cc58-information>.cc73-information-body{
+ grid-template-rows:minmax(0,51fr) minmax(0,49fr)!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .cc58-information .cc55-tool-details{
+ height:100%!important;box-sizing:border-box!important;grid-auto-flow:row!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .fleet-compact-grid article.banner156>.cc62-mini-content>.b139-mini-info{
+ grid-template-rows:repeat(4,52px)!important
+}
