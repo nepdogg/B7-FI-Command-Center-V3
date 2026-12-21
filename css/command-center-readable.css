@@ -1192,7 +1192,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:nth-child(2) strong small:first-child:not(:last-child){font-size:min(3.6cqw,10.8cqh)!important;max-width:98%!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159>.fact159:first-child strong small{font-size:min(4.1cqw,12cqh)!important}
 
-/* V15.0.28: standard tool photography only. */
+/* V15.0.29: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
 
@@ -1231,7 +1231,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14[style*="--progress20"]::before{background:linear-gradient(#ffffff38,transparent 55%,#0002),var(--progress20)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges button[disabled][data-fixed20]{cursor:default!important;opacity:1!important}
 
-/* V15.0.28 | Shared horizontal lamp assembly. No additional layout tracks. */
+/* V15.0.29 | Shared horizontal lamp assembly. No additional layout tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --lip:linear-gradient(103deg,#26272a,#999b9d 3%,#fafafa 7%,#737577 14%,#353638 24%,#b9babd 43%,#fff 46%,#737478 54%,#313234 72%,#ddd 91%,#555 99%);
  border:0!important;box-shadow:none!important;
@@ -1272,7 +1272,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .meter14{border:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{border:none!important;box-shadow:none!important}
 
-/* 15.0.28. The two views of the same unlettered steel casting meet at
+/* 15.0.29. The two views of the same unlettered steel casting meet at
    x=743. Only the live lens is tinted. Keep the original button overlay. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --steel22:url("../assets/tower-steel-22.png");
@@ -1326,7 +1326,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{inset:20% 4% 22% 6%!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .plate154>button.hit1510{z-index:4!important}
 
-/* 15.0.28 — common instrument panel; reallocate the old lower heading */
+/* 15.0.29 — common instrument panel; reallocate the old lower heading */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .modern154.wide155{
  --cap23:36px;
  grid-template-rows:calc(var(--strip155) + var(--cap23)) var(--bar14) minmax(0,1fr) 14.4%!important;
@@ -1401,7 +1401,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[aria-current="step"]{background:linear-gradient(#bbb,#fff 44%,#eee 65%,#bdbdbd)!important;box-shadow:inset 0 0 4px white!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[data-complete="false"]:not([aria-current]){background:#aaa!important}
 
-/* 15.0.28. A shared lip and content inset, without changing card tracks. */
+/* 15.0.29. A shared lip and content inset, without changing card tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155{
  --rim24:5px;
  --heading24:42px;
@@ -1471,7 +1471,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{content:none!important;display:none!important}
 
-/* 15.0.28. Straight steel rails sampled from the center of the original
+/* 15.0.29. Straight steel rails sampled from the center of the original
    housing. Each glass window has its own inset and gasket. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23 {
  --steel25:repeating-linear-gradient(0deg,#ffffff19 0 1px,#00000009 1px 2px,transparent 2px 4px),linear-gradient(104deg,#666,#e9e9e9 5%,#707070 13%,#f8f8f8 22%,#898989 32%,#f7f7f7 34%,#979797 46%,#fff 57%,#797979 69%,#f3f3f3 80%,#999 94%,#dedede);
@@ -1569,7 +1569,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
  background:linear-gradient(#909090,#aeaeae 52%,#979797)!important
 }
 
-/* V15.0.28 | Keep the existing outer tracks. */
+/* V15.0.29 | Keep the existing outer tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.explain26{
  display:block!important;position:absolute!important;inset:0!important;z-index:4!important;
  appearance:none!important;background:transparent!important;cursor:pointer!important;
@@ -1602,7 +1602,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 #modalBody .report26 p{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #777}
 #modalBody .report26 strong{text-align:right;font-variant-numeric:tabular-nums}
 
-/* V15.0.28. One independent grid for the three checklists and five trackers. */
+/* V15.0.29. One independent grid for the three checklists and five trackers. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges:has(>.board27){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--heading24,40px) minmax(0,1fr)!important;gap:0!important;padding:0 var(--rim24,4px) var(--rim24,4px)!important;min-height:0!important;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges>.board27{
  grid-area:2/1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1.95fr)) repeat(4,minmax(0,1fr))!important;
@@ -1725,3 +1725,36 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .live-packing-step.done[aria-checked=true] :is(b,.plan187,small,strong,.live-packing-check-cell){
  background:transparent!important;color:#080808!important;-webkit-text-fill-color:#080808!important;text-shadow:none!important
 }
+
+/* Keep the silver shell outside each black content well. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155>.instruments23{
+ background:linear-gradient(transparent 0 var(--heading24),#050505 var(--heading24)) content-box,var(--shell24) border-box!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154{
+ background:#050505!important;box-shadow:none!important;
+ border:var(--rim24,4px) solid #050505!important;box-sizing:border-box!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154::before,
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23>.signal154::after{height:5%!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges>.board27{
+ background:#050505!important;padding:var(--rim24,4px)!important;border-radius:6px!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .board27 .pair27{background:#050505!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .board27 button:not([data-state27=done]):not(:hover):not(:focus-visible){
+ background:#050505!important;border-color:#747474!important
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc77-daily-status .status19 .email-latest{border:0!important;padding-top:0!important}
+/* Use one size for main section names. Counts and timestamps are metadata. */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app{--section29:clamp(16px,1.44vw,28px)}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid{--section29:calc(var(--heading24,42px) * .65)}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.panel>h2,.panel>h3,.detail>h3,.search-result-group>h3,.subsection>h3,.reference-group>h3,.admin-mode-box>h3,.intelligence-editor-section-head>h3,.fi-start>h2,.fleet-type-divider,.panel-head>h2,.panel-head>h3,.b7-center-heading>h2,.section-heading,.lead-section-title,.section-workspace-body>h2,.quarter-archive-head h2,.cc144-visual-heading),
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid :is(.cc55-title,.cc74-tower-heading,.c11-status-card>.label,.heading12>b,.badges14>span:first-child,.c11-progress-head>b,.panels23>.fact159>span,.title23>b){
+ font-family:"Arial Black",Arial,sans-serif!important;font-weight:900!important;
+ font-size:var(--section29)!important;line-height:1.04!important;letter-spacing:0!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid :is(.heading12>small,.badges14>.filter26,.count29){
+ font:900 .62em/1 Arial,sans-serif!important;white-space:nowrap!important;
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;
+}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .heading12{justify-content:center!important;gap:1%!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc53-grid .heading12>small{padding-left:1%!important}
