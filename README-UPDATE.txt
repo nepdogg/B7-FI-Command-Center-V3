@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.34
-Apply the update over V15.0.33 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.35
+Apply the update over V15.0.34 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -98,3 +98,7 @@ Tool Card Presentation fixes the width of FI Progress, Micro Schedule, Lead / Ad
 
 V15.0.34 — All Tools and Hybrid Presentation
 Mini cards use the live signal tower, overall progress and five milestones. Select the progress bar on All Tools or on the active Hybrid card to view the calculation. Side cards select the tool.
+
+V15.0.35 — Silver headings, navigation states and tool card shortcuts
+Administration Center > Tool Badges > Tool badge completion settings. Rules apply to this browser and building only. Save a choice for each badge. Restore defaults resets just these rules. POD defaults to Started. Inapplicable badges stay excluded and open NCs block closure.
+Click a FI or Lead / Admin title for quick edit and the bar for its checklist. The tower opens System Intelligence. Ship Countdown opens the tool schedule. The status title opens history and Status Center, the body edits the latest entry. The photo opens the enlarged image with Edit Tool. Badge completion is independent of overall progress.
