@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.36
-Apply the update over V15.0.35 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.37
+Apply the update over V15.0.36 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -105,3 +105,6 @@ Click a FI or Lead / Admin title for quick edit and the bar for its checklist. T
 
 V15.0.36 — Update Command Center > Tool Badges
 All three groups include applicable dropdowns, CA Source and STR. Fixed requirements and exemptions follow the selected customer and type. Use the tracker buttons for options, ship kit, wafer counts and equipment. Apply to Draft keeps equipment changes with this tool until Save Updates. Cancel discards the draft. The footer and dropdown contrast have been updated.
+
+V15.0.37 — Full-screen Tool Badge Dashboard
+Click the Live Operations or Presentation tool photo. Select badges to edit, then Save and Close. Close or Escape discards edits after confirmation. Automatic fields follow the tool requirements. Use Enlarge Tool Photo for the original image. Trackers open separately after badge changes are saved.

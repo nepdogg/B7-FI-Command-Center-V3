@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.36', BUILD='20261214-V15.0.36-SILVER';
+const VERSION='15.0.37', BUILD='20261214-V15.0.37-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -2733,7 +2733,7 @@ function b718PresentationSettingsPanel(){let c=b718PresentationConfig();return `
 function b718SavePresentationSettings(reset=false){const val=id=>document.getElementById(id)?.value;const checked=id=>!!document.getElementById(id)?.checked;const seconds=id=>Math.max(5,Math.min(120,Number(val(id))||15));state.config=state.config||{};state.config.presentation=reset?{rotation:'alternate',summarySeconds:15,toolSeconds:20,sort:'priority',includeShipped:false,alerts:'overlay',statusPanels:true,autoRefresh:true,hideControls:true}:{rotation:val('b718-rotation')||'alternate',summarySeconds:seconds('b718-summary-time'),toolSeconds:seconds('b718-tool-time'),sort:val('b718-sort')||'priority',includeShipped:checked('b718-shipped'),alerts:val('b718-alerts')||'overlay',statusPanels:checked('b718-panels'),autoRefresh:checked('b718-refresh'),hideControls:checked('b718-controls')};saveState('PRESENTATION SETTINGS SAVED');render();}
 document.addEventListener('click',e=>{if(e.target.closest('[data-b718-presentation-save]')){e.preventDefault();b718SavePresentationSettings(false)}else if(e.target.closest('[data-b718-presentation-reset]')){e.preventDefault();b718SavePresentationSettings(true)}},true);
 let b718SlideTime=Date.now();let b718LastPresentation=false;let b718Slide='tool';
-function b718PresentationTick(){if(!presentationActive||presentationEditorActive||mode!=='view'||route.center!=='operations'){b718LastPresentation=false;return}if(route.sub==='hybrid')return;const c=b718PresentationConfig();if(!b718LastPresentation){b718LastPresentation=true;b718SlideTime=Date.now();b718Slide=route.sub==='summary'?'summary':'tool';return}if(livePaused)return;let seconds=b718Slide==='summary'?c.summarySeconds:c.toolSeconds;if(Date.now()-b718SlideTime<seconds*1000)return;b718SlideTime=Date.now();const a=carouselTools();if(!a.length)return;if(c.rotation==='tools'){route.sub='live';liveIndex=(liveIndex+1)%a.length;b718Slide='tool'}else if(c.rotation==='alternate'){if(b718Slide==='tool'){route.sub='summary';b718Slide='summary'}else{route.sub='live';liveIndex=(liveIndex+1)%a.length;b718Slide='tool'}}else{if(b718Slide==='summary'){route.sub='live';b718Slide='tool'}else if(liveIndex>=a.length-1){route.sub='summary';liveIndex=0;b718Slide='summary'}else{route.sub='live';liveIndex++}}render();}
+function b718PresentationTick(){if(dashboard37)return;if(!presentationActive||presentationEditorActive||mode!=='view'||route.center!=='operations'){b718LastPresentation=false;return}if(route.sub==='hybrid')return;const c=b718PresentationConfig();if(!b718LastPresentation){b718LastPresentation=true;b718SlideTime=Date.now();b718Slide=route.sub==='summary'?'summary':'tool';return}if(livePaused)return;let seconds=b718Slide==='summary'?c.summarySeconds:c.toolSeconds;if(Date.now()-b718SlideTime<seconds*1000)return;b718SlideTime=Date.now();const a=carouselTools();if(!a.length)return;if(c.rotation==='tools'){route.sub='live';liveIndex=(liveIndex+1)%a.length;b718Slide='tool'}else if(c.rotation==='alternate'){if(b718Slide==='tool'){route.sub='summary';b718Slide='summary'}else{route.sub='live';liveIndex=(liveIndex+1)%a.length;b718Slide='tool'}}else{if(b718Slide==='summary'){route.sub='live';b718Slide='tool'}else if(liveIndex>=a.length-1){route.sub='summary';liveIndex=0;b718Slide='summary'}else{route.sub='live';liveIndex++}}render();}
 setInterval(b718PresentationTick,1000);
 window.cc187AdminTool=()=>document.getElementById('cc187-admin-light')?(state.tools.find(t=>t.toolStatus!=='Archived')||{...defaultTool(),id:'PREVIEW'}):null;
 /* Browser appearance is independent of site records and the List. */
@@ -3815,7 +3815,7 @@ function readinessRows(t,compact=false){
 }
 
 function edit13(action,id,label){
- if(action==='photo32'||action==='history32')return `data-edit13="${action}" data-id13="${esc(id)}" role="button" tabindex="0" title="${action==='photo32'?'Enlarge photo and access tool controls':'View saved status history'}"`;
+ if(action==='photo32'||action==='history32')return `data-edit13="${action}" data-id13="${esc(id)}" role="button" tabindex="0" title="${action==='photo32'?'Open full-screen tool badge dashboard':'View saved status history'}"`;
  return `data-edit13="${action}" data-id13="${esc(id)}" role="button" tabindex="0" title="Edit ${label}"`
 }
 // Route live-card shortcuts without intercepting the daily draft editor.
@@ -3854,13 +3854,166 @@ document.addEventListener('click',shortcut35,true);
 document.addEventListener('keydown',shortcut35,true);
 
 
+// Full-screen instrument panel. Reuse the group editor's rules and conflict checks.
+let dashboard37=false;
+function merge37(current,base,changes){
+ return groups27.reduce((t,[,keys],i)=>{
+  const entries=Object.entries(changes).filter(([k])=>keys.includes(k));
+  return entries.length?patch27(t,base,i,Object.fromEntries(entries)):t
+ },current)
+}
+function face37(x){
+ const status={done:'Complete',active:'In progress',attention:'Attention',pending:'Outstanding',na:'Not applicable'}[x.stage];
+ const control=(field,text,choices,caption)=>`<label><span>${esc(text)}</span><select data-key="${x.k}" data-field="${field}" aria-label="${esc(x.name+' '+caption)}">${badgeSelectOptions(x.k,[...new Set([...choices,x.v[field]])],x.v[field])}</select></label>`;
+ const message=x.fixed?`<strong>${esc(x.fixed)}</strong>`:x.v.required?
+  control('required','Required · '+x.v.required,['TBD','Yes','No'],'required')+control('status',x.v.status,x.k==='source'?CUSTOMER_SOURCE_STATUS_OPTIONS:STR_STATUS_OPTIONS,'status'):
+  control('value',x.k==='ncClose'&&x.note?(x.stage==='attention'?'Open NCs':x.note):badgeRules[x.k][x.v.value],Object.keys(badgeRules[x.k]),'selection');
+ return `<article data-badge="${x.k}" data-state="${x.stage}"><b>${esc(x.name)}</b><div>${message}</div><small><i></i>${status}${x.fixed?' · Auto':''}</small></article>`
+}
+function counts37(t){
+ const parts=groups27.map(([,keys])=>keys.map(k=>item27(t,k)));
+ return [...parts.map(summary27),summary27(parts.flat())].map(r=>r.total?r.done+' / '+r.total+' · '+r.pct+'%':'N/A')
+}
+function panel37(t){
+ const signal=b1217Signal(t),custom=window.B7LightingSettings?.colorForTone(signal.tone);
+ const lamp=/^#[0-9a-f]{6}$/i.test(custom)?custom:towerCustomColor(signal.tone,'lampColor');
+ const rgb=lamp.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179;
+ const rank=priorityBadgeInfo(t).rank, pct=overallToolProgress(t).pct,counts=counts37(t);
+ const tracker=(key,name,value)=>`<button data-go="${key}"><b>${name} ↗</b><span>${esc(value)}</span></button>`;
+ const kit=flag=>{const x=optSummary(t,flag);return tracker(flag?'shipkit':'options',flag?'Ship kit':'Options',x.exempt?'Not required':x.missing?x.label:x.n&&x.v===x.n?'✓ Complete':x.n?x.r+' of '+x.n+' received':x.label)};
+ const eq=kind=>{const x=equipmentStats(t,kind);return tracker(kind,kind==='computers'?'Computer tracking':'Component tracking',x.unique+' units · '+x.rows+' events · '+x.swaps+' swaps')};
+ return `<header><span>Tool badge dashboard · ${esc(t.id)}</span><span id="total">${counts[3]} complete</span></header>
+ <div class="tower"><div>${Number.isSafeInteger(rank)&&rank>0?'#'+rank+' | ':''}${esc(t.alias||t.id)}</div><div class="lamp" style="--tone:${lamp};color:${light?'#080808':'white'}">${esc(towerDisplayMessage(signal))}</div></div>
+ <div class="progress" style="--pct:${pct}%">Overall progress · ${pct}%</div>
+ <main>${groups27.map(([name,keys],i)=>`<section><h2>${esc(name)} <span id="count${i}">${counts[i]}</span></h2><div class="bank">${keys.map(k=>face37(item27(t,k))).join('')}</div></section>`).join('')}</main>
+ <aside>${kit(false)}${kit(true)}${tracker('wafers','System wafers',indicatorStateForSlot(t,'systemWafers').state||'Kit status not set')}${eq('computers')}${eq('components')}</aside>
+ <footer><button id="photo">Enlarge tool photo</button><output aria-live="polite">Select a badge to update it</output><button id="close">Close</button><button id="save" disabled>Save &amp; close</button></footer>`
+}
+function open37(id){
+ const get=()=>state.tools.findIndex(t=>String(t.id)===String(id));
+ const tool=state.tools[get()];if(!tool||dashboard37)return;
+ const base=clone(tool),changes={},previous=document.activeElement;
+ const host=document.createElement('div');host.id='badgeHost37';
+ const root=host.attachShadow({mode:'open'}),find=s=>root.querySelector(s);
+ root.innerHTML=`<style>:host{all:initial;color-scheme:dark}
+*{box-sizing:border-box}
+dialog{--silver:linear-gradient(110deg,#aaa,#ededed 48%,#aaa);--gap:clamp(4px,.65vmin,12px);position:fixed;inset:0;margin:0;padding:.8vmin;max-width:none;max-height:none;width:100vw;height:100dvh;background:#030303;color:white;border:none;font:900 clamp(12px,min(1.1vw,2.1vh),30px)/1.08 "Arial Black",Arial,sans-serif;text-transform:uppercase;overscroll-behavior:contain}
+dialog::backdrop{background:black}
+.panel,section,.bank,main,.tower,aside,footer,article{display:grid;gap:var(--gap);min-width:0;min-height:0}
+.panel{height:100%;min-height:600px;grid-template-rows:5fr 9fr 4fr 63fr 11fr 6fr}
+header,h2,article b,aside b{background:var(--silver);color:#080808;text-shadow:0 1px #ffffff50}
+header,h2,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{padding:0 1%;font-size:1.18em;border-radius:5px}
+.tower{grid-template-columns:1fr 2fr;background:linear-gradient(#eee,#777 12%,#222 50%,#eee 92%,#777);padding:.4vmin;border-radius:5px}
+.tower div,.progress{position:relative;display:grid;place-items:center;min-width:0;background:#070707;border:1px solid #999;border-radius:4px;text-align:center;font-size:clamp(15px,min(3.2vw,5vh),80px);text-shadow:0 0 .22em #fff8;overflow-wrap:anywhere}
+.tower .lamp{background:linear-gradient(#0004,#fff3 23%,transparent 55%,#0003),var(--tone);box-shadow:inset 0 0 .22em #000b;text-shadow:0 1px 3px #0007}
+.progress{background:linear-gradient(#999,#fff,#aaa) left/var(--pct) 100% no-repeat,linear-gradient(#333,#000);font-size:1.17em;text-shadow:-1px -1px 1px black,1px 1px 1px black,0 0 4px black}
+main{grid-template-columns:3fr 2fr 2fr}
+section{grid-template-rows:auto 1fr;border:1px solid #aaa;border-radius:5px;padding:var(--gap);background:#090909}
+h2{font:inherit;font-size:1.04em;padding:.47em;margin:0;border-radius:3px}
+h2 span{font-size:.86em;white-space:nowrap}
+.bank{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+section:first-child .bank{grid-template-columns:repeat(3,minmax(0,1fr))}
+article:last-child{grid-column:span 2}
+article,button{background:linear-gradient(#222,#050505 46%,#101010);border:1px solid #878787;color:white;border-radius:5px;text-align:center;padding:0;overflow:hidden}
+article{position:relative;grid-template-rows:27% 1fr 23%;gap:0;--led:#eee}
+article[data-state=done]{--led:#4bff8b}
+article[data-state=active]{--led:#ffcf45}
+article[data-state=attention]{--led:#ff5555}
+article[data-state=na]{--led:#707477}
+article b,aside b,small,label,strong,article>div,aside span{display:flex;align-items:center;justify-content:center}
+article b,aside b{font-size:.91em;padding:0 .2em}
+article:has(select) b:after{content:'▾';font-size:.8em;margin-left:.45em}
+article>div{flex-direction:column;padding:.1em .24em;font-size:1.05em;text-shadow:0 0 5px #ffffff42}
+label,strong{width:100%;height:100%;overflow-wrap:anywhere}
+label:has(+label),label+label{position:relative;height:50%;font-size:.86em}
+label:has(+label){border-bottom:1px solid #555}
+select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font:700 16px Arial;color:white;background:#111;text-transform:uppercase}
+label:focus-within,label:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+article:has(select):is(:hover,:focus-within){border-color:white;box-shadow:inset 0 0 14px #fff3,0 0 0 1px white}
+small{font-size:.74em;letter-spacing:.045em;color:#ddd;gap:.65em;background:#0006}
+i{width:.86em;height:.86em;background:var(--led);border-radius:50%;box-shadow:0 0 .6em var(--led),inset 0 1px 1px #fffa}
+aside{grid-template-columns:repeat(5,minmax(0,1fr))}
+button{cursor:pointer;font:inherit;text-transform:uppercase}
+aside button{display:grid;grid-template-rows:35% 1fr}
+aside span{font-size:.94em;padding:0 .3em}
+button:not(:disabled):is(:hover,:focus-visible){background:var(--silver);color:black;outline:1px solid white}
+button:disabled{opacity:.52;cursor:default}
+footer button{height:100%;padding:0 1em}
+output{flex:1;text-align:center;color:#ccc;font-size:.9em}
+#save:enabled{background:var(--silver);color:black}
+.preview{position:fixed;inset:0;background:black!important;color:white!important;width:100%;height:100%;z-index:2}
+.preview img{display:block;width:100%;height:90%;object-fit:contain}
+@media(max-width:950px),(max-aspect-ratio:1/1){
+.panel{height:auto;grid-template-rows:auto}
+header,.tower,.progress,footer{min-height:40px}
+main{grid-template-columns:1fr}
+.bank,section:first-child .bank{grid-auto-rows:95px;grid-template-rows:none;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+article:last-child{grid-column:auto}
+aside{grid-template-columns:repeat(2,1fr);grid-auto-rows:75px}
+footer{position:sticky;bottom:0;background:black;flex-wrap:wrap;padding:5px}
+footer button{height:36px;padding:0 8px}
+output{flex-basis:100%;order:-1}
+}
+
+</style><dialog aria-label="Tool badge dashboard"><div class="panel">${panel37(base)}</div><button class="preview" aria-label="Return to badges" hidden><img alt="Tool photo" src="${esc(individualToolPhoto(base)||familyImage(base))}"><span>Back to badges</span></button></dialog>`;
+ (document.fullscreenElement||document.body).appendChild(host);
+ const dialog=find('dialog'),preview=find('.preview'),out=find('output');
+ const changed=()=>Object.keys(changes).length>0;
+ function leave(){
+  dialog.close();host.remove();dashboard37=false;
+  if(presentationActive)b718SlideTime=Date.now();
+  previous?.focus?.({preventScroll:true})
+ }
+ function cancel(){
+  if(!preview.hidden){preview.hidden=true;find('#photo').focus();return}
+  if(!changed()||confirm('Discard unsaved badge changes?'))leave()
+ }
+ function save(){
+  const at=get(),current=state.tools[at];if(!current){out.textContent='Tool no longer available';return}
+  try{
+   const next=finish27(merge37(current,base,changes));
+   state.tools[at]=next;
+   if(!saveState('TOOL BADGES UPDATED · '+id)){state.tools[at]=current;out.textContent='Save failed. Changes remain open.';return}
+  }catch(err){state.tools[at]=current;out.textContent=err.message;return}
+  leave();render();if(presentationActive)requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))
+ }
+ dialog.addEventListener('change',e=>{
+  const {key,field}=e.target.dataset;if(!key)return;
+  const was=fields27(base,key),value={...(changes[key]||was),[field]:e.target.value};
+  if(JSON.stringify(was)===JSON.stringify(value))delete changes[key];else changes[key]=value;
+  const draft=merge37(base,base,changes),counts=counts37(draft);
+  find('[data-badge="'+key+'"]').outerHTML=face37(item27(draft,key));
+  find('[data-key="'+key+'"][data-field="'+field+'"]').focus({preventScroll:true});
+  counts.slice(0,3).forEach((v,i)=>find('#count'+i).textContent=v);
+  find('#total').textContent=counts[3]+' complete';
+  find('#save').disabled=!changed();out.textContent=changed()?Object.keys(changes).length+(Object.keys(changes).length===1?' unsaved badge change':' unsaved badge changes'):'No changes'
+ });
+ find('#save').onclick=save;find('#close').onclick=cancel;
+ find('#photo').onclick=()=>{preview.hidden=false;preview.focus()};preview.onclick=cancel;
+ dialog.oncancel=e=>{e.preventDefault();cancel()};
+ dialog.onclick=e=>{
+  if(e.target===dialog)return cancel();
+  const key=e.target.closest('button[data-go]')?.dataset.go;if(!key)return;
+  if(changed()){out.textContent='Save or discard badge changes before opening a tracker';return}
+  if(['options','shipkit'].includes(key)&&presentationActive){out.textContent='Exit presentation to edit this tracker';return}
+  leave();
+  if(key==='wafers')return systemWaferModal(id);
+  if(['options','shipkit'].includes(key))return optOpen(id,key);
+  equipmentModal(id,key)
+ };
+ dialog.showModal();dashboard37=true;find('#close').focus({preventScroll:true})
+}
+
+
 function sectionEditor13(e){
  const el=e.target.closest?.('[data-edit13]');
  if(!el||e.target.closest('#modal')||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
  e.preventDefault();e.stopImmediatePropagation();
  const id=el.dataset.id13;
  switch(el.dataset.edit13){
-  case 'photo32':return openReadout32(id,true);
+  case 'photo32':return open37(id);
   case 'history32':return openReadout32(id,false);
   case 'tool':return openTool(id);
   case 'badges':return leadTaskModal(id);
@@ -4254,7 +4407,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.36 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.37 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -4322,7 +4475,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150036" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150037" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -5544,7 +5697,7 @@ document.addEventListener('click',e=>{
 },true);
 
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#modal:not(.hidden)'))e.stopPropagation();},true);
-const PRESENTATION_INTERACTIVE='[data-tool],[data-detail35],[data-group27],[data-equipment-open],[data-opt-open],[data-kit-open],#editor27,[data-progress26],[data-cycle14],[data-edit13],[data-intelligence-edit],[data-tasks159],[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-packing-toggle],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
+const PRESENTATION_INTERACTIVE='#badgeHost37,[data-tool],[data-detail35],[data-group27],[data-equipment-open],[data-opt-open],[data-kit-open],#editor27,[data-progress26],[data-cycle14],[data-edit13],[data-intelligence-edit],[data-tasks159],[data-presentation-exit],[data-presentation-tool-quarter],[data-summary-quarter],[data-presentation-view],[data-carousel],[data-snapshot],[data-reveal],[data-status-drilldown],[data-carousel-jump],[data-next-system-tasks],[data-save-next-system-tasks],[data-lead-tasks],[data-save-lead-tasks],[data-indicator-picker],[data-indicator-control],[data-direct-indicator],[data-direct-identity],[data-direct-priority],[data-save-direct-priority],[data-save-direct-identity],[data-save-indicator],[data-quick-field],[data-save-quick-field],[data-open-tool],[data-handoffs],[data-packing-toggle],[data-forecast-checklist],[data-select-forecast-checklist],[data-modal-cancel],#modalClose,#indicator-state,#indicator-availability,#indicator-value,#indicator-driver,#mu-launch,#mu-panel,#mu-panel *,.live-status-drilldown,.status-drilldown-modal,.status-drilldown-list,.status-drilldown-row,.modal,.modal-card,.modal-card #modalBody,.modal-card select,.modal-card input,.modal-card button,[data-universal-combo-select],[data-universal-combo-input],[data-universal-combo-root],.forecast-picker-list,.forecast-picker-row';
 document.addEventListener('click',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#presentationToolOverlay'))return;const presentationToolEdit=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='tool';if(document.body.classList.contains('presentation-mode')&&!presentationToolEdit&&!e.target.closest(PRESENTATION_INTERACTIVE)){e.preventDefault();e.stopImmediatePropagation()}},true);
 function handlePresentationExitClick(event){
@@ -5636,7 +5789,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 }
 if(window.ResizeObserver){const v115Shell=document.getElementById('stickyShell');if(v115Shell)new ResizeObserver(enforceV115ShellGeometry).observe(v115Shell)}
 window.addEventListener('resize',enforceV115ShellGeometry);
-window.addEventListener('resize',()=>{syncStickyShellHeight();fitQuarterSummaryMasters();syncLiveCardGeometry();if(presentationActive)fitPresentation();});setInterval(()=>{if(presentationActive&&!livePaused&&mode==='view'&&route.center==='operations'&&route.sub==='hybrid'&&carouselTools().length>1){liveIndex=(liveIndex+1)%carouselTools().length;render()}},8000);setInterval(()=>{if(!presentationActive&&!livePaused&&mode==='view'&&route.center==='operations'&&route.sub==='live'&&carouselTools().length>1){liveIndex=(liveIndex+1)%carouselTools().length;render()}},8000);setInterval(()=>{if(!snapshotPaused&&mode==='view'&&route.center==='operations'&&route.sub==='live'){snapshotIndex=(snapshotIndex+1)%6;render()}},12000);setInterval(()=>{if(mode!=='view'||document.body.classList.contains('screenshot-mode'))return;statusRotationIndex++;rotateBrainMessages();},8000);render();
+window.addEventListener('resize',()=>{syncStickyShellHeight();fitQuarterSummaryMasters();syncLiveCardGeometry();if(presentationActive)fitPresentation();});setInterval(()=>{if(presentationActive&&!dashboard37&&!livePaused&&mode==='view'&&route.center==='operations'&&route.sub==='hybrid'&&carouselTools().length>1){liveIndex=(liveIndex+1)%carouselTools().length;render()}},8000);setInterval(()=>{if(!presentationActive&&!dashboard37&&!livePaused&&mode==='view'&&route.center==='operations'&&route.sub==='live'&&carouselTools().length>1){liveIndex=(liveIndex+1)%carouselTools().length;render()}},8000);setInterval(()=>{if(!snapshotPaused&&mode==='view'&&route.center==='operations'&&route.sub==='live'){snapshotIndex=(snapshotIndex+1)%6;render()}},12000);setInterval(()=>{if(mode!=='view'||document.body.classList.contains('screenshot-mode'))return;statusRotationIndex++;rotateBrainMessages();},8000);render();
 
 window.B7CanonicalToolStatus=canonicalToolStatus;window.B7NormalizeToolForSync=normalizeTool;window.B7HasUnsavedChanges=()=>!!document.querySelector("dialog.parts158[open]")||dirty||(['options','shipkit'].includes(route.center)&&Array.from(document.querySelectorAll('.opt-root form input')).some(x=>x.value!==x.defaultValue))||mode==='edit'||mode==='create'||mode==='morningMeeting'||mode==='meeting';
 window.B7ApplySharedScenario=function(shared){if(FI_B5)return;if(!shared||!Array.isArray(shared.tools))return;const keepId=carouselTools()[liveIndex]?.id;state=normalize({...state,...shared,config:{...state.config,...(shared.config||{})}});restoreSharedLeadPriorities();const nextIndex=carouselTools().findIndex(t=>t.id===keepId);if(nextIndex>=0)liveIndex=nextIndex;state.environment='SCENARIO TEST';try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}render()};
@@ -5981,7 +6134,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.36 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.37 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6895,7 +7048,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.36':label+' · V15.0.36';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.37':label+' · V15.0.37';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
