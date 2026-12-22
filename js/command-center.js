@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.35', BUILD='20261214-V15.0.35-SILVER';
+const VERSION='15.0.36', BUILD='20261214-V15.0.36-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -1440,7 +1440,7 @@ function dailyVisualTargets(template){
  mark('.meter14,.signal154,.live-signal-tower,.c11-status-card.ship,.live-unified-intelligence,.live-packing-card','system-intelligence');
  mark('.cc58-information','tool-info');
  mark('.cc59-badges','badges');
- mark('[data-group27]','badges');
+ mark('[data-group27]','badges');mark('[data-equipment-open]','badges');
  mark('[data-opt-open]','options');mark('[data-kit-open]','shipkit');
  mark('.cc44-daily-status','fi','latest');
  mark('.c11-column>.c11-bottom-card','fi','notes');
@@ -1470,7 +1470,7 @@ function dailyVisualTargets(template){
  
  const badgeFields=toolBadgeFields;
  Object.entries(badgeFields).forEach(([key,field])=>mark(`[data-direct-indicator="${key}"]`,'badges',field));
- template.querySelectorAll('[data-direct-priority],[data-equipment-open],.reserved-tool-badge,.live-packing-step[disabled]').forEach(el=>{
+ template.querySelectorAll('[data-direct-priority],.reserved-tool-badge,.live-packing-step[disabled]').forEach(el=>{
    el.dataset.visualReadonly='1';el.title=el.hasAttribute('data-direct-priority')?'Priority is managed in Priority Center':el.hasAttribute('data-equipment-open')?'Equipment tracking is managed from the normal tool card':el.matches('.live-packing-step')?'Milestone not editable in this state':'Reserved badge — no input';
  });
  // Each button gets an explicit visual-edit route inherited from its card.
@@ -1491,6 +1491,64 @@ function dailyVisualTargets(template){
  });
  return template;
 }
+// One editor per workspace, backed by the selected tool's unsaved form.
+function badgeBoard36(t){
+ const groups=groups27.map(([name,keys],i)=>`<section class="group36"><h3>${esc(name)} <small data-total36="${i}"></small></h3>${keys.map(k=>row27(t,k)).join('')}</section>`).join('');
+ const tracker=(name,key,info)=>`<button class="btn" type="button" data-jump36="${key}">${name}<small>${esc(info)}</small></button>`;
+ const equip=(key,name)=>tracker(name,key,equipmentStats(t,key).rows+' events');
+ return `<h2>${esc(t.id)} · Tool badges</h2><div class="track36">${tracker('Options','options',optSummary(t,false).label)}${tracker('Ship kit','shipkit',optSummary(t,true).label)}${tracker('System wafers','wafers','Wafer counts')}${equip('computers','Computer tracking')}${equip('components','Component tracking')}</div>
+ <div class="groups36">${groups}</div><div class="extra36"></div>`
+}
+function badgeDraft36(t,card){
+ for(const [key,value] of Object.entries(card.badgeChanges36||{})){
+  if(automaticBadge20(t,key))continue;
+  setIndicatorState(t,key,value);applyBadgeToLinkedLeadTasks(t,key,value)
+ }
+ if(card.equipment36)t.equipmentTracking={...t.equipmentTracking,...clone(card.equipment36)}
+}
+function mount36(panel,card,open){
+ const base=dailyVisualDraft(card);if(!base)return;
+ const original=s=>card.querySelector('#'+card.dataset.prefix+'-'+s);
+ panel.innerHTML=badgeBoard36(base);
+ const rows=[...panel.querySelectorAll('[data-key27]')];
+ const refresh=()=>{
+  const t=dailyVisualDraft(card);
+  for(const row of rows){
+   const x=item27(t,row.dataset.key27);
+   row.dataset.stage27=x.stage;
+   const state=x.note&&!x.fixed?x.note:({done:'✓ Complete',active:'In progress',na:'Not applicable',attention:'Review',pending:'Outstanding'})[x.stage];
+   row.querySelector('small').textContent=x.fixed?state+' · '+({ccl:'Intel only',calChips:'Regera / Celestiq only',postmag:'Fixed for this tool type'})[x.k]:state;
+  }
+  groups27.forEach(([,keys],i)=>{
+   const r=summary27(keys.map(k=>item27(t,k)));
+   panel.querySelector('[data-total36="'+i+'"]').textContent=r.done+' / '+r.total+' complete'
+  })
+ };
+ for(const [name,key] of [['Packing the system','ind-packingSystem'],['System wafers','ind-systemWafers']]){
+  const src=original(key);if(!src)continue;
+  const select=src.cloneNode(true);select.removeAttribute('id');select.value=src.value;select.dataset.extra36=key;
+  const label=document.createElement('label');label.textContent=name;label.append(select);panel.querySelector('.extra36').append(label)
+ }
+ panel.onchange=e=>{
+  const select=e.target;if(!select.matches('select'))return;
+  const key=select.closest('[data-key27]')?.dataset.key27;
+  if(select.dataset.extra36)original(select.dataset.extra36).value=select.value;
+  else if(key==='source'||key==='str')original(key+'-'+select.dataset.field27).value=select.value;
+  else if(key){
+   card.badgeChanges36??={};card.badgeChanges36[key]=select.value;
+   
+  }
+  dirty=true;refresh()
+ };
+ panel.onclick=e=>{
+  const k=e.target.closest('[data-jump36]')?.dataset.jump36;if(!k)return;
+  if(k==='computers'||k==='components')equipmentModal(card.dataset.daily,k,card,()=>mount36(panel,card,open));
+  else open(k)
+ };
+ refresh();
+}
+
+
 function enhanceDailyWorkspace(){
  if(!(route.center==='operations'&&mode==='edit'&&(route.sub==='daily'||isSingleToolVisualEditor())))return;
  const single=isSingleToolVisualEditor();
@@ -1540,7 +1598,8 @@ function enhanceDailyWorkspace(){
  lighting.innerHTML='<h3 class="cc144-visual-heading">SIGNAL TOWER LIGHTING · BROWSER SETTINGS</h3><div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div><p class="cc144-lighting-note">LIGHT SETTINGS ARE SAVED ON THIS BROWSER. THEY DO NOT CHANGE TOOL STATUS OR THE MICROSOFT LIST.</p>';
  const back=document.createElement('div');back.className='cc144-editor-return';back.innerHTML='<button type="button">◀ BACK TO VISUAL EDITOR</button><small>EDIT VALUES, THEN SAVE UPDATES WHEN FINISHED.</small>';
  const tracker=document.createElement('div');tracker.className='opt-root editor-tracker';
- content.append(back,preview,lighting,tracker);
+ const badges=document.createElement('div');badges.className='badges36';
+ content.append(back,preview,lighting,tracker,badges);
  cards.forEach(card=>content.appendChild(card));holder.append(sidebar,content);list.appendChild(holder);list.dataset.workspaceReady='1';
  const currentCard=()=>{const card=single?cards[0]:cards.find(x=>x.dataset.daily===dailyWorkspaceToolId)||cards[0];hydrate(card);return card};
  const available=()=>new Set(['visual','lighting','options','shipkit',...[...(currentCard()?.querySelectorAll('.tool-editor > [data-daily-section]')||[])].map(x=>x.dataset.dailySection)]);
@@ -1563,6 +1622,9 @@ function enhanceDailyWorkspace(){
    picker.value=single?(card?.dataset.daily||''):dailyWorkspaceToolId;
    const visual=dailyWorkspaceSection==='visual',lights=dailyWorkspaceSection==='lighting';
    const tracking=['options','shipkit'].includes(dailyWorkspaceSection);
+   const editingBadges=dailyWorkspaceSection==='badges'&&!!card;
+   badges.hidden=!editingBadges;
+   if(editingBadges)mount36(badges,card,open);else badges.replaceChildren();
    tracker.hidden=!tracking;tracker.innerHTML='';
    if(tracking&&card){
      tracker.trackerCard=card;
@@ -1572,7 +1634,7 @@ function enhanceDailyWorkspace(){
    preview.hidden=!visual;lighting.hidden=!lights;back.hidden=visual;
    if(!lights)window.B7LightingSettings?.leavePreview();
    cards.forEach(row=>{
-     const active=row===card&&!visual&&!lights&&!tracking;
+     const active=row===card&&!visual&&!lights&&!tracking&&!editingBadges;
      row.hidden=!active;row.style.display=active?'':'none';
      row.querySelectorAll('.tool-editor > [data-daily-section]').forEach(section=>{const visible=active&&section.dataset.dailySection===dailyWorkspaceSection;section.hidden=!visible;section.style.display=visible?'':'none'});
    });
@@ -2590,7 +2652,7 @@ function linkEditorBadges(t,doc){
  }
 }
 function collectToolForm(t){let v=id=>document.querySelector(id)?.value??'',oldLead=t.currentLeadTask||'',oldId=t.id,previousLamp=t.lamp;t.id=v('#tf-id').trim();t.alias=v('#tf-alias');t.codename=v('#tf-code');t.model=v('#tf-model');setToolStatus(t,v('#tf-status'));t.originalQuarter=v('#tf-original-quarter')||t.originalQuarter||state.quarter;t.quarter=v('#tf-quarter')||state.quarter;t.salesOrder=v('#tf-so');t.salesOrderAvailability=missingValue(t.salesOrder)?'Not Available':'Available';t.customer=v('#tf-customer');t.customerAvailability=missingValue(t.customer)?'Not Available':'Available';t.cleanroom=v('#tf-room');t.bay=v('#tf-bay');t.driver=v('#tf-driver');t.shipDate=v('#tf-ship');t.fiHandoffDate=v('#tf-fi-handoff');t.fiPoweredDownDate=v('#tf-fi-powered-down');t.engineeringHandoffDate=v('#tf-eng-handoff');t.engineeringReturnDate=v('#tf-eng-return');t.nextForecastDate=v('#tf-next-forecast');t.sw=v('#tf-sw');t.lamp=Number(v('#tf-lamp'))||0;t.lampState=v('#tf-lamp-state')||'ON';updateLampRequestLatch(t,previousLamp);t.reducedProcess=v('#tf-process-mode')==='Reduced Process';t.process=t.reducedProcess?'Reduced Process':'Full Process';t.indicatorStates=Object.assign({},t.indicatorStates||{},{wwcType:v('#tf-ind-wwc')||'Required',postmag:t.indicatorStates?.postmag,imcConfig:v('#tf-ind-imc')||'Verify IMC Config',packingSystem:v('#tf-ind-packingSystem')||'Packing the System',completeOptions:t.indicatorStates?.completeOptions||'Need to Complete Options Testing',shipMeeting:v('#tf-ind-shipMeeting')||'Need Ship Meeting',laser:v('#tf-ind-laser')||'Verify Laser',calChips:t.indicatorStates?.calChips||'Need to Request Cal Chips',thermalRack:v('#tf-ind-thermalRack')||'Verify Thermal Rack',opk:t.indicatorStates?.opk,poweredDown:t.indicatorStates?.poweredDown||'Confirm System Power',chiller:v('#tf-ind-chiller')||'Verify Chiller',optionFiles:v('#tf-ind-optionFiles')||'Need to Create Option Files',externalCables:t.indicatorStates?.externalCables,pod:t.indicatorStates?.pod,systemWafers:v('#tf-ind-systemWafers')||'Need to Issue System Wafer Kit',ncClose:t.indicatorStates?.ncClose||'Need to Close All NCs',loader:t.indicatorStates?.loader,eqChecklists:v('#tf-ind-eqChecklists')||'Need to Complete All EQ Checklists'});t.conditionFlags=Object.assign({},t.conditionFlags||{},{wwc:['WWC','WWC 1','WWC 2','WWC 3'].includes(t.indicatorStates.wwcType),postmag:t.indicatorStates.postmag==='Remove Postmag',foresight:['Foresight Config','Foresight 2'].includes(t.indicatorStates.imcConfig),opk:['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk),options:t.indicatorStates.options==='Requested Options',shipKit:t.indicatorStates.shipKit==='Requested Ship Kit',ncEscalation:t.indicatorStates.ncClose==='NC Escalation',poweredDown:t.indicatorStates.poweredDown==='System Powered Down'});t.keyTests={...t.keyTests,avData:v('#tf-avdata')||t.keyTests?.avData||'Not Run'};t.cclStatus=v('#tf-ccl-status')||t.cclStatus||'Confirm CCL Required';t.notes=v('#tf-notes');t.nextSystemTasksMode=(v('#tf-nexttasks-mode')||'AUTO').toUpperCase()==='MANUAL'?'MANUAL':'AUTO';t.nextSystemTasksManual=[v('#tf-nexttask-1'),v('#tf-nexttask-2'),v('#tf-nexttask-3'),v('#tf-nexttask-4'),v('#tf-nexttask-5')];t.currentChecklist=v('#tf-check');t.microSchedule=v('#tf-micro');t.microStart=v('#tf-micro-start');t.microComplete=v('#tf-micro-complete');let newLead=v('#tf-leadtask');ensureFiChecklistStates(t);document.querySelectorAll('[data-fi-visual]').forEach(el=>{t.fiChecklistStates[el.dataset.fiVisual]=el.value});ensureLeadTasks(t);document.querySelectorAll('[data-lead-status]').forEach(el=>{let i=Number(el.dataset.leadStatus);if(t.leadTasks[i])t.leadTasks[i].status=el.value});document.querySelectorAll('[data-lead-notes]').forEach(el=>{let i=Number(el.dataset.leadNotes);if(t.leadTasks[i])t.leadTasks[i].notes=el.value});if(newLead!==oldLead)applyLeadBaseline(t,newLead);else t.currentLeadTask=newLead;t.leadProgress=leadProgress(t);note11(t,v('#tf-latest'));t.sourceRequired=v('#tf-source-required');t.sourceStatus=v('#tf-source-status');t.sourceHandoff=v('#tf-source-handoff');t.sourceStart=v('#tf-source-start');t.sourceComplete=v('#tf-source-complete');t.sourceNotes=v('#tf-source-notes');t.strRequired=v('#tf-str-required');t.strStatus=v('#tf-str-status');t.strDue=v('#tf-str-due');t.strNotes=v('#tf-str-notes');t.shipping.scheduleStatus=v('#tf-sch-status');t.shipping.scheduleSent=v('#tf-sch-sent')==='Yes';t.shipping.completed=t.shipping.completed||{};document.querySelectorAll('.tool-milestones [data-ms-plan]:not([readonly])').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});t.shipping.notes=v('#tf-sch-notes');if(t.toolStatus==='Shipped'&&v('#tf-actual-ship')){t.shipping.actualShipDate=v('#tf-actual-ship');t.shippedAt=t.shipping.actualShipDate}let rows=[...document.querySelectorAll('[data-nc]')];t.ncs=rows.map(readNcFormRow);if(t.toolStatus==='Engineering'&&!t.engineeringHandoffDate)t.engineeringHandoffDate=today();if(t.toolStatus==='Powered Down'&&!t.poweredDownDate)t.poweredDownDate=today();collectWaferToolEdit(t,document);linkEditorBadges(t,document);t.conditionFlags.postmag=t.indicatorStates.postmag==='Remove Postmag';t.conditionFlags.opk=['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk);applyRules(t);return oldId}
-function collectScopedToolForm(t,root,prefix){if(root.trackerDrafts)Object.assign(t,clone(root.trackerDrafts));let document={querySelector:(sel)=>root.querySelector(sel.startsWith('#tf-')?'#'+prefix+sel.slice(3):sel),querySelectorAll:(sel)=>root.querySelectorAll(sel)};let v=id=>document.querySelector(id)?.value??'',oldLead=t.currentLeadTask||'',oldId=t.id,previousLamp=t.lamp;t.id=v('#tf-id').trim();t.alias=v('#tf-alias');t.codename=v('#tf-code');t.model=v('#tf-model');setToolStatus(t,v('#tf-status'));t.originalQuarter=v('#tf-original-quarter')||t.originalQuarter||state.quarter;t.quarter=v('#tf-quarter')||state.quarter;t.salesOrder=v('#tf-so');t.salesOrderAvailability=missingValue(t.salesOrder)?'Not Available':'Available';t.customer=v('#tf-customer');t.customerAvailability=missingValue(t.customer)?'Not Available':'Available';t.cleanroom=v('#tf-room');t.bay=v('#tf-bay');t.driver=v('#tf-driver');t.shipDate=v('#tf-ship');t.fiHandoffDate=v('#tf-fi-handoff');t.fiPoweredDownDate=v('#tf-fi-powered-down');t.engineeringHandoffDate=v('#tf-eng-handoff');t.engineeringReturnDate=v('#tf-eng-return');t.nextForecastDate=v('#tf-next-forecast');t.sw=v('#tf-sw');t.lamp=Number(v('#tf-lamp'))||0;t.lampState=v('#tf-lamp-state')||'ON';updateLampRequestLatch(t,previousLamp);t.reducedProcess=v('#tf-process-mode')==='Reduced Process';t.process=t.reducedProcess?'Reduced Process':'Full Process';t.indicatorStates=Object.assign({},t.indicatorStates||{},{wwcType:v('#tf-ind-wwc')||'Required',postmag:t.indicatorStates?.postmag,imcConfig:v('#tf-ind-imc')||'Verify IMC Config',packingSystem:v('#tf-ind-packingSystem')||'Packing the System',completeOptions:t.indicatorStates?.completeOptions||'Need to Complete Options Testing',shipMeeting:v('#tf-ind-shipMeeting')||'Need Ship Meeting',laser:v('#tf-ind-laser')||'Verify Laser',calChips:t.indicatorStates?.calChips||'Need to Request Cal Chips',thermalRack:v('#tf-ind-thermalRack')||'Verify Thermal Rack',opk:t.indicatorStates?.opk,poweredDown:t.indicatorStates?.poweredDown||'Confirm System Power',chiller:v('#tf-ind-chiller')||'Verify Chiller',optionFiles:v('#tf-ind-optionFiles')||'Need to Create Option Files',externalCables:t.indicatorStates?.externalCables,pod:t.indicatorStates?.pod,systemWafers:v('#tf-ind-systemWafers')||'Need to Issue System Wafer Kit',ncClose:t.indicatorStates?.ncClose||'Need to Close All NCs',loader:t.indicatorStates?.loader,eqChecklists:v('#tf-ind-eqChecklists')||'Need to Complete All EQ Checklists'});t.conditionFlags=Object.assign({},t.conditionFlags||{},{wwc:['WWC','WWC 1','WWC 2','WWC 3'].includes(t.indicatorStates.wwcType),postmag:t.indicatorStates.postmag==='Remove Postmag',foresight:['Foresight Config','Foresight 2'].includes(t.indicatorStates.imcConfig),opk:['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk),options:t.indicatorStates.options==='Requested Options',shipKit:t.indicatorStates.shipKit==='Requested Ship Kit',ncEscalation:t.indicatorStates.ncClose==='NC Escalation',poweredDown:t.indicatorStates.poweredDown==='System Powered Down'});t.keyTests={...t.keyTests,avData:v('#tf-avdata')||t.keyTests?.avData||'Not Run'};t.cclStatus=v('#tf-ccl-status')||t.cclStatus||'Confirm CCL Required';t.notes=v('#tf-notes');t.nextSystemTasksMode=(v('#tf-nexttasks-mode')||'AUTO').toUpperCase()==='MANUAL'?'MANUAL':'AUTO';t.nextSystemTasksManual=[v('#tf-nexttask-1'),v('#tf-nexttask-2'),v('#tf-nexttask-3'),v('#tf-nexttask-4'),v('#tf-nexttask-5')];t.currentChecklist=v('#tf-check');t.microSchedule=v('#tf-micro');t.microStart=v('#tf-micro-start');t.microComplete=v('#tf-micro-complete');let newLead=v('#tf-leadtask');ensureFiChecklistStates(t);document.querySelectorAll('[data-fi-visual]').forEach(el=>{t.fiChecklistStates[el.dataset.fiVisual]=el.value});ensureLeadTasks(t);document.querySelectorAll('[data-lead-status]').forEach(el=>{let i=Number(el.dataset.leadStatus);if(t.leadTasks[i])t.leadTasks[i].status=el.value});document.querySelectorAll('[data-lead-notes]').forEach(el=>{let i=Number(el.dataset.leadNotes);if(t.leadTasks[i])t.leadTasks[i].notes=el.value});if(newLead!==oldLead)applyLeadBaseline(t,newLead);else t.currentLeadTask=newLead;t.leadProgress=leadProgress(t);note11(t,v('#tf-latest'));t.sourceRequired=v('#tf-source-required');t.sourceStatus=v('#tf-source-status');t.sourceHandoff=v('#tf-source-handoff');t.sourceStart=v('#tf-source-start');t.sourceComplete=v('#tf-source-complete');t.sourceNotes=v('#tf-source-notes');t.strRequired=v('#tf-str-required');t.strStatus=v('#tf-str-status');t.strDue=v('#tf-str-due');t.strNotes=v('#tf-str-notes');t.shipping.scheduleStatus=v('#tf-sch-status');t.shipping.scheduleSent=v('#tf-sch-sent')==='Yes';t.shipping.completed=t.shipping.completed||{};document.querySelectorAll('.tool-milestones [data-ms-plan]:not([readonly])').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});t.shipping.notes=v('#tf-sch-notes');if(t.toolStatus==='Shipped'&&v('#tf-actual-ship')){t.shipping.actualShipDate=v('#tf-actual-ship');t.shippedAt=t.shipping.actualShipDate}let rows=[...document.querySelectorAll('[data-nc]')];t.ncs=rows.map(readNcFormRow);if(t.toolStatus==='Engineering'&&!t.engineeringHandoffDate)t.engineeringHandoffDate=today();if(t.toolStatus==='Powered Down'&&!t.poweredDownDate)t.poweredDownDate=today();collectWaferToolEdit(t,document);linkEditorBadges(t,document);t.conditionFlags.postmag=t.indicatorStates.postmag==='Remove Postmag';t.conditionFlags.opk=['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk);applyRules(t);return oldId}
+function collectScopedToolForm(t,root,prefix){if(root.trackerDrafts)Object.assign(t,clone(root.trackerDrafts));let document={querySelector:(sel)=>root.querySelector(sel.startsWith('#tf-')?'#'+prefix+sel.slice(3):sel),querySelectorAll:(sel)=>root.querySelectorAll(sel)};let v=id=>document.querySelector(id)?.value??'',oldLead=t.currentLeadTask||'',oldId=t.id,previousLamp=t.lamp;t.id=v('#tf-id').trim();t.alias=v('#tf-alias');t.codename=v('#tf-code');t.model=v('#tf-model');setToolStatus(t,v('#tf-status'));t.originalQuarter=v('#tf-original-quarter')||t.originalQuarter||state.quarter;t.quarter=v('#tf-quarter')||state.quarter;t.salesOrder=v('#tf-so');t.salesOrderAvailability=missingValue(t.salesOrder)?'Not Available':'Available';t.customer=v('#tf-customer');t.customerAvailability=missingValue(t.customer)?'Not Available':'Available';t.cleanroom=v('#tf-room');t.bay=v('#tf-bay');t.driver=v('#tf-driver');t.shipDate=v('#tf-ship');t.fiHandoffDate=v('#tf-fi-handoff');t.fiPoweredDownDate=v('#tf-fi-powered-down');t.engineeringHandoffDate=v('#tf-eng-handoff');t.engineeringReturnDate=v('#tf-eng-return');t.nextForecastDate=v('#tf-next-forecast');t.sw=v('#tf-sw');t.lamp=Number(v('#tf-lamp'))||0;t.lampState=v('#tf-lamp-state')||'ON';updateLampRequestLatch(t,previousLamp);t.reducedProcess=v('#tf-process-mode')==='Reduced Process';t.process=t.reducedProcess?'Reduced Process':'Full Process';t.indicatorStates=Object.assign({},t.indicatorStates||{},{wwcType:v('#tf-ind-wwc')||'Required',postmag:t.indicatorStates?.postmag,imcConfig:v('#tf-ind-imc')||'Verify IMC Config',packingSystem:v('#tf-ind-packingSystem')||'Packing the System',completeOptions:t.indicatorStates?.completeOptions||'Need to Complete Options Testing',shipMeeting:v('#tf-ind-shipMeeting')||'Need Ship Meeting',laser:v('#tf-ind-laser')||'Verify Laser',calChips:t.indicatorStates?.calChips||'Need to Request Cal Chips',thermalRack:v('#tf-ind-thermalRack')||'Verify Thermal Rack',opk:t.indicatorStates?.opk,poweredDown:t.indicatorStates?.poweredDown||'Confirm System Power',chiller:v('#tf-ind-chiller')||'Verify Chiller',optionFiles:v('#tf-ind-optionFiles')||'Need to Create Option Files',externalCables:t.indicatorStates?.externalCables,pod:t.indicatorStates?.pod,systemWafers:v('#tf-ind-systemWafers')||'Need to Issue System Wafer Kit',ncClose:t.indicatorStates?.ncClose||'Need to Close All NCs',loader:t.indicatorStates?.loader,eqChecklists:v('#tf-ind-eqChecklists')||'Need to Complete All EQ Checklists'});t.conditionFlags=Object.assign({},t.conditionFlags||{},{wwc:['WWC','WWC 1','WWC 2','WWC 3'].includes(t.indicatorStates.wwcType),postmag:t.indicatorStates.postmag==='Remove Postmag',foresight:['Foresight Config','Foresight 2'].includes(t.indicatorStates.imcConfig),opk:['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk),options:t.indicatorStates.options==='Requested Options',shipKit:t.indicatorStates.shipKit==='Requested Ship Kit',ncEscalation:t.indicatorStates.ncClose==='NC Escalation',poweredDown:t.indicatorStates.poweredDown==='System Powered Down'});t.keyTests={...t.keyTests,avData:v('#tf-avdata')||t.keyTests?.avData||'Not Run'};t.cclStatus=v('#tf-ccl-status')||t.cclStatus||'Confirm CCL Required';t.notes=v('#tf-notes');t.nextSystemTasksMode=(v('#tf-nexttasks-mode')||'AUTO').toUpperCase()==='MANUAL'?'MANUAL':'AUTO';t.nextSystemTasksManual=[v('#tf-nexttask-1'),v('#tf-nexttask-2'),v('#tf-nexttask-3'),v('#tf-nexttask-4'),v('#tf-nexttask-5')];t.currentChecklist=v('#tf-check');t.microSchedule=v('#tf-micro');t.microStart=v('#tf-micro-start');t.microComplete=v('#tf-micro-complete');let newLead=v('#tf-leadtask');ensureFiChecklistStates(t);document.querySelectorAll('[data-fi-visual]').forEach(el=>{t.fiChecklistStates[el.dataset.fiVisual]=el.value});ensureLeadTasks(t);document.querySelectorAll('[data-lead-status]').forEach(el=>{let i=Number(el.dataset.leadStatus);if(t.leadTasks[i])t.leadTasks[i].status=el.value});document.querySelectorAll('[data-lead-notes]').forEach(el=>{let i=Number(el.dataset.leadNotes);if(t.leadTasks[i])t.leadTasks[i].notes=el.value});if(newLead!==oldLead)applyLeadBaseline(t,newLead);else t.currentLeadTask=newLead;t.leadProgress=leadProgress(t);note11(t,v('#tf-latest'));t.sourceRequired=v('#tf-source-required');t.sourceStatus=v('#tf-source-status');t.sourceHandoff=v('#tf-source-handoff');t.sourceStart=v('#tf-source-start');t.sourceComplete=v('#tf-source-complete');t.sourceNotes=v('#tf-source-notes');t.strRequired=v('#tf-str-required');t.strStatus=v('#tf-str-status');t.strDue=v('#tf-str-due');t.strNotes=v('#tf-str-notes');t.shipping.scheduleStatus=v('#tf-sch-status');t.shipping.scheduleSent=v('#tf-sch-sent')==='Yes';t.shipping.completed=t.shipping.completed||{};document.querySelectorAll('.tool-milestones [data-ms-plan]:not([readonly])').forEach(el=>t.shipping[el.dataset.msPlan]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-actual]').forEach(el=>t.shipping.completed[el.dataset.msActual]=el.value||'');document.querySelectorAll('.tool-milestones [data-ms-complete]').forEach(el=>{let k=el.dataset.msComplete;if(!el.checked)t.shipping.completed[k]='';else if(!t.shipping.completed[k])t.shipping.completed[k]=today()});t.shipping.notes=v('#tf-sch-notes');if(t.toolStatus==='Shipped'&&v('#tf-actual-ship')){t.shipping.actualShipDate=v('#tf-actual-ship');t.shippedAt=t.shipping.actualShipDate}let rows=[...document.querySelectorAll('[data-nc]')];t.ncs=rows.map(readNcFormRow);if(t.toolStatus==='Engineering'&&!t.engineeringHandoffDate)t.engineeringHandoffDate=today();if(t.toolStatus==='Powered Down'&&!t.poweredDownDate)t.poweredDownDate=today();collectWaferToolEdit(t,document);linkEditorBadges(t,document);badgeDraft36(t,root);t.conditionFlags.postmag=t.indicatorStates.postmag==='Remove Postmag';t.conditionFlags.opk=['Requires OPK','OPK Requested','OPK Received','OPK Installed','OPK Testing','OPK Installed and Tested'].includes(t.indicatorStates.opk);applyRules(t);return oldId}
 
 function dateOnly(d){let x=d?new Date(d+'T12:00:00'):new Date();return isNaN(x)?new Date():x}
 function isoDate(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
@@ -3356,7 +3418,9 @@ function open27(id,i){
   rows.forEach((row,index)=>{
    const {stage,note,fixed}=items[index];
    row.dataset.stage27=stage;
-   row.querySelector('small').textContent=(!fixed&&note)||({done:'✓ Complete',pending:'Outstanding',na:'Not applicable',active:'In progress',attention:'Review'})[stage];
+   const choice=items[index].v;
+   const selection=fixed?'':choice.required?(choice.required==='Yes'?choice.status:choice.required):badgeRules[items[index].k]?.[choice.value];
+   row.querySelector('small').textContent=(selection?selection+' · ':'')+((!fixed&&note)||({done:'✓ Complete',pending:'Outstanding',na:'Not applicable',active:'In progress',attention:'Review'})[stage]);
    row.hidden=view.value==='COMPLETED'?stage!=='done':view.value==='ACTIVE'?stage==='na':view.value==='PENDING'?['na','done'].includes(stage):false;
   });
   list.querySelector('p').hidden=rows.some(row=>!row.hidden)
@@ -4190,7 +4254,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.35 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.36 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -4258,7 +4322,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150035" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150036" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -5616,13 +5680,24 @@ function equipmentBadges(t,mode){return ['computers','components'].map(kind=>{
   const tone=urgent?'equipment-critical':pending?'equipment-warning':st.rows?'equipment-complete':'equipment-neutral';
   return `<button type="button" class="equipment-badge b761-uniform-badge ${mode==='c11'?'c11-badge c11-wafer-badge':''} ${tone}" data-equipment-open="${esc(kind)}" data-equipment-tool="${esc(t.id)}" title="${esc(label)} — ${st.rows} recorded events. Click for swap history"><strong>${esc(customBadgeLabel(kind,label))}</strong><small>${esc(tally)}</small><em>${st.rows} events · ${st.unique} distinct units · ${st.swaps} swaps</em></button>`;
 }).join('')}
-function equipmentModal(id,kind){
- const t=state.tools.find(x=>String(x.id)===String(id));if(!t)return;
+function equipmentModal(id,kind,card=null,refresh=null){
+ const t=card?dailyVisualDraft(card):state.tools.find(x=>String(x.id)===String(id));if(!t)return;
  const types=equipmentTypes(kind),rows=equipmentRows(t,kind);
  const opt=(v,label,sel)=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(label)}</option>`;
  const row=(r,i)=>`<div class="equipment-event" data-equipment-row="${i}"><div class="equipment-event-head"><b>ENTRY ${i+1}</b><button class="btn danger" type="button" data-equipment-remove="${i}">REMOVE</button></div><div class="equipment-fields"><label>Type<select data-eq="type">${types.map(([k,l])=>opt(k,k+' — '+l,r.type)).join('')}</select></label><label>Computer / Part ID or Serial<input data-eq="serial" value="${esc(r.serial||'')}" placeholder="Unit or serial number"></label><label>Action<select data-eq="action">${['Installed','Swap','Replacement','Borrowed','Removed','Returned','Failed','Other'].map(v=>opt(v,v,r.action)).join('')}</select></label><label>Date<input type="date" data-eq="date" value="${esc(r.date||'')}"></label><label>Source UTID<input data-eq="source" value="${esc(r.source||'')}" placeholder="From tool"></label><label>Destination UTID<input data-eq="destination" value="${esc(r.destination||id)}" placeholder="To tool"></label><label class="eq-wide">Reason / Notes<textarea data-eq="notes" rows="2">${esc(r.notes||'')}</textarea></label></div></div>`;
  modal(`<div class="modal-form equipment-modal"><h2>${kind==='computers'?'COMPUTER':'COMPONENT'} TRACKING — ${esc(id)}</h2><p class="helper">Track each installation, replacement, failure and transfer. Enter a serial or unit ID to count distinct units accurately. A record is an event, not necessarily an additional unit.</p><div class="equipment-summary">${rows.length} recorded events · ${equipmentStats(t,kind).unique} distinct units</div><div id="equipment-events">${rows.map(row).join('')}</div><div class="modal-actions"><button type="button" class="btn" data-equipment-add>+ ADD ENTRY</button><button type="button" class="btn" data-modal-cancel>CANCEL</button><button type="button" class="btn save" data-equipment-save="${esc(kind)}" data-equipment-tool="${esc(id)}">SAVE EQUIPMENT HISTORY</button></div></div>`);
  document.querySelector('#equipment-events')._rowTemplate=row;
+ if(card){
+  const save=document.querySelector('#modalBody [data-equipment-save]');
+  save.textContent='Apply to draft';
+  save.removeAttribute('data-equipment-save');
+  save.onclick=e=>{
+   e.preventDefault();e.stopPropagation();
+   const entries=equipmentReadRows();
+   if(entries.some(r=>!r.type||!r.action))return alert('Every entry needs a type and action.');
+   card.equipment36??={};card.equipment36[kind]=entries;dirty=true;closeModal();refresh()
+  }
+ }
 }
 function equipmentReadRows(){return [...document.querySelectorAll('[data-equipment-row]')].map(el=>{
  let val=k=>el.querySelector(`[data-eq="${k}"]`)?.value?.trim()||'';
@@ -5906,7 +5981,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.35 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.36 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6820,7 +6895,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.35':label+' · V15.0.35';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.36':label+' · V15.0.36';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
