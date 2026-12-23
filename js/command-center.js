@@ -76,7 +76,7 @@
 })();
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.38', BUILD='20261214-V15.0.38-SILVER';
+const VERSION='15.0.40', BUILD='20261214-V15.0.40-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -3965,40 +3965,107 @@ function counts37(t){
  const parts=groups27.map(([,keys])=>keys.map(k=>item27(t,k)));
  return [...parts.map(summary27),summary27(parts.flat())].map(r=>r.total?r.done+' / '+r.total+' · '+r.pct+'%':'N/A')
 }
+// The dialog has its own style scope. Copy the live lens finishes and lettering,
+// leaving dimensions relative to the available dashboard width and height.
+function finishTower39(root,id){
+ const card=[...document.querySelectorAll('#app [data-universal-tool-card]')].find(el=>el.dataset.universalToolCard===String(id));
+ const live=card?.querySelector('.signal154'),target=root.querySelector('.signal154');
+ if(!live||!target||live.dataset.tone!==target.dataset.tone)return;
+ const paint=(from,to,props,pseudo)=>{
+  const cs=getComputedStyle(from,pseudo);
+  for(const prop of props.split(' ')){
+   const value=cs.getPropertyValue(prop);
+   if(value)to.style.setProperty(prop,value)
+  }
+ };
+ for(const cls of ['.plate154','.lens154']){
+  const from=live.querySelector(cls),to=target.querySelector(cls);
+  if(!from||!to)continue;
+  const surface='background-color background-image background-position background-repeat background-size background-blend-mode box-shadow border-radius';
+  paint(from,to,surface+' border');
+  for(const pseudo of ['::before','::after']){
+   const cs=getComputedStyle(from,pseudo);
+   if(cs.content==='none'||cs.content==='normal'||cs.display==='none')continue;
+   const layer=document.createElement('span');
+   layer.className='glass39';layer.setAttribute('aria-hidden','true');
+   paint(from,layer,surface+' opacity filter mix-blend-mode z-index',pseudo);
+   if(pseudo==='::before')to.prepend(layer);else to.append(layer)
+  }
+  paint(from.querySelector('svg'),to.querySelector('svg'),'filter z-index opacity');
+  const labels=from.querySelectorAll('text');
+  to.querySelectorAll('text').forEach((label,i)=>{
+   if(labels[i])paint(labels[i],label,'fill -webkit-text-fill-color stroke stroke-width stroke-opacity paint-order filter font-family font-weight font-size letter-spacing')
+  });
+ }
+}
+
+function footer40(t){
+ const list=carouselTools(),index=list.findIndex(x=>String(x.id)===String(t.id));
+ const off=list.length<2||index<0?'disabled':'';
+ const choices=list.map((x,i)=>option(String(x.id),(i+1)+' · '+x.id+(x.alias&&x.alias!==x.id?' — '+x.alias:''),String(t.id))).join('');
+ return `<footer><button id="photo">Enlarge tool photo</button><button id="prev40" ${off}>◀ Previous</button>
+ <label class="jump40"><span>Tool ${index+1} of ${list.length} ▾</span><select id="pick40" aria-label="Jump to tool by UTID or alias" ${off}>${choices}</select></label>
+ <button id="next40" ${off}>Next ▶</button><button id="advance40" disabled>Save &amp; next ▶</button>
+ <button id="close">Close</button><button id="save" disabled>Save &amp; close</button></footer>`
+}
+function neighbor40(id,step){
+ const list=carouselTools(),i=list.findIndex(t=>String(t.id)===String(id));
+ return list.length>1&&i>=0?String(list[(i+step+list.length)%list.length].id):null
+}
+async function store40(id,base,changes){
+ const at=state.tools.findIndex(t=>String(t.id)===String(id)),current=state.tools[at];
+ if(!current)throw Error('Tool no longer available');
+ const next=finish27(merge37(current,base,changes));
+ const shared=!FI_B5&&state.environment==='SCENARIO TEST'&&window.B7Shared?.isActive?.();
+ state.tools[at]=next;
+ try{
+  if(!saveState('TOOL BADGES UPDATED · '+id))throw Error('Save failed. Changes remain open.')
+ }catch(error){state.tools[at]=current;throw error}
+ if(shared){
+  let verified=false;
+  try{verified=await window.B7Shared.flushSharedSaves()}catch{}
+  if(!verified)throw Object.assign(Error('Saved locally. Shared sync unconfirmed. Retry save before advancing.'),{queued40:true})
+ }
+}
+
+
 function panel37(t){
- const signal=b1217Signal(t),custom=window.B7LightingSettings?.colorForTone(signal.tone);
- const lamp=/^#[0-9a-f]{6}$/i.test(custom)?custom:towerCustomColor(signal.tone,'lampColor');
- const rgb=lamp.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
- const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179;
- const rank=priorityBadgeInfo(t).rank, pct=overallToolProgress(t).pct,counts=counts37(t);
+ const pct=overallToolProgress(t).pct,counts=counts37(t);
  const tracker=(key,name,value)=>`<button data-go="${key}"><b>${name} ↗</b><span>${esc(value)}</span></button>`;
  const kit=flag=>{const x=optSummary(t,flag);return tracker(flag?'shipkit':'options',flag?'Ship kit':'Options',x.exempt?'Not required':x.missing?x.label:x.n&&x.v===x.n?'✓ Complete':x.n?x.r+' of '+x.n+' received':x.label)};
  const eq=kind=>{const x=equipmentStats(t,kind);return tracker(kind,kind==='computers'?'Computer tracking':'Component tracking',x.unique+' units · '+x.rows+' events · '+x.swaps+' swaps')};
- return `<header><span>Tool badge dashboard · ${esc(t.id)}</span><span id="total">${counts[3]} complete</span></header>
- <div class="tower"><div>${Number.isSafeInteger(rank)&&rank>0?'#'+rank+' | ':''}${esc(t.alias||t.id)}</div><div class="lamp" style="--tone:${lamp};color:${light?'#080808':'white'}">${esc(towerDisplayMessage(signal))}</div></div>
+ return `<header><span>Tool badge dashboard · ${esc(t.id)}</span><output aria-live="polite"></output><span id="total">${counts[3]} complete</span></header>
+ ${horizontalSignal(t,{signal:b1217Signal(t)},"single")}
  <div class="progress" style="--pct:${pct}%">Overall progress · ${pct}%</div>
  <main>${groups27.map(([name,keys],i)=>`<section><h2>${esc(name)} <span id="count${i}">${counts[i]}</span></h2><div class="bank">${keys.map(k=>face37(item27(t,k))).join('')}</div></section>`).join('')}</main>
  <aside>${kit(false)}${kit(true)}${tracker('wafers','System wafers',indicatorStateForSlot(t,'systemWafers').state||'Kit status not set')}${eq('computers')}${eq('components')}</aside>
- <footer><button id="photo">Enlarge tool photo</button><output aria-live="polite">Select a badge to update it</output><button id="close">Close</button><button id="save" disabled>Save &amp; close</button></footer>`
+ ${footer40(t)}`
 }
 function open37(id){
  const get=()=>state.tools.findIndex(t=>String(t.id)===String(id));
  const tool=state.tools[get()];if(!tool||dashboard37)return;
- const base=clone(tool),changes={},previous=document.activeElement;
+ let base=clone(tool),changes={};const previous=document.activeElement;
  const host=document.createElement('div');host.id='badgeHost37';
  const root=host.attachShadow({mode:'open'}),find=s=>root.querySelector(s);
  root.innerHTML=`<style>:host{all:initial;color-scheme:dark}
 *{box-sizing:border-box}
-dialog{--silver:linear-gradient(110deg,#aaa,#ededed 48%,#aaa);--gap:clamp(4px,.65vmin,12px);position:fixed;inset:0;margin:0;padding:.8vmin;max-width:none;max-height:none;width:100vw;height:100dvh;background:#030303;color:white;border:none;font:900 clamp(12px,min(1.1vw,2.1vh),30px)/1.08 "Arial Black",Arial,sans-serif;text-transform:uppercase;overscroll-behavior:contain}
+dialog{--silver:linear-gradient(110deg,#aaa,#ededed 48%,#aaa);--gap:clamp(4px,.65vmin,12px);position:fixed;inset:0;margin:0;padding:.8vmin;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:#030303;color:white;border:none;font:900 clamp(12px,min(1.1vw,2.1vh),30px)/1.08 "Arial Black",Arial,sans-serif;text-transform:uppercase;overscroll-behavior:contain}
 dialog::backdrop{background:black}
+@media(max-height:650px) and (min-width:951px){dialog{font-size:clamp(10px,2vh,13px);--gap:3px}}
 .panel,section,.bank,main,.tower,aside,footer,article{display:grid;gap:var(--gap);min-width:0;min-height:0}
-.panel{height:100%;min-height:600px;grid-template-rows:5fr 9fr 4fr 63fr 11fr 6fr}
+.panel{height:100%;min-height:0;grid-template-rows:minmax(0,5fr) minmax(0,10fr) minmax(0,5fr) minmax(0,62fr) minmax(0,11fr) minmax(0,6fr)}
 header,h2,article b,aside b{background:var(--silver);color:#080808;text-shadow:0 1px #ffffff50}
 header,h2,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
 header{padding:0 1%;font-size:1.18em;border-radius:5px}
-.tower{grid-template-columns:1fr 2fr;background:linear-gradient(#eee,#777 12%,#222 50%,#eee 92%,#777);padding:.4vmin;border-radius:5px}
-.tower div,.progress{position:relative;display:grid;place-items:center;min-width:0;background:#070707;border:1px solid #999;border-radius:4px;text-align:center;font-size:clamp(15px,min(3.2vw,5vh),80px);text-shadow:0 0 .22em #fff8;overflow-wrap:anywhere}
-.tower .lamp{background:linear-gradient(#0004,#fff3 23%,transparent 55%,#0003),var(--tone);box-shadow:inset 0 0 .22em #000b;text-shadow:0 1px 3px #0007}
+.signal154{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:var(--gap);padding:0;border:0;border-radius:0;background:#030303;min-width:0;min-height:0}
+.signal154>div{position:relative;isolation:isolate;overflow:hidden;min-height:0;min-width:0;border:1px solid #888;border-radius:5px;box-shadow:inset 0 3px 6px #000b,inset 0 -2px 3px #fff5;background:#060606}
+.signal154 .lens154{background:linear-gradient(#0003,#fff2 27%,transparent 58%,#0002),var(--lamp154)}
+.glass39{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.signal154 svg{display:block;position:absolute;inset:5% 2%;width:96%;height:90%;fill:#fff;filter:drop-shadow(0 0 3px #fff8)}
+.lens154 svg{inset:9% 2%;height:82%;stroke:#111;stroke-width:1px;paint-order:stroke fill}
+.signal154[data-white25] .lens154 svg{fill:#111;stroke:white}
+
+.progress{display:grid;place-items:center;border:1px solid #888;border-radius:4px}
 .progress{background:linear-gradient(#999,#fff,#aaa) left/var(--pct) 100% no-repeat,linear-gradient(#333,#000);font-size:1.17em;text-shadow:-1px -1px 1px black,1px 1px 1px black,0 0 4px black}
 main{grid-template-columns:3fr 2fr 2fr}
 section{grid-template-rows:auto 1fr;border:1px solid #aaa;border-radius:5px;padding:var(--gap);background:#090909}
@@ -4036,9 +4103,11 @@ output{flex:1;text-align:center;color:#ccc;font-size:.9em}
 #save:enabled{background:var(--silver);color:black}
 .preview{position:fixed;inset:0;background:black!important;color:white!important;width:100%;height:100%;z-index:2}
 .preview img{display:block;width:100%;height:90%;object-fit:contain}
-@media(max-width:950px),(max-aspect-ratio:1/1){
+@media(max-width:950px),(max-height:495px),(max-aspect-ratio:1/1){
+dialog{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.signal154{height:clamp(42px,8vw,85px)}
 .panel{height:auto;grid-template-rows:auto}
-header,.tower,.progress,footer{min-height:40px}
+header,.progress,footer{min-height:40px}
 main{grid-template-columns:1fr}
 .bank,section:first-child .bank{grid-auto-rows:95px;grid-template-rows:none;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
 article:last-child{grid-column:auto}
@@ -4048,29 +4117,77 @@ footer button{height:36px;padding:0 8px}
 output{flex-basis:100%;order:-1}
 }
 
+
+footer{display:grid;grid-template-columns:1.35fr 1fr 1.1fr .84fr 1.14fr .66fr 1.15fr;gap:var(--gap);font-size:clamp(10px,min(.99vw,1.9vh),26px)}
+footer button,.jump40{min-width:0;height:100%;padding:0 .2em;font:inherit}
+.jump40{position:relative;display:grid;place-items:center;border:1px solid #aaa;border-radius:5px;background:linear-gradient(#242424,#080808)}
+footer .jump40:is(:hover,:focus-within),#advance40:enabled{background:var(--silver);color:#050505}
+.jump40 select{width:100%;inset:0}
+#advance40:enabled:hover{background:white;box-shadow:0 0 5px #fff}
+header output{font-size:.73em;color:#111;line-height:1.04}
+header output:empty{display:none}
+header:has(output:not(:empty)){position:relative}
+header output:not(:empty){position:absolute;left:50%;transform:translateX(-50%);background:#080808;color:white;z-index:5;border-radius:4px;padding:.45em .8em;width:max-content;max-width:48%;overflow-wrap:anywhere}
+@media(max-width:950px),(max-height:495px),(max-aspect-ratio:1/1){
+ footer{grid-template-columns:repeat(4,1fr);grid-auto-rows:40px;font-size:12px}
+ #advance40{grid-column:span 2}
+ header output:not(:empty){position:fixed;top:5%;max-width:95%}
+}
 </style><dialog aria-label="Tool badge dashboard"><div class="panel">${panel37(base)}</div><button class="preview" aria-label="Return to badges" hidden><img alt="Tool photo" src="${esc(individualToolPhoto(base)||familyImage(base))}"><span>Back to badges</span></button></dialog>`;
  (document.fullscreenElement||document.body).appendChild(host);
- const dialog=find('dialog'),preview=find('.preview'),out=find('output');
+ const dialog=find('dialog'),preview=find('.preview'),panel=find('.panel');
+ let out=find('output'),busy=false,queued=false;
  const changed=()=>Object.keys(changes).length>0;
+ function buttons(){
+  find('#save').disabled=!changed();
+  find('#advance40').disabled=!changed()||find('#next40').disabled
+ }
+ function align(){
+  const at=carouselTools().findIndex(x=>String(x.id)===String(id));
+  if(at>=0)liveIndex=at;
+  render()
+ }
  function leave(){
   dialog.close();host.remove();dashboard37=false;
-  schedule38();
-  previous?.focus?.({preventScroll:true})
+  align();schedule38();
+  const focus=previous?.isConnected?previous:document.querySelector('.cc53-live [data-edit13="photo32"]');
+  focus?.focus?.({preventScroll:true})
+ }
+ function discard(){
+  return !changed()||confirm(queued?'Shared sync is pending. Locally saved changes remain queued. Leave this tool?':'Discard unsaved badge changes for '+id+'?')
  }
  function cancel(){
+  if(busy)return;
   if(!preview.hidden){preview.hidden=true;find('#photo').focus();return}
-  if(!changed()||confirm('Discard unsaved badge changes?'))leave()
+  if(discard())leave()
  }
- function save(){
-  const at=get(),current=state.tools[at];if(!current){out.textContent='Tool no longer available';return}
-  try{
-   const next=finish27(merge37(current,base,changes));
-   state.tools[at]=next;
-   if(!saveState('TOOL BADGES UPDATED · '+id)){state.tools[at]=current;out.textContent='Save failed. Changes remain open.';return}
-  }catch(err){state.tools[at]=current;out.textContent=err.message;return}
-  leave();render();if(presentationActive)requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))
+ function move(target,focus,saved=false){
+  if(busy||!target||String(target)===String(id)||(!saved&&!discard()))return;
+  const tool=carouselTools().find(x=>String(x.id)===String(target));
+  if(!tool){out.textContent='Tool unavailable. Select another tool.';return}
+  const old=id;id=String(tool.id);base=clone(tool);changes={};queued=false;
+  align();panel.innerHTML=panel37(base);out=find('output');
+  preview.querySelector('img').src=individualToolPhoto(base)||familyImage(base);
+  finishTower39(root,id);dialog.scrollTop=0;
+  if(saved)out.textContent=old+' saved';
+  find(focus).focus({preventScroll:true})
+ }
+ async function save(advance){
+  if(busy||!changed())return;
+  const target=advance?neighbor40(id,1):null;
+  if(advance&&!target){out.textContent='No next tool. Use Save & Close.';return}
+  busy=true;panel.inert=true;out.textContent='Saving '+id+'…';
+  try{await store40(id,base,changes)}
+  catch(error){queued=queued||!!error.queued40;out.textContent=error.message;return}
+  finally{busy=false;panel.inert=false}
+  changes={};queued=false;buttons();
+  if(advance)move(target,'#next40',true);else leave()
  }
  dialog.addEventListener('change',e=>{
+  if(busy)return;
+  if(e.target.id==='pick40'){
+   const target=e.target.value;e.target.value=id;move(target,'#pick40');return
+  }
   const {key,field}=e.target.dataset;if(!key)return;
   const was=fields27(base,key),value={...(changes[key]||was),[field]:e.target.value};
   if(JSON.stringify(was)===JSON.stringify(value))delete changes[key];else changes[key]=value;
@@ -4079,13 +4196,28 @@ output{flex-basis:100%;order:-1}
   find('[data-key="'+key+'"][data-field="'+field+'"]').focus({preventScroll:true});
   counts.slice(0,3).forEach((v,i)=>find('#count'+i).textContent=v);
   find('#total').textContent=counts[3]+' complete';
-  find('#save').disabled=!changed();out.textContent=changed()?Object.keys(changes).length+(Object.keys(changes).length===1?' unsaved badge change':' unsaved badge changes'):'No changes'
+  buttons();out.textContent=changed()?Object.keys(changes).length+' unsaved':''
  });
- find('#save').onclick=save;find('#close').onclick=cancel;
- find('#photo').onclick=()=>{preview.hidden=false;preview.focus()};preview.onclick=cancel;
+ dialog.addEventListener('keydown',e=>{
+  if(busy||!preview.hidden||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('select,input,textarea,[contenteditable]'))return;
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();if(e.repeat)return;
+  const right=e.key==='ArrowRight';move(neighbor40(id,right?1:-1),right?'#next40':'#prev40')
+ });
  dialog.oncancel=e=>{e.preventDefault();cancel()};
  dialog.onclick=e=>{
-  if(e.target===dialog)return cancel();
+  if(busy)return;
+  if(e.target===dialog||e.target.closest('.preview'))return cancel();
+  const b=e.target.closest('button');if(!b)return;
+  switch(b.id){
+   case 'close':return cancel();
+   case 'save':return save(false);
+   case 'advance40':return save(true);
+   case 'photo':preview.hidden=false;preview.focus();return;
+   case 'prev40':return move(neighbor40(id,-1),'#prev40');
+   case 'next40':return move(neighbor40(id,1),'#next40')
+  }
+
   const key=e.target.closest('button[data-go]')?.dataset.go;if(!key)return;
   if(changed()){out.textContent='Save or discard badge changes before opening a tracker';return}
   if(['options','shipkit'].includes(key)&&presentationActive){out.textContent='Exit presentation to edit this tracker';return}
@@ -4094,7 +4226,7 @@ output{flex-basis:100%;order:-1}
   if(['options','shipkit'].includes(key))return optOpen(id,key);
   equipmentModal(id,key)
  };
- dialog.showModal();dashboard37=true;stop38();find('#close').focus({preventScroll:true})
+ finishTower39(root,id);dialog.showModal();dashboard37=true;stop38();find('#close').focus({preventScroll:true})
 }
 
 
@@ -4498,7 +4630,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.38 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.40 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -4566,7 +4698,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150038" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150040" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -6225,7 +6357,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.38 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.40 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -7139,7 +7271,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.38':label+' · V15.0.38';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.40':label+' · V15.0.40';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

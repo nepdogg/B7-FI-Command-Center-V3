@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.38
-Apply the update over V15.0.37 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.40
+Apply the update over V15.0.39 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -111,3 +111,9 @@ Click the Live Operations or Presentation tool photo. Select badges to edit, the
 
 V15.0.38 — Administration Center > Rotation / Presentation
 Set Live Operations, Presentation Tool Card, Quarter Summary and Hybrid durations in whole seconds (1 to 3600). Live Operations allows individual UTID overrides. Clear an override to restore the global live interval. Click Save Rotation Settings. Defaults are 8, 20, 15 and 8 seconds respectively. Existing presentation times are retained.
+
+V15.0.39 — Full-screen badge dashboard
+Uses Live Operations signal graphics and adapts to the available browser height. Smaller windows retain vertical scrolling for access to all badges.
+
+V15.0.40 — Tool Badge Dashboard navigation
+Previous and Next wrap around. Jump by alias or UTID. Left and right keys navigate outside dropdowns. Save and Next commits the current tool before switching. If shared verification fails, remain on the tool and check sync. Close returns to the selected card.
