@@ -1,5 +1,5 @@
-FI COMMAND CENTER V15.0.40
-Apply the update over V15.0.39 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.41
+Apply the update over V15.0.40 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -117,3 +117,6 @@ Uses Live Operations signal graphics and adapts to the available browser height.
 
 V15.0.40 — Tool Badge Dashboard navigation
 Previous and Next wrap around. Jump by alias or UTID. Left and right keys navigate outside dropdowns. Save and Next commits the current tool before switching. If shared verification fails, remain on the tool and check sync. Close returns to the selected card.
+
+V15.0.41 — Shared section frames and milestone indicators
+Full-width silver titles and black section bodies. Overall Progress shows silver completed steps, white active steps and black pending steps.
