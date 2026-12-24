@@ -484,6 +484,19 @@ async function init(){
  if(!window.msal)await new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js';s.onload=ok;s.onerror=()=>no(Error('Sign-in library unavailable'));document.head.append(s)});
  const app=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:'https://login.microsoftonline.com/'+CFG.tenantId,redirectUri:CFG.redirectUri},cache:{cacheLocation:'sessionStorage'}});await app.initialize();auth=app
 }
+
+function status46(ok){
+ const list46=source==='list',title=el('link46');
+ title.textContent=!list46?'Local · '+source:ok?'● List connected':last?'● Stale data':'● Sign in required';
+ title.className=list46?(ok?'good':'r3'):'';
+ el('who46').textContent=user?.name?.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'—';
+ el('who46').className=ok&&list46?'good':'';
+ el('others46').textContent=ok&&list46?'+'+new Set(items.filter(i=>titleOf(i).startsWith('B7PRESENCE:')).map(metaData).filter(d=>d?.username&&d.username.toLowerCase()!==user?.username?.toLowerCase()&&Date.now()-Date.parse(d.lastSeen)<300000).map(d=>d.username.toLowerCase())).size:'—';
+ if(!ok&&!last)el('page').innerHTML=box('Management Center · Read only',list46?'<p>Tool status is unavailable. Select Sign in &amp; reconnect to access the B7 Microsoft List.</p>':'<p>No saved tools available. Open the Command Center in this browser and check the selected dataset.</p>');
+}
+el('building').textContent=FI_SITE;el('other46').textContent=FI_B5?'B7':'B5';
+el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
+let tried46=false;
 let user,backoff=0;
 async function read(manual){
  if(source!=='list'){const key=(FI_B5?'fi:B5:':'')+'b7fi-command-center-v3'+(source==='test'?'-scenario-test-v6617':'');return JSON.parse(localStorage.getItem(key)||'null')}
@@ -491,6 +504,7 @@ async function read(manual){
  let token;
  if(manual){const r=await auth.loginPopup({scopes:CFG.scopes});user=r.account;root=null}
  const accounts=auth.getAllAccounts();user=user||auth.getActiveAccount()||(accounts.length===1?accounts[0]:null);
+ if(!user&&!accounts.length&&!tried46&&auth.ssoSilent){tried46=true;try{user=(await auth.ssoSilent({scopes:CFG.scopes})).account}catch{}}
  if(!user)throw Error('Sign in to read the B7 list');
  token=(await auth.acquireTokenSilent({account:user,scopes:CFG.scopes})).accessToken;
  async function get(url){
@@ -510,8 +524,8 @@ async function refresh(manual=false){
  state={quarter:calendarQuarter(),...data,tools:data.tools.map(normalizeTool)};const qs=[...new Set([state.quarter,...state.tools.map(t=>t.quarter)].filter(v=>/^CY\d\dQ[1-4]$/.test(v)))].sort();
  if(!qs.includes(q))q=qs.includes(calendarQuarter())?calendarQuarter():qs.at(-1)||calendarQuarter();
  if(document.activeElement!==el('quarter'))el('quarter').innerHTML=qs.map(v=>'<option '+(q===v?'selected':'')+'>'+v+'</option>').join('');
- draw();ready=true;last=new Date().toLocaleString();el('sync').className=source==='list'?'good':'warn';el('sync').textContent=label+(state.tools.some(t=>/^TEST-/i.test(t.id))?' · Test records':'')+' · Last read '+last;el('retry').textContent=source==='list'?'Sign in again':'Refresh'
- }catch(e){el('sync').className='r3';el('sync').textContent=label+' · '+(last?'Stale · last read '+last:'Unavailable')+' · '+String(e.errorCode||e.message).slice(0,100);el('retry').textContent=source==='list'?'Sign in & reconnect':'Retry';console.error(e)}
+ el('quarter').disabled=false;draw();status46(true);ready=true;last=new Date().toLocaleString();el('sync').className=source==='list'?'good':'warn';el('sync').textContent=label+(state.tools.some(t=>/^TEST-/i.test(t.id))?' · Test records':'')+' · Last read '+last;el('retry').textContent=source==='list'?'Sign in again':'Refresh'
+ }catch(e){status46(false);el('sync').className='r3';el('sync').textContent=label+' · '+(last?'Stale · last read '+last:'Unavailable')+' · '+String(e.errorCode||e.message).slice(0,100);el('retry').textContent=source==='list'?'Sign in & reconnect':'Retry';console.error(e)}
  finally{busy=false}
 }
 el('retry').onclick=()=>refresh(true);refresh();setInterval(()=>{if(!document.hidden)refresh()},10000);window.addEventListener('focus',()=>refresh())
