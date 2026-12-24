@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 import webbrowser
 
-VERSION = '15.0.42'
+VERSION = '15.0.44'
 ROOT = Path(__file__).resolve().parent
 URL = 'http://localhost:5500/'
 REQUIRED = ('index.html', 'css/command-center.css', 'css/command-center-readable.css',
@@ -23,7 +23,7 @@ LOG_ROOT = Path(os.environ.get('LOCALAPPDATA') or
                 os.environ.get('XDG_STATE_HOME') or (Path.home() / '.local' / 'state'))
 LOG_DIR = LOG_ROOT / 'B7-FI-Command-Center' / 'logs'
 LOG_LOCK = threading.Lock()
-LOG_EVENTS = {'APP_START', 'ACTION_ATTEMPT', 'APP_ERROR', 'LOCAL_SAVE', 'LOCAL_SAVE_FAILED', 'LIST_SAVE_PENDING',
+LOG_EVENTS = {'ALERT_OPENED','ALERT_CHANGED','ALERT_CLEARED','LIST_REVIEW','LIST_COMBINED','LIST_CHECKED','LIST_CONFLICT','LIST_SAVE_ACCEPTED','LIST_DELETE_VERIFIED','LIST_DELETE_FAILED','LIST_SETTINGS_READBACK_MISMATCH','APP_START', 'ACTION_ATTEMPT', 'APP_ERROR', 'LOCAL_SAVE', 'LOCAL_SAVE_FAILED', 'LIST_SAVE_PENDING',
               'LIST_SAVE_START', 'LIST_SAVE_VERIFIED', 'LIST_SAVE_PAUSED',
               'LIST_HTTP_ERROR', 'LIST_TIMEOUT', 'LIST_TRANSPORT_ERROR',
               'LIST_CONNECTED', 'LIST_CHANGES_RECEIVED', 'LIST_CONNECT_FAILED',

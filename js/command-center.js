@@ -74,9 +74,137 @@
   window.addEventListener('unhandledrejection',event=>report12('Promise '+(event.reason?.name||'Error')));
   window.B7Log('APP_START');
 })();
+(()=>{
+const id=localStorage.getItem('station43')||crypto.randomUUID?.()||Math.random().toString(36).slice(2);
+localStorage.setItem('station43',id);
+const name=()=>localStorage.getItem('stationName43')||'Station '+id.slice(0,5);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const time=x=>x?new Date(x).toLocaleString():'—', info=()=>window.sync43?.info()||{label:'Local mode',queue:[],devices:[]};
+let logs=[],db,storageError='',showing=false,filter='All',prior=window.B7Log,noticeTimer,selected=null;
+const labels={LIST_COMBINED:'Merged · latest version verified',LOCAL_SAVE:'Saved locally',LIST_SAVE_START:'Uploading',LIST_SAVE_PENDING:'Queued',LIST_SAVE_VERIFIED:'List verified',LIST_SAVE_PAUSED:'Save paused',LIST_CHANGES_RECEIVED:'Update received',LIST_CONFLICT:'Conflict',LIST_DELETE_VERIFIED:'Delete verified',LIST_SAVE_ACCEPTED:'List accepted',LIST_SUPERSEDED:'Replaced by newer edit'};
+const label=x=>labels[x.event]||x.event.replaceAll('_',' ');
+function write(row){
+ if(!db)return;
+ try{const tx=db.transaction('events','readwrite');tx.objectStore('events').put(row);tx.onabort=()=>storageError='Activity history storage failed'}catch{storageError='History unavailable'}
+}
+try{
+ const request=indexedDB.open('FI-activity-'+FI_SITE,1);
+ request.onupgradeneeded=()=>request.result.createObjectStore('events',{keyPath:'id'});
+ request.onerror=()=>storageError='Local history unavailable';
+ request.onsuccess=()=>{
+  db=request.result;logs.forEach(write);
+  const read=db.transaction('events').objectStore('events').getAll();
+  read.onsuccess=()=>{logs=[...new Map([...read.result,...logs].map(x=>[x.id,x])).values()].sort((a,b)=>b.at-a.at);if(showing)render()}
+ }
+}catch{storageError='Session history only'}
+const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
+document.body.append(host);
+root.innerHTML=`<style>
+:host{all:initial}*{box-sizing:border-box}dialog{color:#fff;background:#050505;border:1px solid #bbb;border-radius:7px;padding:6px;width:96vw;max-width:1500px;max-height:94vh;font:700 14px Arial;text-transform:uppercase;overflow:auto;color-scheme:dark}
+dialog::backdrop{background:#000b}h1,h2,th,button:hover,button:focus-visible,button.on{background:linear-gradient(105deg,#aaa,#eee,#aaa);color:#050505}h1,h2{margin:0;text-align:center;font:900 18px Arial;padding:6px}h2{font-size:13px}button,input,select{color:white;background:linear-gradient(#222,#050505);border:1px solid #aaa;border-radius:4px;font:inherit;padding:8px;text-transform:uppercase;cursor:pointer}input{min-width:150px;flex:1;cursor:text}option{background:#111}
+section,nav{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0;align-items:center}section article{flex:1;min-width:125px;text-align:center;border:1px solid #999;border-radius:4px;overflow:hidden}strong{display:block;font-size:22px;padding:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;text-align:left;border-bottom:1px solid #555;overflow-wrap:anywhere}th{position:sticky;top:0}tr:nth-child(even){background:#171717}tr[data-id]:hover{background:#343434;cursor:pointer}.ok{color:#81ebac}.bad{color:#ff8989}.wait{color:#ffd06a}#rows{max-height:46vh;overflow:auto}#detail{white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto;text-transform:none;line-height:1.45}#notice{position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);padding:12px 18px;border:1px solid #aaa;background:#101010;color:#fff;z-index:2147483647;font:bold 15px Arial;text-transform:uppercase;border-radius:6px;pointer-events:none}#notice:empty{display:none}#msg{color:#ffd06a}#health{padding:7px;line-height:1.5}#close{float:right;padding:3px 10px}
+</style><div id="notice" role="status"></div><dialog aria-label="Activity Center"><h1><button id="close">Close ×</button>${FI_SITE} · Activity Center</h1>
+<div id="health"></div><nav id="actions"></nav><div id="msg" role="status"></div><section id="stats"></section>
+<nav id="tabs"></nav><nav><input placeholder="Search tool, user, value or device" id="q"><input type="date" id="date" aria-label="Filter by date"><button id="export">Export filtered log</button><button id="station">Name workstation</button></nav>
+<button id="undo" hidden>Restore previous value</button><div id="detail"></div><div id="rows"></div><nav><button id="prev">◀ Previous</button><span id="count"></span><button id="next">Next ▶</button></nav></dialog>`;
+const get=k=>root.getElementById(k),dlg=get('close').closest('dialog');
+let page=0,filtered=[],sequence=0;
+const bad=/FAIL|ERROR|PAUSED|CONFLICT|TIMEOUT|REQUIRED|MISMATCH/;
+function record(event,detail={}){
+ const v=info(),row={...detail,event,id:id+'-'+Date.now()+'-'+(++sequence)+'-'+Math.random(),at:Date.now(),user:v.user||'Local',device:name(),building:FI_SITE};
+ logs.unshift(row);write(row);
+ if(labels[event]||bad.test(event)||event==='LIST_CONNECTED'){
+  const saved=row.changes?row:row.save?logs.find(x=>x.save===row.save&&x.event==='LOCAL_SAVE'):null;
+  const change=saved?.changes?.find(x=>Object.keys(x.badges||{}).length),key=Object.keys(change?.badges||{})[0];
+  const msg=label(row)+' · '+(key?change.tool+' · '+key+' → '+Object.values(change.badges[key].after).join(' / '):row.action||row.result||v.label);
+  queueMicrotask(()=>{
+   const footer=document.getElementById('footerActivity');
+   if(footer){footer.textContent='✦ '+msg+' · '+new Date().toLocaleTimeString();footer.title=msg+' · Open Activity Center'}
+   if(!['LIST_SAVE_START','LIST_SAVE_PENDING','LIST_SAVE_ACCEPTED'].includes(event)){
+    get('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>get('notice').textContent='',3200)
+   }
+  })
+ }
+ if(showing)render()
+}
+window.B7Log=(e,d={})=>{
+ try{record(e,d)}catch(err){console.warn('Activity Center',err)}
+ try{prior?.(e,{...d,changes:d.changes?.map(({tool,fields})=>({tool,fields}))})}catch(err){console.warn(err)}
+};
+window.journal43={id,name,recent:()=>logs.filter(x=>x.event==='LIST_SAVE_VERIFIED'&&x.user===info().user&&x.device===name()).slice(0,12).map(x=>({at:x.at,save:x.save,action:String(x.action||'').slice(0,110),event:x.event}))};
+const tabs=['All','Alerts','Tool updates','Saves','Sync','Login','Pending','Failed','Conflicts','Devices','Shared','Connection'];
+function open(t='All'){
+ filter=t;page=0;selected=null;get('detail').textContent='';get('date').value=get('q').value=get('msg').textContent='';
+ if(!dlg.open){(document.fullscreenElement||document.body).append(host);dlg.showModal()}
+ showing=true;render()
+}
+function render(){
+ const v=info(),queue=v.queue,devices=v.devices;
+ get('health').textContent=[name(),v.user,v.label,'Last successful sync '+time(v.last),v.ms!=null?'Last check '+v.ms+' ms':'',v.error,storageError].filter(Boolean).join('  ·  ');
+ const buttons=(arr,attr)=>arr.map(x=>`<button data-${attr}="${x}" class="${filter===x?'on':''}">${x}</button>`).join('');
+ if(!get('actions').children.length&&window.sync43)get('actions').innerHTML=buttons(['Force sync','Force reconnect','Sign in again','Retry pending','Compare pending','Review conflict','Diagnostics'],'action');
+ get('tabs').innerHTML=buttons(tabs,'tab');
+ const tests={'All':()=>true,'Alerts':x=>x.event.startsWith('ALERT_'),'Tool updates':x=>x.changes?.length,'Saves':x=>/SAVE|DELETE|SUPERSEDED/.test(x.event),'Sync':x=>x.event.startsWith('LIST'),'Login':x=>/AUTH|CONNECT/.test(x.event),'Failed':x=>bad.test(x.event),'Conflicts':x=>/CONFLICT/.test(x.event),'Connection':x=>/AUTH|LIST/.test(x.event)};
+ const counts=[['Local saves',logs.filter(x=>x.event==='LOCAL_SAVE').length],['Verified saves',logs.filter(x=>x.event==='LIST_SAVE_VERIFIED').length],['Pending edits',queue.length],['Error events',logs.filter(tests.Failed).length],['Conflicts',logs.filter(tests.Conflicts).length],['Devices seen · 5 min',devices.length]];
+ get('stats').innerHTML=counts.map(([k,n])=>`<article><h2>${k}</h2><strong>${n}</strong></article>`).join('');
+ const sources={Pending:queue,Devices:devices.map(x=>({event:'DEVICE',device:x.device||'Legacy',user:x.user,at:Date.parse(x.lastSeen),action:'Last sync '+time(x.sync)})),Shared:v.recent||[]};
+ const q=get('q').value.trim().toLowerCase(),date=get('date').value;
+ filtered=(sources[filter]||logs).filter(x=>(!tests[filter]||tests[filter](x))&&(!q||JSON.stringify(x).toLowerCase().includes(q))&&(!date||new Date(x.at).toDateString()===new Date(date+'T00:00').toDateString()));
+ const slice=filtered.slice(page*60,page*60+60);
+ get('count').textContent=filtered.length+' entries · Page '+(page+1)+(filter==='Shared'?' · Recent verified saves from workstation heartbeats':'');
+ get('rows').innerHTML='<table><thead><tr><th>Time</th><th>Workstation / user</th><th>Update</th><th>Status</th><th>Time taken</th></tr></thead><tbody>'+slice.map((x,i)=>`<tr data-id="${i}" tabindex="0"><td>${esc(time(x.at))}</td><td>${esc(x.device||name())} · ${esc(x.user||v.user)}</td><td>${esc(x.action||x.result||x.changes?.map(c=>c.tool).join(', ')||'—')}</td><td class="${bad.test(x.event)?'bad':/VERIFIED|CONNECTED|LOCAL_SAVE/.test(x.event)?'ok':'wait'}">${esc(label(x))}</td><td>${x.elapsedMs!=null?Number(x.elapsedMs)+' ms':'—'}</td></tr>`).join('')+'</tbody></table>'+(slice.length?'':'<p>No matching activity</p>');
+ const linked=selected?.save?logs.filter(x=>x.save===selected.save).reverse():[];
+ const saved=linked.find(x=>x.event==='LOCAL_SAVE');
+ get('undo').hidden=!saved;
+ if(!selected)get('detail').textContent='';
+ else if(linked.length){
+ const a=linked.map(x=>[time(x.at),label(x),x.action,x.result,x.elapsedMs!=null?x.elapsedMs+' ms':''].filter(Boolean).join(' · '));
+ for(const x of saved?.changes||[]){
+  for(const [k,w] of Object.entries(x.badges||{}))a.push(x.tool+' · '+k.toUpperCase()+' · '+Object.values(w.before).join(' / ')+' → '+Object.values(w.after).join(' / '));
+  for(const [k,w] of Object.entries(x.values||{}))a.push(x.tool+' · '+k+' · '+w.before+' → '+w.after)
+ }
+ get('detail').textContent=a.join('\n')
+ }else get('detail').textContent=JSON.stringify(selected,null,2);
+}
+root.addEventListener('click',async e=>{
+ const t=e.target.closest('button,tr');if(!t)return;
+ if(t.id==='close'){dlg.close();return}
+ if(t.dataset.tab){filter=t.dataset.tab;page=0;selected=null;get('detail').textContent=''}
+ if(t.id==='next'&&filtered.length>(page+1)*60)page++;
+ if(t.id==='prev'&&page)page--;
+ if(t.dataset.id!=null){const x=filtered[page*60+Number(t.dataset.id)];selected=selected===x?null:x;get('detail').textContent=''}
+ if(t.id==='undo'){
+  try{get('msg').textContent=await window.restore43(logs.find(x=>x.save===selected?.save&&x.event==='LOCAL_SAVE'))||'Cancelled'}catch(err){get('msg').textContent=err.message}
+ }
+ if(t.id==='station'){const v=prompt('Workstation name',name());if(v?.trim())localStorage.setItem('stationName43',v.trim().slice(0,40))}
+ if(t.id==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(filtered,null,2)],{type:'application/json'}));a.download=FI_SITE+'-activity-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+ if(t.dataset.action){
+  get('msg').textContent=t.dataset.action+' requested…';t.disabled=true;
+  try{const res=await window.sync43.run(t.dataset.action);get('msg').textContent=res||'';if(typeof res==='object'){get('msg').textContent='Pending comparison';selected=res}if(t.dataset.action==='Diagnostics')dlg.close()}
+  catch(err){get('msg').textContent=err.message}finally{t.disabled=false}
+ }
+ render()
+});
+root.addEventListener('input',()=>{page=0;render()});
+root.addEventListener('keydown',e=>{if(e.key==='Enter')e.target.closest('tr')?.click()});
+dlg.onclose=()=>{showing=false;get('detail').textContent=''};
+const footer=document.querySelector('.footer-activity');
+footer.tabIndex=0;footer.setAttribute('role','button');footer.title='Open Activity Center';
+function route43(e){
+ const f=e.target.closest?.('.footer-activity'),h=e.target.closest?.('#headerModeCenter');
+ if(!f&&!h)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ open(f?'All':e.target.closest('#klaUsersRight')?'Devices':'Connection')
+}
+window.addEventListener('click',route43,true);
+window.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))route43(e)},true);
+setInterval(()=>{if(showing)render();const v=info();footer.dataset.pending=v.queue.length?String(v.queue.length):'';footer.dataset.problem=v.error?'true':'false'},2000);
+record('APP_START')
+})();
+
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.42', BUILD='20261214-V15.0.42-SILVER';
+const VERSION='15.0.44', BUILD='20261214-V15.0.44-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -515,15 +643,58 @@ function auditChanges(previous, next) {
   const before=new Map((previous?.tools||[]).map(t=>[t.id,t]));
   const after=new Map((next.tools||[]).map(t=>[t.id,t]));
   const result=[];
+  function values(a,b,fields){
+    const trim=v=>v===undefined?'(unset)':typeof v==='string'?v.slice(0,1200):JSON.stringify(v).slice(0,1200);
+    return Object.fromEntries(fields.filter(k=>!/password|secret|token|photo|image/i.test(k)).map(k=>[k,['lampHours','leadNotes','latestStatus','driver'].includes(k)&&[a?.[k],b?.[k]].every(v=>['number','string'].includes(typeof v)&&String(v).length<=4000)?{before:a[k],after:b[k],simple:true}:{before:trim(a?.[k]),after:trim(b?.[k])}]))
+  }
   for(const id of new Set([...before.keys(),...after.keys()])){
     const fields=!before.has(id)?['added']:!after.has(id)?['removed']:diff(before.get(id),after.get(id),['_sharedRowId','_sharedRevision']);
-    if(fields.length)result.push({tool:id,fields});
+    if(fields.length){
+      const badges={};
+      if(before.has(id)&&after.has(id))for(const k of groups27.flatMap(g=>g[1])){
+       const a=fields27(before.get(id),k),b=fields27(after.get(id),k);
+       if(JSON.stringify(a)!==JSON.stringify(b))badges[k]={before:a,after:b}
+      }
+      result.push({tool:id,fields,badges,values:values(before.get(id),after.get(id),fields)})
+    };
   }
   const settings=diff(previous,next,['tools','version','audit']);
-  if(settings.length)result.push({tool:'Command Center',fields:settings});
+  if(settings.length)result.push({tool:'Command Center',fields:settings,values:values(previous,next,settings)});
   return result;
 }
 window.B7AuditChanges=auditChanges;
+window.restore43=async function(row){
+ if(!row||row.event!=='LOCAL_SAVE'||row.environment!==state.environment)throw Error('Choose a local save from this dataset.');
+ if(window.B7HasUnsavedChanges()||dashboard37)throw Error('Finish editing before restoring.');
+ const shared=window.B7Shared?.isActive?.();
+ if(!!row.shared!==!!shared||row.scope!==window.sync43?.scope?.())throw Error('Use the original account and dataset.');
+ if(shared){
+  if(window.sync43.info().queue.length)throw Error('Verify pending changes first.');
+  const start=Date.now();await window.sync43.run('Force sync');
+  if(window.sync43.info().last<start||window.sync43.info().error)throw Error('Current List values unavailable.');
+ }
+ const choices=[];
+ for(const x of row.changes||[]){
+  const index=state.tools.findIndex(t=>t.id===x.tool);if(index<0)continue;
+  const t=state.tools[index];
+  for(const [k,val] of Object.entries(x.badges||{})){
+   if(JSON.stringify(fields27(t,k))!==JSON.stringify(val.after))continue;
+   choices.push({index,label:x.tool+' · '+k+' → '+Object.values(val.before).join(' / '),apply:()=>finish27(merge37(t,t,{[k]:val.before}))})
+  }
+  for(const [k,val] of Object.entries(x.values||{})){
+   if(!['lampHours','leadNotes','latestStatus','driver'].includes(k)||!val.simple||t[k]!==val.after)continue;
+   choices.push({index,label:x.tool+' · '+k+' → '+String(val.before).slice(0,90),apply:()=>({...t,[k]:val.before})})
+  }
+ }
+ if(!choices.length)throw Error('No restorable field still matches this edit. Review the history and use the tool editor.');
+ const n=prompt('Choose a previous value by number. This creates a new save.\n'+choices.map((c,i)=>(i+1)+' · '+c.label).join('\n'),'1');
+ if(!n)return;
+ const c=choices[Number(n)-1];if(!c||!confirm('Restore '+c.label+'?'))return;
+ const old=state.tools[c.index];state.tools[c.index]=c.apply();
+ if(!saveState('RESTORE · '+old.id)){state.tools[c.index]=old;throw Error('Restore failed')}
+ render();return shared?'Restore queued':'Restored locally'
+};
+
 function saveState(msg='CHANGES SAVED'){
  if(FI_B5){state.environment='PRODUCTION';state.building='B5'}
   // Commit local data first. Never report success on a storage exception.
@@ -531,6 +702,7 @@ function saveState(msg='CHANGES SAVED'){
   const previousAudit=Array.isArray(state.audit)?state.audit.slice():[];
   const save=window.crypto?.randomUUID?.()||Date.now().toString(36);
   try{
+    if(!FI_B5&&state.environment==='SCENARIO TEST'&&localStorage.getItem('b7fi-shared-mode-active-v6643')==='1'&&!window.B7Shared?.isActive?.())throw Error('Reconnect to the original List before saving. Keep this editor open.');
     state.version=VERSION;
     state.audit=[{at:nowISO(),message:msg},...previousAudit].slice(0,150);
     const serialized=JSON.stringify(state);
@@ -546,7 +718,7 @@ function saveState(msg='CHANGES SAVED'){
     if(check!==serialized)throw new Error('Browser storage read-back did not match');
     dirty=false;
     const shared=state.environment==='SCENARIO TEST'&&window.B7Shared?.isActive?.();
-    window.B7Log?.('LOCAL_SAVE',{save,action:msg,changes});
+    window.B7Log?.('LOCAL_SAVE',{save,action:msg,changes,environment:state.environment,shared:!!shared,scope:window.sync43?.scope?.()});
     if(shared){window.B7Shared.queueStateSync(serialized,msg,save);toast('SAVED LOCALLY · MICROSOFT LIST SYNC PENDING');}
     else toast('SAVED LOCALLY · '+msg);
     window.B7Shared?.activity?.((shared?'LOCAL SAVE · SYNC PENDING · ':'LOCAL SAVE · ')+msg,'ok');
@@ -1825,7 +1997,7 @@ document.addEventListener('input',event=>{
   event.target.form.dataset.customEdited='1';
 });
 
-function render(){window.B7LightingSettings?.beforeRender();syncQuarterLifecycle();allRules();ensureQuarterArchives();if(isSingleToolVisualEditor()&&(!draft||selected!==route.toolId||mode!=='edit')){const t=state.tools.find(x=>x.id===(route.toolId||selected));if(t){draft=clone(t);selected=t.id;mode='edit';toolEditorMode='edit';dailyWorkspaceSection='visual'}}shell();syncLiveStyles();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();schedule38();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
+function render(){window.recheck44?.();window.B7LightingSettings?.beforeRender();syncQuarterLifecycle();allRules();ensureQuarterArchives();if(isSingleToolVisualEditor()&&(!draft||selected!==route.toolId||mode!=='edit')){const t=state.tools.find(x=>x.id===(route.toolId||selected));if(t){draft=clone(t);selected=t.id;mode='edit';toolEditorMode='edit';dailyWorkspaceSection='visual'}}shell();syncLiveStyles();let titleMode=document.body.classList.contains('screenshot-mode')||document.body.classList.contains('presentation-mode');let summaryWallboard=document.body.classList.contains('presentation-mode')&&route.center==='operations'&&route.sub==='summary';let title=(document.body.classList.contains('presentation-mode')&&!summaryWallboard)?`<div id="screenshotReportTitle" class="screenshot-report-title">${esc(screenshotReportTitle())}</div>`:'';document.querySelector('#app').innerHTML=title+(VIEWS[route.center]||VIEWS.operations)();bindInputs();bindCoreInteractions();enhanceSectionWorkspaces();enhanceDailyWorkspace();b7EnhanceReports();applyCustomHeadings();persistRoute();schedule38();requestAnimationFrame(()=>{syncStickyShellHeight();enforceV115ShellGeometry();fitHeaderGeometry();balancePageNavigation();fitQuarterSummaryMasters()});requestAnimationFrame(()=>{syncLiveCardGeometry()});if(document.body.classList.contains('presentation-mode'))requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))}
 function go(center,sub){if(dirty&&!confirm('Discard unsaved changes?'))return;mode='view';toolEditorMode='view';draft=null;meetingDraft=null;dirty=false;selected=null;returnRoute=null;let first=(SUB[center]&&SUB[center][0])?SUB[center][0][0]:'home';route={center,sub:sub||first};let app=document.querySelector('#app');if(app)app.innerHTML='';render()}
 function fmtDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');return p.length===3?`${p[1]}/${p[2]}/${p[0]}`:x}
 function fmtDayDate(x){if(!x)return'—';let p=String(x).slice(0,10).split('-');if(p.length!==3)return x;let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]),day=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][new Date(y,m-1,d).getDay()];return `${day} · ${p[1]}/${p[2]}/${p[0]}`}
@@ -1983,7 +2155,7 @@ function cc48QuarterHero(q,a,sh,left,qt,withCountdownWell=false){const shippedPc
       <div class="quarter-hero-metric days-left urgency-${qt.ended?'complete':qt.finalDay?'critical':quarterDayUrgency(qt.remaining)}"><small>${qt.ended?esc(q)+' QUARTER ENDED':qt.notStarted?esc(q)+' STARTS SOON':qt.finalDay?esc(q)+' LAST DAY OF THE QUARTER':esc(q)+' DAYS REMAINING'}</small>${openWell}<strong>${qt.ended?'ENDED':qt.finalDay?'FINAL DAY':esc(String(qt.remaining))}</strong><div class="hero-progress"><div class="track"><div class="fill quarter-days" style="width:${qt.pct}%"></div><span class="bar-value"><span>DAY ${qt.elapsed} OF ${qt.total}</span><i aria-hidden="true"></i><span>${qt.ended?'QUARTER ENDED':qt.notStarted?'QUARTER NOT STARTED':qt.finalDay?'QUARTER ENDS TODAY':(qt.remaining+' DAY'+(qt.remaining===1?'':'S')+' LEFT')}</span></span></div></div>${closeWell}</div>
     </section>`;}
 function presentationQuarterOverview(q,tools,shipped,left,time){
-  return `<div class="cc48-quarter-top">${cc48QuarterHero(q,tools,shipped,left,time,true)}${quarterPanel(q,true)}</div>`;
+  return `<div class="cc48-quarter-top">${cc48QuarterHero(q,tools,shipped,left,time,true)}${banner44(group44(q))}${quarterPanel(q,true)}</div>`;
 }
 function quarterSummaryView(presentation=false,q=summaryViewQuarter()){
   let a=summaryTools(q),sh=a.filter(t=>fiSummaryStatus(t)==='Shipped').length,left=Math.max(0,a.length-sh),qt=quarterTimeProgress(q);
@@ -2002,7 +2174,7 @@ function quarterSummaryView(presentation=false,q=summaryViewQuarter()){
       vars=`--family-count:${familyCount};--max-family-tools:${maxFamilyTools};--summary-system-col:${systemPct}%;--summary-total-col:${colPct(.82)};--summary-waiting-col:${colPct(1)};--summary-infi-col:${colPct(1)};--summary-packing-col:${colPct(1)};--summary-shipped-col:${colPct(1)};--summary-progress-col:${colPct(1.75)};--summary-reveal-col:${colPct(.68)};--summary-hero-height:${heroHeight}px;--family-name-size:${familyFont}px;--family-number-size:${familyNumber}px;--family-image-height:${familyImage}px;--family-reveal-size:${revealSize}px;--summary-hero-number:${heroNumber}px`;
   let shippedPct=a.length?Math.round(sh/a.length*100):0,remainingIds=a.filter(t=>fiSummaryStatus(t)!=='Shipped').map(t=>String(t.id)),idLimit=Math.max(1,Number(state.config?.brain?.listUtidsAt)||5),idLine=remainingIds.length&&remainingIds.length<=idLimit?` · ${remainingIds.join(' · ')}`:'';
   const sharedOverview=presentation||(route.center==='operations'&&route.sub==='summary');
-  const overview=sharedOverview?presentationQuarterOverview(q,a,sh,left,qt):cc48QuarterHero(q,a,sh,left,qt)+quarterPanel(q);
+  const overview=sharedOverview?presentationQuarterOverview(q,a,sh,left,qt):cc48QuarterHero(q,a,sh,left,qt)+banner44(group44(q))+quarterPanel(q);
   const core=`${overview}<section class="quarter-summary-family-wrap">${familyPanel(q)}</section>`;
   if(!presentation){
     return `<div class="quarter-summary-master-viewport"><div class="quarter-summary-presentation quarter-summary-master${sharedOverview?' cc88-quarter-summary cc84-presentation-overview':''}" style="${vars}">${core}</div></div>`;
@@ -2911,7 +3083,7 @@ window.addEventListener('storage',e=>{if(e.key===teamKey157)applyTeam157(e.newVa
 let initialTeam157;try{initialTeam157=teamStore157.getItem(teamKey157)}catch(e){}
 applyTeam157(initialTeam157);
 
-function adminView(){return `${teamPanel157()}${badgeSettings14()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#theme157">TEAM THEME</a><a href="#badgePanel32">TOOL BADGES</a><a href="#master11">MASTER CATALOGS</a><a href="#cc187-admin-light">SIGNAL TOWER LIGHTING</a><a href="#b7-admin-presentation">📺 ROTATION / PRESENTATION</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production" aria-pressed="${state.environment==='PRODUCTION'}">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty" aria-pressed="${state.environment==='EMPTY TEST'}">0 TOOL TEST</button><button class="btn" data-dataset="one" aria-pressed="${state.environment==='SINGLE TOOL TEST'}">1 TOOL TEST</button><button class="btn" data-dataset="nine" aria-pressed="${state.environment==='9 TOOL TEST'}">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallFiWeight??50)}"></div><div class="field"><label>Overall Progress · Packing/Shipping Weight</label><input id="brain-overall-packing" type="number" min="0" max="100" value="${Number(state.config?.brain?.overallPackingWeight??30)}"></div></div><p class="helper"><b>OVERALL TOOL PROGRESS</b> is calculated automatically by the Brain from FI, Lead/Admin and Packing/Shipping. Recommended weights: 50 / 20 / 30.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
+function adminView(){return `${teamPanel157()}${badgeSettings14()}${master11()}<section class="panel cc144-lighting-workspace" id="cc187-admin-light"><h2>SIGNAL TOWER LIGHTING</h2>${layoutPicker()}<div class="cc144-lighting-layout"><div class="cc144-lighting-tower"></div><div id="cc144-lighting-host"></div></div></section><section class="panel b7-admin-index"><h2>⚙ ADMINISTRATION DIRECTORY</h2><p class="helper">Select an administration category to jump to its existing controls. No production records are changed by navigation.</p><div class="b7-admin-index-grid"><a href="#theme157">TEAM THEME</a><a href="#badgePanel32">TOOL BADGES</a><a href="#master11">MASTER CATALOGS</a><a href="#cc187-admin-light">SIGNAL TOWER LIGHTING</a><a href="#b7-admin-presentation">📺 ROTATION / PRESENTATION</a><a href="#b7-admin-equipment">🧩 EQUIPMENT & COMPONENTS</a><a href="#b7-admin-mode">${FI_B5?'B5 SETUP':'🔐 DATA & MULTI-USER'}</a><a href="#b7-admin-quarter">📅 QUARTER PLANNING</a><a href="#b7-admin-cycle">⏱ CYCLE TIME</a><a href="#b7-admin-brain">🧠 BRAIN SETTINGS</a><a href="#b7-admin-mystery">🎁 MYSTERY BOXES</a><a href="#b7-admin-photos">🖼 TOOL PHOTOS</a><a href="#b7-admin-integrity">🛡 DATA INTEGRITY</a><a href="#b7-admin-customize">CUSTOMIZE COMMAND CENTER</a></div></section>${b718PresentationSettingsPanel()}${customizationPanel()}<section id="b7-admin-equipment" class="panel equipment-admin-panel"><h2>EQUIPMENT TRACKING CATALOG</h2><p class="helper">Computer types: SS, GPU, DBB, RTAT, SCC, DAS, Host, Dart. Component types: FWA, LCA and custom additions. Changes to the catalog are stored with the Command Center state.</p><div class="admin-actions"><button class="btn" type="button" data-equipment-catalog>MANAGE COMPONENT TYPES</button></div></section>${FI_B5?b5Setup():`<section id="b7-admin-mode" class="panel admin-mode-panel"><h2>COMMAND CENTER MODE</h2><div class="mode-banner ${state.environment==='PRODUCTION'?'production':'test'}">CURRENT MODE: <b>${esc(state.environment==='SCENARIO TEST'?'SHARED SCENARIO TEST':state.environment)}</b></div><div class="admin-mode-split"><div class="admin-mode-box local-mode-box"><h3>LOCAL COMMAND CENTER</h3><p class="helper">Local test controls affect browser data only. They never delete or overwrite Microsoft List records.</p><div class="admin-actions"><button class="btn primary" data-admin-mode="production" aria-pressed="${state.environment==='PRODUCTION'}">START / RETURN TO PRODUCTION</button><button class="btn" data-dataset="empty" aria-pressed="${state.environment==='EMPTY TEST'}">0 TOOL TEST</button><button class="btn" data-dataset="one" aria-pressed="${state.environment==='SINGLE TOOL TEST'}">1 TOOL TEST</button><button class="btn" data-dataset="nine" aria-pressed="${state.environment==='9 TOOL TEST'}">9 TOOL TEST</button><button class="btn danger" data-master-reset>MASTER RESET</button><button class="btn" data-act="export">EXPORT BACKUP</button><button class="btn" id="importJson">RESTORE BACKUP</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="helper"><b>LOCAL MASTER RESET</b> clears local/browser Command Center data only.</p></div><div class="admin-mode-box shared-mode-box"><h3>SHARED MULTI-USER COMMAND CENTER</h3><p class="helper">Shared test controls use the Microsoft List so Local and Shared test scenarios can be exercised the same way.</p><div class="admin-actions"><button class="btn save" data-shared-action="publish-production">IMPORT LOCAL PRODUCTION TO MULTI-USER</button><button class="btn save" data-shared-action="scenario-full">START SHARED SCENARIO</button><button class="btn" data-shared-action="scenario-empty">0 TOOL TEST</button><button class="btn" data-shared-action="scenario-one">1 TOOL TEST</button><button class="btn" data-shared-action="scenario-nine">9 TOOL TEST</button><button class="btn danger" data-shared-action="master-reset">MASTER RESET</button><button class="btn" data-shared-action="export-backup">EXPORT SHARED BACKUP</button><button class="btn" id="importSharedJson">RESTORE SHARED BACKUP</button><input id="importSharedFile" type="file" accept="application/json" class="hidden"><button class="btn" data-shared-action="refresh">REFRESH SHARED DATA</button><button class="btn" data-shared-action="users">ACTIVE USERS</button><button class="btn" data-shared-action="diagnostics">MULTI-USER DIAGNOSTICS</button></div><p class="helper"><b>IMPORT LOCAL PRODUCTION TO MULTI-USER</b> publishes the saved Local Production fleet to the Microsoft List using one row per tool. Before replacing shared rows it downloads one combined safety backup containing both Local Production and the current Microsoft List. <b>SHARED MASTER RESET</b> deletes every List row but leaves the List/schema intact. <b>EXPORT / RESTORE SHARED BACKUP</b> backs up and restores Microsoft List rows.</p></div></div></section>`}<section id="b7-admin-quarter" class="panel"><h2>QUARTER PLANNING STATUS</h2><p class="helper">The PLANNED box remains disabled at 0 until a planned tool count is entered. Pulled In / Pushed Out activate automatically from quarter movement.</p><div class="form-grid"><div class="field"><label>Planned ${esc(state.quarter)} Tool Count</label><input id="admin-planned-count" type="number" min="0" value="${Number(state.config?.plannedCount)||0}"></div></div><div class="admin-actions"><button class="btn save" data-save-planned-count>SAVE PLANNED COUNT</button></div></section><section id="b7-admin-cycle" class="panel"><h2>ACTIVE QUARTER / CYCLE TIME MANAGEMENT</h2><p class="helper">The Active Quarter drives Live Operations totals, statuses, calculations and progress bars. Other quarters with active tools remain available in Tool Center until every tool in that quarter is archived.</p><div class="form-grid"><div class="field span2"><label>Current Active Quarter</label><select id="admin-active-quarter">${selectOptions([...new Set([...quarterChoices(),...activeQuarters()])],state.quarter)}</select></div></div><div class="admin-actions"><button class="btn save" data-save-active-quarter>SAVE ACTIVE QUARTER</button></div><h3>MANAGEMENT AVERAGE FI CYCLE TIME BY TOOL TYPE</h3><div class="cycle-average-grid">${FAMILIES.map(f=>`<label>${esc(f)}<input type="number" min="0" data-cycle-average="${esc(f)}" value="${Number(state.config?.cycleAverages?.[f])||0}" placeholder="Days"></label>`).join('')}</div><div class="admin-actions"><button class="btn save" data-save-cycle-averages>SAVE CYCLE TARGETS</button></div></section><section id="b7-admin-brain" class="panel brain-settings-panel"><h2>COMMAND CENTER BRAIN SETTINGS</h2><p class="helper">Controls how the Command Center interprets quarter-close urgency, carryover tools and automatic messaging. Recommended defaults are 15 / 10 / 5 / 2 days.</p><div class="form-grid brain-settings-grid"><div class="field"><label>Quarter Close Awareness (days)</label><input id="brain-awareness" type="number" min="1" value="${Number(state.config?.brain?.awarenessDays)||15}"></div><div class="field"><label>Attention (days)</label><input id="brain-attention" type="number" min="1" value="${Number(state.config?.brain?.attentionDays)||10}"></div><div class="field"><label>Urgent (days)</label><input id="brain-urgent" type="number" min="1" value="${Number(state.config?.brain?.urgentDays)||5}"></div><div class="field"><label>Critical (days)</label><input id="brain-critical" type="number" min="1" value="${Number(state.config?.brain?.criticalDays)||2}"></div><div class="field"><label>List UTIDs when tools remaining ≤</label><input id="brain-utids" type="number" min="1" max="10" value="${Number(state.config?.brain?.listUtidsAt)||5}"></div><div class="field"><label>Carryover Escalation</label><select id="brain-carryover">${selectOptions(['Enabled','Disabled'],state.config?.brain?.carryoverEscalation===false?'Disabled':'Enabled')}</select></div><div class="field"><label>Overall Progress · FI Weight</label><input id="brain-overall-fi" type="number" min="0" max="85" value="${state.config.brain.progress43?state.config.brain.overallFiWeight:75}" oninput="this.max=85;document.getElementById('brain-overall-packing').value=85-Math.min(85,Math.max(0,+this.value))"></div><div class="field"><label>Packing weight · automatic</label><input id="brain-overall-packing" readonly value="${85-(state.config.brain.progress43?state.config.brain.overallFiWeight:75)}"></div></div><p class="helper">Handoff 5 · FI testing and packing share 85 · Power down 5 · Shipment 5. Default split 75 / 10.</p><div class="brain-diagnostic"><b>BRAIN CURRENT DECISION</b><span>ACTIVE QUARTER: ${esc(state.quarter)}</span><span>OPERATIONAL FLEET: ${operationalFleetTools().length}</span><span>CARRYOVER: ${carryoverTools().length}${carryoverTools().length?' · '+carryoverTools().map(t=>esc(t.id)).join(' · '):''}</span><span>QUARTER STATE: ${esc(quarterTimeProgress(state.quarter).text)}</span><span>MESSAGE: ${esc(quarterCloseBrain().msg||'NORMAL OPERATIONS')}</span></div><div class="admin-actions"><button class="btn save" data-save-brain-settings>SAVE BRAIN SETTINGS</button></div></section><section id="b7-admin-mystery" class="panel"><h2>MYSTERY BOX SETTINGS</h2><div class="mystery-admin-grid">${FAMILIES.map(f=>{let c=mysteryCfg(f);return `<div class="mystery-admin-card" data-mystery-family="${esc(f)}"><h3>${esc(f)}</h3><label>Popup Title<input data-mystery-field="title" value="${esc(c.title)}"></label><label>Headline<input data-mystery-field="headline" value="${esc(c.headline)}"></label><label>Message Line 1<input data-mystery-field="line1" value="${esc(c.line1)}"></label><label>Message Line 2<input data-mystery-field="line2" value="${esc(c.line2)}"></label><label>Media<select data-mystery-field="media">${selectOptions(MYSTERY_MEDIA,c.media)}</select></label><label>Show Count<select data-mystery-field="showCount">${selectOptions(['Yes','No'],c.showCount?'Yes':'No')}</select></label></div>`}).join('')}</div><div class="admin-actions"><button class="btn save" data-save-mystery>SAVE MYSTERY SETTINGS</button></div></section><section id="b7-admin-photos" class="panel"><h2>TOOL PHOTO MANAGEMENT</h2><p class="helper">Replace the image used for a tool code name everywhere in the Command Center. Images are stored with this browser backup data.</p><div class="tool-photo-admin-grid">${FAMILIES.map(f=>{let custom=!!state.config?.toolPhotos?.[f],src=state.config?.toolPhotos?.[f]||('assets/'+defaultFamilyImageName(f));return `<div class="tool-photo-admin-card"><h3>${esc(f).toUpperCase()}</h3><div class="tool-photo-preview"><img src="${src}" alt="${esc(f)} preview"></div><div class="tool-photo-actions"><label class="btn photo-upload-btn">${custom?'REPLACE PHOTO':'CHOOSE PHOTO'}<input type="file" accept="image/png,image/jpeg,image/webp" data-tool-photo-upload="${esc(f)}" hidden></label><button class="btn" data-tool-photo-reset="${esc(f)}" ${custom?'':'disabled'}>RESTORE DEFAULT</button></div><small>${custom?'CUSTOM PHOTO ACTIVE':'DEFAULT PHOTO'}</small></div>`}).join('')}</div></section><section id="b7-admin-integrity" class="panel"><h2>DATA INTEGRITY</h2>${integrityHtml()}</section>`}
 function toolValidationIssues(t){
   let issues=[],req=(label,val)=>{if(val===undefined||val===null||String(val).trim()===''||String(val).trim()==='TBD'||String(val).trim()==='Not Set')issues.push(label)};
   req('UTID / Serial',t.id);req('Code Name',t.codename);req('Model',t.model);req('Ship Quarter',t.quarter);req('Tool Status',t.toolStatus);
@@ -3153,12 +3325,13 @@ function overallToolProgress(t){
   const shipped=fiSummaryStatus(t)==='Shipped';
   const fi=shipped?100:fiProgress(t);
   const packing=shipped?100:shippingProgress(t);
-  const cfg=state.config?.brain||{};
-  let wf=Math.max(0,Number(cfg.overallFiWeight??50)||0);
-  let wp=Math.max(0,Number(cfg.overallPackingWeight??30)||0);
-  if(wf+wp<=0){wf=50;wp=30}
-  const pct=Math.round((fi*wf+packing*wp)/(wf+wp));
-  return {pct,fi,packing,complete:fi===100&&packing===100,weights:{fi:wf,packing:wp}};
+  const cfg=state.config?.brain||{},r=lifecycle11(t);
+  const ratio=cfg.progress43===true?Math.max(0,Math.min(85,Number(cfg.overallFiWeight)||0)):75;
+  const weights={handoff:5,fi:ratio,power:5,packing:85-ratio,shipped:5};
+  const down=!!(shipped||r.power||r.packing||['Powered Down','Packing'].includes(toolRecordStatus(t)));
+  const handoff=!!(down||r.start||toolRecordStatus(t)==='FI'||fi>0);
+  const total=(handoff?5:0)+fi*ratio/100+(down?5:0)+packing*weights.packing/100+(shipped?5:0);
+  return {pct:shipped?100:Math.min(95,Math.round(total)),fi,packing,complete:shipped,weights,handoff,down,total};
 }
 function v10OverallProgressCard(alias,t,fi,lead,packing){return connectedBrainCard(t)}
 function v10IdentityButton(t,key,label,value,missing=false){return `<button type="button" class="v10-id-badge ${missing?'missing':''}" data-direct-identity="${esc(key)}" data-identity-tool="${esc(t.id)}" title="${esc(label)} — click to update" style="display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,56%)!important;align-items:center!important;justify-items:stretch!important;gap:5px!important;text-align:left!important;flex-direction:row!important;"><small style="display:block!important;grid-column:1!important;justify-self:start!important;text-align:left!important;width:auto!important;max-width:100%!important;margin:0!important;">${esc(label)}</small><strong style="display:block!important;grid-column:2!important;justify-self:end!important;text-align:right!important;width:auto!important;max-width:100%!important;margin:0!important;overflow-wrap:anywhere!important;">${esc(String(value||'—').toUpperCase())}</strong></button>`}
@@ -3729,6 +3902,108 @@ document.addEventListener('click',e=>{
  modal(`<h2>${esc(t.id)} · ${o.done?"SHIPMENT RECORD CHECKS":"REMAINING ACTIVITIES"}</h2><p>${esc(o.done?(o.actual?o.result:"SHIPMENT RECORDED"):calc.assessment)}</p><p>TOOL DRIVER · ${esc(t.driver||'UNASSIGNED')} · ${o.tasks.length} OPEN ITEMS</p><div class="tasks159">${o.tasks.map(([name,date])=>`<p><b>${esc(name)}</b><strong>${esc(date)}</strong></p>`).join('')||'ALL COMPLETE'}</div>
  <p>Use Update System Intelligence to correct dates and handoffs. Check Options and Ship Kit in their centers.</p><p>EST uses the FI cycle target (${cycleAverageDays(t)||25} calendar days), equal time per checklist step and ${shippingPlan(t).days} packing days. PLAN shows scheduled handoffs. TBD means a date is unavailable. Estimates do not change the ship plan.</p>`)
 },true);
+function day44(a,b){return Math.round((dateOnly(b)-dateOnly(a))/86400000)}
+function fresh44(t){
+ const ms=Date.parse(t.statusStamp11?.at),h=(Date.now()-ms)/3600000;
+ return !String(t.latestStatus||'').trim()||!Number.isFinite(ms)||h<-.1?'NO CURRENT RECORD':h>=48?'STATUS OVERDUE':h>=24?'UPDATE NEEDED':'CURRENT'
+}
+function risk44(t,q=t.quarter||state.quarter,o=outlook159(t)){
+ const now=today(),plan=shippingPlan(t),ship=plan.ship,status=fiSummaryStatus(t),done=status==='Shipped',fi=fiProgress(t);
+ const win=packingWindow(t),cut=win?isoDate(win.start):'',left=cut?day44(now,cut):null;
+ const due=ship?day44(now,ship):null,actual=shippingPlanDate(t.fiPoweredDownDate)||shippingPlanDate(t.poweredDownDate);
+ const packing=status==='Packing',down=!!actual||packing||toolRecordStatus(t)==='Powered Down';
+ const end=quarterBounds(q),close=end?isoDate(end.end):'',fresh=fresh44(t);
+ const forecast=shippingPlanDate(o.shipDate14),risks=[];
+ function add(level,title,action){risks.push({level,title,action})}
+ if(!done){
+  if(ship&&due<0)add(3,'SHIP DATE MISSED','Confirm shipment or revise the ship plan');
+  for(const nc of openToolNcs(t).filter(isCriticalToolNc))add(3,toolNcLabel(nc)+' BLOCKS SHIPMENT','Escalate the NC and confirm a recovery date');
+  if(toolRecordStatus(t)==='Engineering')add(3,'ENGINEERING HOLD','Confirm release and revised FI finish');
+  if(!down&&cut){
+   if(left<0)add(3,'POWER DOWN OVERDUE BY '+(-left)+'D','Confirm power down and packing handoff');
+   else if(left===0)add(3,'POWER DOWN DUE TODAY',fi<100?'Escalate unfinished FI testing':'Confirm power down today');
+   else if(left<=2&&fi<100)add(fi<80?2:1,'POWER DOWN DUE IN '+left+'D','Confirm FI completion by '+fmtDate(cut));
+   else if(left<=5&&fi<60)add(1,'LIMITED TESTING TIME','Review the remaining FI checklist');
+   if(due>=0&&due<plan.days)add(3,'PACKING WINDOW TOO SHORT',plan.days+' days needed · '+due+' days to ship');
+  }
+  if(!ship)add(1,'SHIP DATE MISSING','Confirm the scheduled shipment date');
+  if(ship&&due===0)add(3,'SHIPMENT DUE TODAY','Verify final shipment handoffs');
+  if(close&&forecast&&forecast>close)add(3,'QUARTER SHIPMENT AT RISK','Forecast '+fmtDate(forecast)+' exceeds quarter close');
+  if(close&&ship&&ship>close)add(2,'SHIP DATE AFTER QUARTER END','Review quarter assignment');
+  if(ship&&forecast&&forecast>ship)add(2,'FORECAST '+day44(ship,forecast)+'D LATE','Review the shipment recovery plan');
+  if(down&&ship){
+   const late=pendingShippingHandoffs(t).filter(([k])=>plan.dates[k]&&plan.dates[k]<now);
+   if(late.length)add(due<=1?3:2,'PACKING HANDOFF OVERDUE','Confirm '+late.map(x=>x[1]).join(', '));
+   if(!packing&&due<=plan.days)add(2,'PACKING NOT STARTED','Confirm the packing start');
+   if(!actual)add(1,'POWER DOWN DATE NEEDED','Verify the actual power down date');
+  }
+  if(!forecast&&ship&&due<=plan.days+2)add(2,'SHIP FORECAST NEEDED','Confirm the remaining FI and packing dates');
+ }
+ risks.sort((a,b)=>b.level-a.level);
+ const first=risks[0]||{},level=first.level||0;
+ const title=first.title||(done?'SHIPPED':fresh!=='CURRENT'?fresh:!forecast?'FORECAST NEEDED':packing?'PACKING':'ON PLAN');
+ const action=first.action||(done?'Review actual shipment':fresh!=='CURRENT'?'Confirm current tool status':!forecast?'Confirm forecast inputs':'Continue planned work');
+ const note=(!down&&cut?'Power down '+fmtDate(cut)+' · ':'')+'Ship '+(ship?fmtDate(ship):'TBD')+' · Forecast '+(forecast?fmtDate(forecast):'TBD');
+ return {t,level,title,action,risks,note,ship,forecast,cut,fi,left,down,packing,done,days:plan.days,fresh,o}
+}
+function group44(q){
+ const qt=quarterTimeProgress(q),all=summaryTools(q).map(t=>risk44(t,q)).sort((a,b)=>b.level-a.level||(a.ship||'Z').localeCompare(b.ship||'Z'));
+ const open=all.filter(x=>!x.done),n=open.length,sh=all.length-n,pack=open.filter(x=>x.packing).length,testing=open.filter(x=>fiSummaryStatus(x.t)==='In FI').length;
+ const end=quarterBounds(q),close=end?isoDate(end.end):'',unknown=open.filter(x=>!x.forecast).length,spill=open.filter(x=>x.forecast&&x.forecast>close).length;
+ const projected=all.length-spill-unknown,critical=open.filter(x=>x.level===3).length,days=qt.remaining;
+ let level=0,title='',action='';
+ if(all.length&&!qt.notStarted&&!qt.ended){
+  if(!n){level=4;title='MISSION ACCOMPLISHED';action=sh+' OF '+sh+' TOOLS SHIPPED'}
+  else{
+   const tight=days<=8&&n>=3&&testing===n&&!pack;
+   const short=open.some(x=>!x.down&&days<x.days);
+   level=days<=2||tight||short||critical&&days<=8?3:spill||critical||days<=5?2:days<=14||open.some(x=>x.level===2)?1:0;
+   title=days<=2?'QUARTER CLOSE · '+(days===0?'FINAL DAY':days+' DAYS LEFT'):level===3?'QUARTER CLOSE AT RISK':spill?'PROJECTED CARRYOVER':level===2?'QUARTER SHIPMENT RISK':'QUARTER CLOSE WATCH';
+   action=testing+' IN FI · '+pack+' PACKING · '+(spill?spill+' FORECAST PAST CLOSE · ':'')+(testing?'REVIEW POWER DOWN DATES':'VERIFY SHIPMENT HANDOFFS')
+  }
+ }
+ return {q,qt,all,open,n,sh,pack,testing,unknown,spill,projected,critical,days,level,title,action}
+}
+function level44(n){return ['ON PLAN','WARNING','HIGH RISK','CRITICAL','COMPLETE'][n]}
+function banner44(a,tool=false){
+ if(!a.level)return '';
+ const sub=tool?a.note+' · '+a.action:a.action;
+ return `<button type="button" class="risk44 r44-${a.level}" ${tool?'data-risktool':'data-riskgroup'}="${esc(tool?a.t.id:a.q)}"><b>${a.level===4?'✓ QUARTER COMPLETE':'SYSTEM ALERT · '+level44(a.level)}</b><span><strong>${esc(a.title)}</strong><small>${esc(sub)}</small></span><i>${tool?'DETAILS':a.n?'REVIEW '+a.n+' TOOLS':'SUMMARY'} ›</i></button>`
+}
+function install44(){
+ const log=new Map();
+ function check(){
+  if(mode!=='view'||draft&&dirty||!window.B7Log)return;
+  const now=new Map();
+  for(const q of new Set([state.quarter,...state.tools.map(t=>t.quarter).filter(Boolean)])){
+   const g=group44(q);if(g.qt.ended||g.qt.notStarted)continue;
+   if(g.level)now.set(q,g);
+   for(const x of g.open)if(x.level)now.set(q+' · '+x.t.id,x);
+  }
+  for(const [id,a] of now){
+   const old=log.get(id);if(!old||old.level!==a.level||old.title!==a.title)window.B7Log(old?'ALERT_CHANGED':'ALERT_OPENED',{action:id+' · '+a.title,result:level44(a.level)});
+  }
+  for(const id of log.keys())if(!now.has(id))window.B7Log('ALERT_CLEARED',{action:id+' · Removed from active alerts'});
+  log.clear();for(const [id,a] of now)log.set(id,{level:a.level,title:a.title})
+ }
+ let timer;window.recheck44=()=>{clearTimeout(timer);timer=setTimeout(check,350)};
+ let day=today();setInterval(()=>{if(day!==today()&&mode==='view'&&!window.B7HasUnsavedChanges?.()&&!dashboard37&&!document.querySelector('#modal:not(.hidden)')){day=today();render()}},30000);
+ window.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-risktool],[data-riskgroup],#management44');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(b.id==='management44'){
+   const shared=!FI_B5&&(window.B7Shared?.isActive?.()||localStorage.getItem('b7fi-shared-mode-active-v6643')==='1'&&location.protocol!=='file:');
+   const source=shared?'list':state.environment==='PRODUCTION'?'local':'test';
+   window.open('management.html?building='+FI_SITE+'&source='+source+'&q='+encodeURIComponent(route.sub==='summary'?summaryViewQuarter():state.quarter),'_blank','noopener');return
+  }
+  const id=b.dataset.risktool,group=b.dataset.riskgroup,g=group?group44(group):null,t=state.tools.find(x=>x.id===id);
+  const rows=g?(g.n?g.open:g.all):t?[risk44(t)]:[];
+  const dialog=document.createElement('dialog');dialog.className='review44';
+  dialog.innerHTML='<button type="button">CLOSE ×</button><h2>'+esc(group||id)+' · SYSTEM INTELLIGENCE</h2>'+(g?'<p>Projected '+g.projected+' / '+g.all.length+' · '+g.spill+' beyond quarter · '+g.unknown+' TBD</p>':'')+rows.map(x=>'<article><b>'+esc((x.t.alias||x.t.id)+' · '+x.title)+'</b><p>'+esc(x.note+' · FI '+x.fi+'% · '+x.fresh)+'</p>'+x.risks.map(y=>'<p>'+esc(level44(y.level)+' · '+y.title+' — '+y.action)+'</p>').join('')+'</article>').join('');
+  (document.fullscreenElement||document.body).append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()
+ },true)
+}
+
 function outlook159(t){
  const now=today(),status=toolRecordStatus(t),done=fiSummaryStatus(t)==='Shipped',plan=shippingPlan(t);
  const actual=shippingPlanDate(t.fiPoweredDownDate)||shippingPlanDate(t.poweredDownDate);
@@ -3776,7 +4051,7 @@ function outlook159(t){
   if(!actual)push(packed?'Record power down date':'Power down',power);
   for(const kit of [false,true]){
    const x=optSummary(t,kit),name=kit?'SHIP KIT':'OPTIONS';
-   if(x.missing){messages.push(name+' MISSING');ship=''}
+   if(x.missing){messages.push(name+' MISSING')}
    if(!x.exempt&&(!x.n||x.v<x.n||x.missing))push((x.missing?'Resolve shortage · ':'Verify ')+name);
   }
   for(const [key,label] of pendingShippingHandoffs(t)){
@@ -3819,8 +4094,8 @@ function liveOverallProgress(t,signal,wide=false){
   r.packing?(next?'HAND OFF '+next[1]:'CONFIRM SHIPMENT'):
   openToolNcs(t).length?'REVIEW OPEN NCS':late?'REVIEW SHIP PLAN':'';
  const recovery=late&&!alert&&!waiting&&r.start&&!r.packing&&action26==="REVIEW SHIP PLAN";
- const status=recovery?"SHIP PLAN RECOVERY REQUIRED":r.done?(count?'SHIPMENT RECORDED':'SHIPMENT COMPLETE'):action26||(signal||b1217Signal(t)).text;
- const detail=r.done?[r.issues[0]]:actions31(r,status);
+ const danger44=risk44(t,t.quarter||state.quarter,o);const status=danger44.level?danger44.title:recovery?"SHIP PLAN RECOVERY REQUIRED":r.done?(count?'SHIPMENT RECORDED':'SHIPMENT COMPLETE'):action26||(signal||b1217Signal(t)).text;
+ const detail=danger44.level?[danger44.action]:r.done?[r.issues[0]]:actions31(r,status);
  const assessment=tile('SYSTEM ASSESSMENT',status,view,[...detail,count?count+(count===1?' OPEN ITEM':' OPEN ITEMS')+' · VIEW →':'ALL COMPLETE'].filter(Boolean).join('\n'));
  const forecast=tile('COMPLETION FORECAST',r.power?'ACTUAL POWER DOWN':'EST. POWER DOWN',edit,[r.power?fmtDate(r.power):r.packing?'RECORD NEEDED':o.power,'EST. SHIP',o.ship].join('\n'));
  let milestone;
@@ -3946,7 +4221,7 @@ document.addEventListener('keydown',shortcut35,true);
 
 
 // Full-screen instrument panel. Reuse the group editor's rules and conflict checks.
-let dashboard37=false;
+let dashboard37=false;window.badgeOpen43=()=>dashboard37;
 function merge37(current,base,changes){
  return groups27.reduce((t,[,keys],i)=>{
   const entries=Object.entries(changes).filter(([k])=>keys.includes(k));
@@ -4021,13 +4296,7 @@ async function store40(id,base,changes){
  try{
   if(!saveState('TOOL BADGES UPDATED · '+id))throw Error('Save failed. Changes remain open.')
  }catch(error){state.tools[at]=current;throw error}
- if(shared){
-  let verified=false;
-  try{verified=await window.B7Shared.flushSharedSaves()}catch{}
-  if(!verified)throw Object.assign(Error('Saved locally. Shared sync unconfirmed. Retry save before advancing.'),{queued40:true})
- }
 }
-
 
 function panel37(t){
  const pct=overallToolProgress(t).pct,counts=counts37(t);
@@ -4169,7 +4438,10 @@ header output:not(:empty){position:absolute;left:50%;transform:translateX(-50%);
   align();panel.innerHTML=panel37(base);out=find('output');
   preview.querySelector('img').src=individualToolPhoto(base)||familyImage(base);
   finishTower39(root,id);dialog.scrollTop=0;
-  if(saved)out.textContent=old+' saved';
+  if(saved){
+   out.textContent=old+(window.B7Shared?.isActive?.()?' saved locally · upload queued':' saved locally');
+   const message=out;setTimeout(()=>{if(message===out&&!busy&&!changed())message.textContent=''},2500)
+  }
   find(focus).focus({preventScroll:true})
  }
  async function save(advance){
@@ -4293,7 +4565,7 @@ function v11ToolCard(towerLayout=false,previewTool=null){
       </section>`;
   return `<section class="c11-tool-card cc41-live-card ${towerLayout?'cc53-live cc58-live cc74-live cc135-live-layout':''}" data-universal-tool-card="${esc(t.id)}">
     <div class="c11-card-grid b1224-universal-grid ${towerLayout?modern?'cc53-grid modern154'+(wide?' wide155'+(layout==='stacked'?' stack155':''):''):'cc53-grid':'b1226-three-column'}">
-      ${wide?`<section class="instruments23" aria-label="System Intelligence"><div class="title23" ${edit13("intel",t.id,"SYSTEM INTELLIGENCE")}><b>SYSTEM INTELLIGENCE</b></div>${horizontalSignal(t,null,layout)}${progress14(t)}</section>`:''}
+      ${wide?`<section class="instruments23" aria-label="System Intelligence"><div class="title23" ${edit13("intel",t.id,"SYSTEM INTELLIGENCE")}><b>SYSTEM INTELLIGENCE</b></div>${horizontalSignal(t,null,layout)}${progress14(t)}${banner44(risk44(t),true)}</section>`:''}
       ${towerLayout&&!modern?`<section class="cc75-signal-column live-signal-tower" aria-label="Signal Tower"><h3 class="cc74-tower-heading">SIGNAL TOWER</h3><div class="cc77-signal-inset"><div class="cc57-tower-media">${b1224Tower(t,false,true)}</div></div></section>`:''}
       <section class="c11-column c11-identity-column">
         ${modern&&!wide?horizontalSignal(t):''}
@@ -4477,7 +4749,7 @@ function shipDisplay26(t,base,forecast=outlook159(t).shipDate14){
  return base.level==='ready'?{...base,label:'ON TRACK'}:base;
 }
 function progressDetails26(t){
- const p=overallToolProgress(t),sum=p.weights.fi+p.weights.packing;
+ const p=overallToolProgress(t),sum=100;
  const keys=shippingKeys(t),n=keys.filter(([key])=>t.shipping?.completed?.[key]).length;
  const shipped=fiSummaryStatus(t)==='Shipped';
  const line=(name,percent,weight)=>`<p><b>${name} · ${percent}%</b><strong>${percent}% × ${weight}/${sum} = ${(percent*weight/sum).toFixed(2)} points</strong></p>`;
@@ -4486,8 +4758,8 @@ function progressDetails26(t){
  const delta31=fiProgress(t)-microProgress(t);
  const explanation=shipped?'Shipment sets both phases to 100%. Missing records remain available for review.':t.toolStatus==='Packing'?'Packing credit uses the percentage of checked handoffs.':n?'Early handoffs are recorded. Packing contributes zero until the tool enters Packing.':'Packing credit begins when the tool enters Packing.';
  return `<h2>${esc(t.id)} · Overall progress · ${p.pct}%</h2>
- <div class="tasks159 report26">${line('FI testing',p.fi,p.weights.fi)}${line('Packing',p.packing,p.weights.packing)}
- <p><b>Weighted total</b><strong>${((p.fi*p.weights.fi+p.packing*p.weights.packing)/sum).toFixed(2)} → ${p.pct}%</strong></p></div>
+ <div class="tasks159 report26">${line('FI handoff',p.handoff?100:0,5)}${line('FI testing',p.fi,p.weights.fi)}${line('Power down',p.down?100:0,5)}${line('Packing',p.packing,p.weights.packing)}${line('Shipped',shipped?100:0,5)}
+ <p><b>Weighted total</b><strong>${p.total.toFixed(2)} → ${p.pct}%</strong></p></div>
  <p>${explanation} The total is rounded once. Lead/Admin and reminder badges carry no weight.</p>
  ${!shipped&&checklistIndex(t,t.microSchedule)>=0?`<p>FI testing · ${fiProgress(t)}% · Micro schedule · ${microProgress(t)}% · ${delta31===0?'On plan':Math.abs(delta31)+' percentage points '+(delta31>0?'ahead':'behind')}. The micro schedule measures checklist pace separately from the ship deadline.</p>`:''}
  <h3>Milestones</h3><div class="tasks159 report26">${group('done','Completed')}${group('active','In progress')}${group('pending','Remaining')}</div>
@@ -4524,11 +4796,12 @@ function progress14(t){
   return `<span${current?' aria-current="step"':''} data-complete="${done}" title="${name} · ${done?'COMPLETE':current?'IN PROGRESS':'NOT CONFIRMED'}"><i class="stage42" aria-hidden="true">${done?'<svg viewBox="0 0 24 24" focusable="false"><path d="M3 12L9 18L21 5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</i>${name}</span>`
  }).join('');
  const early=t.toolStatus!=='Packing'&&fiSummaryStatus(t)!=='Shipped'&&shippingKeys(t).some(([k])=>t.shipping?.completed?.[k]);
- const summary='FI '+p.fi+'% · PACKING '+p.packing+'% · WEIGHTS '+p.weights.fi+' / '+p.weights.packing+(early?' · Early handoffs count when Packing begins':'');
+ const summary='FI '+p.fi+'% · PACKING '+p.packing+'% · WEIGHTS 5 / '+p.weights.fi+' / 5 / '+p.weights.packing+' / 5'+(early?' · Early handoffs count when Packing begins':'');
  return `<div class="meter14" title="${esc(summary)}" style="--fill14:${pct}%${progressColor20(t)}"><div class="value14" role="progressbar" aria-label="Overall progress" aria-valuetext="${esc(pct+'% · '+summary)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">OVERALL PROGRESS · ${pct}%</div><div class="steps14">${markers}</div><button type="button" class="explain26" data-progress26="${esc(t.id)}" title="${esc(summary)} · View calculation and handoffs" aria-label="View progress calculation for ${esc(t.id)}"></button></div>`
 }
 function b1217Signal(t){
  const base=phaseSignal14(t);
+ if(t.toolStatus==='FI'&&!['off','purple','red'].includes(base.tone)){const a=risk44(t);if(a.level)return {tone:a.level===3?'red':'yellow',text:level44(a.level),reason:a.title}}
  if(t.toolStatus!=='FI'||base.tone==='off'||base.tone==='purple')return base;
  if(base.tone==='red')return {...base,text:openToolNcs(t).some(n=>/^escalated$/i.test(n.state||n.status))?'ESCALATION':'CRITICAL'};
  const plan=shippingPlanDate(t.shipDate);
@@ -4630,7 +4903,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.42 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.44 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -4698,7 +4971,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150042" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150044" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -4867,7 +5140,7 @@ function connectedBrainAnalysis(t){
 function liveOverallProgressCard(t){const o=overallToolProgress(t);return `<div class="connected-brain cc53-overall"><span class="cc-brain-head"><b>OVERALL PROGRESS</b></span><span class="cc54-well cc54-overall-body"><span class="cc-brain-track" role="progressbar" aria-label="Overall tool progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></span><strong>${o.pct}%</strong></span></div>`;}
 function connectedBrainCard(t,compact=false){const a=connectedBrainAnalysis(t),o=a.progress;const overall=`<span class="cc41-brain-overall"><b>OVERALL TOOL PROGRESS</b><strong>${o.pct}%</strong></span><span class="cc-brain-track" role="progressbar" aria-label="Overall tool progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></span>`;if(compact)return `<button type="button" class="connected-brain cc54-brain ${esc(a.level)}" data-brain-entry="${esc(t.id)}" aria-label="Open Intelligence Center for ${esc(t.id)}"><span class="cc-brain-head"><b>COMMAND CENTER BRAIN</b></span><span class="cc54-well cc54-brain-body"><span class="cc54-chip" aria-hidden="true">▣</span><span><strong>${esc(a.messages[0])}</strong><span>${a.blockers.length?esc(a.blockers.length+' open blocking issue(s)'):'No open blocking issues'}</span><span>Next action: ${esc(a.next)}</span><span>Forecast FI completion: ${a.forecast?esc(fmtDate(a.forecast)):t.currentChecklist===FI200?'Final checklist reached':'Pending'}</span></span></span></button>`;return `<button type="button" class="connected-brain ${esc(a.level)}" data-brain-entry="${esc(t.id)}" aria-label="Open Intelligence Center for ${esc(t.id)}"><span class="cc-brain-head"><b>COMMAND CENTER BRAIN</b></span>${overall}<span class="brain-forecast">FORECAST FI COMPLETION · ${a.forecast?esc(fmtDate(a.forecast))+' · ESTIMATE':t.currentChecklist===FI200?'FINAL CHECKLIST REACHED':'PENDING'}</span><span class="brain-card-message">${esc(a.messages[0])}</span><span class="cc41-brain-blocker">${a.blockers.length?'BLOCKERS · '+a.blockers.length+' open blocking issue(s)':'BLOCKERS · None recorded'}</span><span class="brain-card-next">NEXT ACTION · ${esc(a.next)}</span><span class="cc41-brain-open">OPEN INTELLIGENCE CENTER →</span></button>`}
 
-function connectedBrainDetail(t){const a=connectedBrainAnalysis(t),o=a.progress;return brainPanel('TOOL INTELLIGENCE · '+esc(t.id),`${connectedBrainCard(t)}<h3>PROGRESS EVIDENCE</h3><p>FI ${o.fi}% × ${o.weights.fi} · Packing / Shipping ${o.packing}% × ${o.weights.packing}. Normalized weighted average: ${o.pct}%.</p><p>Micro Schedule: ${a.micro}%. Schedule and blockers affect messages and forecasts; completed work is preserved.</p><h3>FORECAST BASIS</h3><p>${esc(a.basis)}</p><p>These are configured cycle estimates, not learned historical predictions. Missing requirements and issue durations can move completion. Shipping preparation is separate.</p><h3>FINDINGS</h3><ul>${a.messages.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><p><b>RECOMMENDED NEXT ACTION:</b> ${esc(a.next)}</p><button type="button" class="btn" data-forecast-checklist="${esc(t.id)}">EDIT FI FORECAST TARGET</button><p><b>OPEN ISSUES:</b> ${a.open.length} · <b>BLOCKERS:</b> ${a.blockers.length}</p>`)}
+function connectedBrainDetail(t){const a=connectedBrainAnalysis(t),o=a.progress;return brainPanel('TOOL INTELLIGENCE · '+esc(t.id),`${connectedBrainCard(t)}<h3>PROGRESS EVIDENCE</h3><p>FI ${o.fi}% × ${o.weights.fi} · Packing / Shipping ${o.packing}% × ${o.weights.packing}. Handoff, power down and shipment each add 5 points. Total: ${o.pct}%.</p><p>Micro Schedule: ${a.micro}%. Schedule and blockers affect messages and forecasts; completed work is preserved.</p><h3>FORECAST BASIS</h3><p>${esc(a.basis)}</p><p>These are configured cycle estimates, not learned historical predictions. Missing requirements and issue durations can move completion. Shipping preparation is separate.</p><h3>FINDINGS</h3><ul>${a.messages.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><p><b>RECOMMENDED NEXT ACTION:</b> ${esc(a.next)}</p><button type="button" class="btn" data-forecast-checklist="${esc(t.id)}">EDIT FI FORECAST TARGET</button><p><b>OPEN ISSUES:</b> ${a.open.length} · <b>BLOCKERS:</b> ${a.blockers.length}</p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-brain-entry]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(dirty&&!confirm('Discard unsaved changes?'))return;dirty=false;brainUtid=b.dataset.brainEntry;brainCandidate='';brainMode=brainUtid?'manual':'auto';if(document.body.classList.contains('presentation-mode'))exitPresentation();go('intelligence',brainUtid?'forecast':'home')},true);
 // Options Center. Per-tool records travel with the existing tool JSON.
 function kitMode(){return route.center==='shipkit'||(route.center==='operations'&&mode==='edit'&&dailyWorkspaceSection==='shipkit')}
@@ -5986,7 +6259,7 @@ if(b.dataset.fiChecklists)return fiChecklistModal(b.dataset.fiChecklists);if(b.d
   render();
   const panel=document.querySelector('#b7-admin-cycle .admin-actions');
   if(panel){let status=document.createElement('div');status.setAttribute('role','status');status.className='b788-save-confirm';status.textContent='CYCLE TIME TARGETS SAVED LOCALLY — reload to verify; shared sync status is shown in the header.';panel.appendChild(status)}
-}return}if(b.dataset.modalCancel!==undefined){closeModal();return}if(b.dataset.modalSaveAction!==undefined){let text=document.querySelector('#ma-text')?.value.trim();if(!text)return alert('Action / Reminder is required.');state.actions.unshift({id:uid('act'),severity:document.querySelector('#ma-severity')?.value||'Attention',tool:document.querySelector('#ma-tool')?.value||'',text,owner:document.querySelector('#ma-owner')?.value||'',due:document.querySelector('#ma-due')?.value||'',status:'Open',createdAt:nowISO()});saveState('ACTION ADDED');closeModal();render();return}if(b.dataset.modalSaveReference!==undefined){let title=document.querySelector('#mr-title')?.value.trim();if(!title){toast('⚠ REQUIRED FIELD MISSING · REFERENCE TITLE');return}state.references.unshift({id:uid('ref'),title,category:document.querySelector('#mr-category')?.value||'General',partNumber:document.querySelector('#mr-part')?.value||'',tags:document.querySelector('#mr-tags')?.value||'',notes:document.querySelector('#mr-notes')?.value||'',url:document.querySelector('#mr-url')?.value||'',favorite:false,created:today(),updated:today()});saveState('REFERENCE ADDED');closeModal();render();return}if(b.dataset.adminMode){if(!confirm('Return to LOCAL PRODUCTION? Shared Scenario synchronization will disconnect. Your Scenario rows in Microsoft Lists will remain available for the next test.'))return;window.B7Shared?.leaveScenario?.();try{let raw=JSON.parse(localStorage.getItem(PROD_KEY)||'null');state=raw?normalize(raw):blank()}catch(e){state=blank()}state.environment='PRODUCTION';saveState('LOCAL PRODUCTION MODE STARTED');route={center:'operations',sub:'tools'};mode='view';render();return}if(b.dataset.masterReset!==undefined){if(!confirm('MASTER RESET will erase ALL Command Center data in this browser and create a blank Production database. Continue?'))return;if(!confirm('FINAL CONFIRMATION — erase tools, meetings, actions, priorities, references and archives?'))return;localStorage.removeItem(KEY);state=blank();state.environment='PRODUCTION';saveState('MASTER RESET COMPLETE');route={center:'operations',sub:'tools'};mode='view';render();return}if(b.dataset.savePlannedCount!==undefined){state.config.plannedCount=Math.max(0,Number(document.querySelector('#admin-planned-count')?.value)||0);saveState('PLANNED TOOL COUNT SAVED');render();return}if(b.dataset.saveBrainSettings!==undefined){state.config.brain=state.config.brain||{};let n=id=>Math.max(1,Number(document.querySelector(id)?.value)||1);state.config.brain.awarenessDays=n('#brain-awareness');state.config.brain.attentionDays=n('#brain-attention');state.config.brain.urgentDays=n('#brain-urgent');state.config.brain.criticalDays=n('#brain-critical');state.config.brain.listUtidsAt=Math.min(10,n('#brain-utids'));state.config.brain.carryoverEscalation=document.querySelector('#brain-carryover')?.value!=='Disabled';state.config.brain.carryoverBadge=true;state.config.brain.overallFiWeight=Math.max(0,Number(document.querySelector('#brain-overall-fi')?.value)||0);state.config.brain.overallPackingWeight=Math.max(0,Number(document.querySelector('#brain-overall-packing')?.value)||0);if((state.config.brain.overallFiWeight+state.config.brain.overallPackingWeight)<=0){state.config.brain.overallFiWeight=50;state.config.brain.overallPackingWeight=30}saveState('COMMAND CENTER BRAIN SETTINGS SAVED');render();return}if(b.dataset.saveMystery!==undefined){state.config.mystery=state.config.mystery||{};document.querySelectorAll('[data-mystery-family]').forEach(card=>{let f=card.dataset.mysteryFamily,c={};card.querySelectorAll('[data-mystery-field]').forEach(el=>c[el.dataset.mysteryField]=el.dataset.mysteryField==='showCount'?el.value==='Yes':el.value);state.config.mystery[f]=c});saveState('MYSTERY BOX SETTINGS SAVED');render();return}if(b.dataset.closeModal){closeModal();return}if(b.dataset.quarterArchive){let a=state.config?.quarterArchives?.[b.dataset.quarterArchive];if(a){let rows=(a.tools||[]).map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.codename)}</td><td>${esc(t.customer||'')}</td><td>${esc(t.currentChecklist||'')}</td><td>${esc(t.toolStatus||'')}</td></tr>`).join('');return modal(`<div class="quarter-archive-modal"><h2>${esc(a.quarter)} QUARTER CLOSE TOOL LIST</h2><p><b>${a.shipped} OF ${a.total} SHIPPED</b> · ${a.left===0?'MISSION COMPLETE':'QUARTER ENDED WITH '+a.left+' NOT SHIPPED'}</p><table class="data-table"><thead><tr><th>UTID</th><th>TYPE</th><th>CUSTOMER</th><th>FINAL CHECKLIST</th><th>FINAL STATE</th></tr></thead><tbody>${rows}</tbody></table></div>`)}}if(b.dataset.archivedTool){let t=state.tools.find(x=>x.id===b.dataset.archivedTool);if(t)return modal(`<h2>ARCHIVED TOOL ${esc(t.id)}</h2><p><b>${esc(t.codename)} · ${esc(t.model)}</b> · ${esc(t.quarter||t.originalQuarter||'')}</p><p>Customer: ${esc(t.customer)} · Ship Date: ${esc(fmtDate(t.shipDate))}</p><p>Final Checklist: ${esc(t.currentChecklist)} · Driver: ${esc(t.driver)}</p><div class="modal-notes">${esc(t.latestStatus||t.notes||'No final notes.').replace(/\n/g,'<br>')}</div><div class="modal-actions"><button class="btn primary" data-restore-tool="${esc(t.id)}">RESTORE TO ${esc(state.quarter)}</button></div>`)}if(b.dataset.searchMeeting){let m=state.meetings.find(x=>x.id===b.dataset.searchMeeting);if(m){let snaps=Array.isArray(m.toolSnapshots)?m.toolSnapshots:[],order=Array.isArray(m.toolOrder)&&m.toolOrder.length?m.toolOrder:snaps.map(t=>t.id),by=new Map(snaps.map(t=>[t.id,t]));let toolHtml=order.map(id=>{let t=by.get(id)||state.tools.find(x=>x.id===id)||{id};let note=m.toolNotes?.[id]||'',acts=m.toolActions?.[id]||[];return `<div class="meeting-history-tool"><b>${esc(id)} · ${esc(t.codename||'')} · ${esc(t.model||'')}</b><small>${esc(t.currentChecklist||'')} · ${esc(t.toolStatus||'')} · ${esc(fmtDate(t.shipDate||''))}</small><div>${note?esc(note).replace(/\n/g,'<br>'):'<em>No tool notes.</em>'}</div>${acts.length?`<ul>${acts.map(a=>`<li>${esc(a.type||'Action')}: ${esc(a.text||'')} ${a.owner?'— '+esc(a.owner):''}${a.due?' · '+esc(fmtDate(a.due)):''}</li>`).join('')}</ul>`:''}</div>`}).join('');return modal(`<div class="meeting-history-detail"><h2>${esc(m.type)}</h2><p><b>Date:</b> ${esc(fmtDate(m.date))}</p><h3>GENERAL NOTES</h3><div class="modal-notes">${esc(m.generalNotes||m.notes||'No notes saved.').replace(/\n/g,'<br>')}</div>${(m.generalActions||m.tasks||[]).length?`<h3>GENERAL ACTIONS</h3><div class="modal-notes">${(m.generalActions||m.tasks||[]).map((x,i)=>`${i+1}. ${esc(x.text||'')} — ${esc(x.owner||'Unassigned')} ${x.due?'· '+esc(fmtDate(x.due)):''}`).join('<br>')}</div>`:''}<h3>TOOLS</h3>${toolHtml||'<p>No tool snapshots saved.</p>'}</div>`)}}if(b.dataset.searchRef){let r=state.references.find(x=>x.id===b.dataset.searchRef);if(r){r.updated=today();return referenceDetail(r)}}if(b.dataset.searchAction){let a=state.actions.find(x=>x.id===b.dataset.searchAction);if(a)return modal(`<h2>${esc(a.severity||'Action')}</h2><p>${esc(a.text)}</p><p>Owner: ${esc(a.owner||'—')} · Due: ${esc(fmtDate(a.due||''))}</p>`)}if(b.dataset.addVolunteer){capturePriorityDraft();for(const day of ['saturday','sunday']){const rows=[...document.querySelectorAll(`[data-volunteer^="${day}-"]`)];state.priorityMeta.weekend[day]=rows.map(r=>({name:r.querySelector('[data-vf="name"]')?.value||'',hours:r.querySelector('[data-vf="hours"]')?.value||'',notes:r.querySelector('[data-vf="notes"]')?.value||''}));}let k=b.dataset.addVolunteer;state.priorityMeta.weekend[k].push({name:'',hours:'',notes:''});dirty=true;return render()}if(b.dataset.removeVolunteer){capturePriorityDraft();for(const day of ['saturday','sunday']){state.priorityMeta.weekend[day]=[...document.querySelectorAll(`[data-volunteer^="${day}-"]`)].map(r=>({name:r.querySelector('[data-vf="name"]')?.value||'',hours:r.querySelector('[data-vf="hours"]')?.value||'',notes:r.querySelector('[data-vf="notes"]')?.value||''}));}let k=b.dataset.removeVolunteer,i=Number(b.dataset.volunteerIndex);state.priorityMeta.weekend[k].splice(i,1);dirty=true;return render()}if(b.dataset.carousel){let a=carouselTools();if(!a.length)return;if(b.dataset.carousel==='prev')liveIndex=(liveIndex-1+a.length)%a.length;if(b.dataset.carousel==='next')liveIndex=(liveIndex+1)%a.length;if(b.dataset.carousel==='pause')livePaused=true;if(b.dataset.carousel==='play')livePaused=false;return render()}if(b.dataset.snapshot){if(b.dataset.snapshot==='prev')snapshotIndex=(snapshotIndex+5)%6;if(b.dataset.snapshot==='next')snapshotIndex=(snapshotIndex+1)%6;if(b.dataset.snapshot==='pause')snapshotPaused=!snapshotPaused;return render()}if(b.dataset.order){captureDailyEditor();let order=(route.center==='operations'&&route.sub==='daily'?updateCommandCenterTools():dailyOrderedTools()).map(t=>t.id),id=b.dataset.toolId,i=order.indexOf(id),j=b.dataset.order==='up'?i-1:i+1;if(i>=0&&j>=0&&j<order.length){[order[i],order[j]]=[order[j],order[i]];state.config.dailyOrder=order;dirty=true;render()}return}if(b.dataset.tool)return openTool(b.dataset.tool);if(b.dataset.reveal){let f=b.dataset.reveal,a=(b.dataset.revealQuarter?summaryTools(b.dataset.revealQuarter):activeTools()).filter(t=>String(t.codename||'UNKNOWN').trim().toLowerCase()===f.toLowerCase()),ok=a.length&&a.every(t=>fiSummaryStatus(t)==='Shipped'),c=mysteryCfg(f);return modal(ok?`<div class="mystery-celebration"><h1>${esc(c.title)}</h1><img src="assets/${esc(c.media)}" alt="${esc(f)} celebration"><div class="raiders-call">${esc(c.headline)}</div><h2>${esc(c.line1)}</h2><p>${esc(c.line2)}${c.showCount?` · ${a.length} OF ${a.length} COMPLETE`:''}</p></div>`:`<div class="mystery-locked"><h2>🔒 ${esc(f)} REVEAL LOCKED</h2><p>Ship every ${esc(f)} tool to unlock the celebration.</p></div>`)}if(b.dataset.meeting)return startMeeting(b.dataset.meeting);if(b.dataset.dataset){if(!confirm('Switch test dataset? Export anything you need first.'))return;if(b.dataset.dataset==='empty'){state=blank();state.environment='EMPTY TEST'}if(b.dataset.dataset==='one'){state=blank();state.environment='SINGLE TOOL TEST';let t=defaultTool();t.id='TEST001';t.customer='Test Customer';state.tools=[t]}if(b.dataset.dataset==='nine'){state=scenario();state.environment='9 TOOL TEST'}if(b.dataset.dataset==='scenario'){state=scenario();saveState('SCENARIO DATASET PREPARED');render();if(window.B7Shared?.enterScenario){window.B7Shared.enterScenario(state).then(shared=>{if(shared&&Array.isArray(shared.tools)){state=normalize(shared);state.environment='SCENARIO TEST';localStorage.setItem(KEY,JSON.stringify(state));render()}}).catch(err=>alert('SHARED SCENARIO START FAILED — '+err.message))}return}saveState('TEST DATASET LOADED');return render()}if(b.dataset.importBrowser){if(!confirm(`Import ${b.dataset.importBrowser.toUpperCase()} browser data into V3?`))return;try{let raw=JSON.parse(localStorage.getItem(b.dataset.importBrowser==='v1'?V1KEY:V2KEY)||'null');state=b.dataset.importBrowser==='v1'?migrateV1(raw):normalize(raw);saveState(`${b.dataset.importBrowser.toUpperCase()} DATA IMPORTED`);render()}catch(err){alert('Import failed: '+err.message)}return}if(b.dataset.dailyShip){captureDailyEditor();let t=state.tools.find(x=>x.id===b.dataset.toolId);if(!t||t.toolStatus!=='Packing')return;let k=b.dataset.dailyShip;t.shipping.completed=t.shipping.completed||{};t.shipping.completed[k]=t.shipping.completed[k]?'':today();dirty=true;return render()}if(b.dataset.shipStep){let t=state.tools.find(x=>x.id===b.dataset.toolId);if(!t||t.toolStatus!=='Packing')return;let k=b.dataset.shipStep;t.shipping.completed=t.shipping.completed||{};t.shipping.completed[k]=t.shipping.completed[k]?'':today();applyRules(t);saveState(t.toolStatus==='Shipped'?'SHIPPING COMPLETE — TOOL MOVED TO SHIPPED':'SHIPPING HANDOFF UPDATED');return render()}if(b.dataset.ship){let t=state.tools.find(x=>x.id===b.dataset.ship);if(!t)return;if(b.dataset.state==='sent'){t.shipping.scheduleSent=true;t.shipping.scheduleStatus='Sent'}if(b.dataset.state==='packing'){t.toolStatus='Packing';t.shipping.scheduleStatus='Active'}if(b.dataset.state==='shipped'){t.shipping.scheduleStatus='Complete';setToolStatus(t,'Shipped')}saveState('SHIPPING STATUS SAVED');return render()}if(b.dataset.actiondone){let a=state.actions.find(x=>x.id===b.dataset.actiondone);if(a){if(a.status==='Complete'){a.status='Open';a.reopenedAt=nowISO()}else{a.status='Complete';a.completedAt=nowISO()}saveState(a.status==='Complete'?'ACTION CLEARED TO HISTORY':'ACTION REOPENED');closeModal();render()}}});
+}return}if(b.dataset.modalCancel!==undefined){closeModal();return}if(b.dataset.modalSaveAction!==undefined){let text=document.querySelector('#ma-text')?.value.trim();if(!text)return alert('Action / Reminder is required.');state.actions.unshift({id:uid('act'),severity:document.querySelector('#ma-severity')?.value||'Attention',tool:document.querySelector('#ma-tool')?.value||'',text,owner:document.querySelector('#ma-owner')?.value||'',due:document.querySelector('#ma-due')?.value||'',status:'Open',createdAt:nowISO()});saveState('ACTION ADDED');closeModal();render();return}if(b.dataset.modalSaveReference!==undefined){let title=document.querySelector('#mr-title')?.value.trim();if(!title){toast('⚠ REQUIRED FIELD MISSING · REFERENCE TITLE');return}state.references.unshift({id:uid('ref'),title,category:document.querySelector('#mr-category')?.value||'General',partNumber:document.querySelector('#mr-part')?.value||'',tags:document.querySelector('#mr-tags')?.value||'',notes:document.querySelector('#mr-notes')?.value||'',url:document.querySelector('#mr-url')?.value||'',favorite:false,created:today(),updated:today()});saveState('REFERENCE ADDED');closeModal();render();return}if(b.dataset.adminMode){if(!confirm('Return to LOCAL PRODUCTION? Shared Scenario synchronization will disconnect. Your Scenario rows in Microsoft Lists will remain available for the next test.'))return;window.B7Shared?.leaveScenario?.();try{let raw=JSON.parse(localStorage.getItem(PROD_KEY)||'null');state=raw?normalize(raw):blank()}catch(e){state=blank()}state.environment='PRODUCTION';saveState('LOCAL PRODUCTION MODE STARTED');route={center:'operations',sub:'tools'};mode='view';render();return}if(b.dataset.masterReset!==undefined){if(!confirm('MASTER RESET will erase ALL Command Center data in this browser and create a blank Production database. Continue?'))return;if(!confirm('FINAL CONFIRMATION — erase tools, meetings, actions, priorities, references and archives?'))return;localStorage.removeItem(KEY);state=blank();state.environment='PRODUCTION';saveState('MASTER RESET COMPLETE');route={center:'operations',sub:'tools'};mode='view';render();return}if(b.dataset.savePlannedCount!==undefined){state.config.plannedCount=Math.max(0,Number(document.querySelector('#admin-planned-count')?.value)||0);saveState('PLANNED TOOL COUNT SAVED');render();return}if(b.dataset.saveBrainSettings!==undefined){state.config.brain=state.config.brain||{};let n=id=>Math.max(1,Number(document.querySelector(id)?.value)||1);state.config.brain.awarenessDays=n('#brain-awareness');state.config.brain.attentionDays=n('#brain-attention');state.config.brain.urgentDays=n('#brain-urgent');state.config.brain.criticalDays=n('#brain-critical');state.config.brain.listUtidsAt=Math.min(10,n('#brain-utids'));state.config.brain.carryoverEscalation=document.querySelector('#brain-carryover')?.value!=='Disabled';state.config.brain.carryoverBadge=true;state.config.brain.progress43=true;state.config.brain.overallFiWeight=Math.min(85,Math.max(0,Number(document.querySelector('#brain-overall-fi')?.value)||0));state.config.brain.overallPackingWeight=Math.max(0,Number(document.querySelector('#brain-overall-packing')?.value)||0);if((state.config.brain.overallFiWeight+state.config.brain.overallPackingWeight)<=0){state.config.brain.overallFiWeight=50;state.config.brain.overallPackingWeight=30}saveState('COMMAND CENTER BRAIN SETTINGS SAVED');render();return}if(b.dataset.saveMystery!==undefined){state.config.mystery=state.config.mystery||{};document.querySelectorAll('[data-mystery-family]').forEach(card=>{let f=card.dataset.mysteryFamily,c={};card.querySelectorAll('[data-mystery-field]').forEach(el=>c[el.dataset.mysteryField]=el.dataset.mysteryField==='showCount'?el.value==='Yes':el.value);state.config.mystery[f]=c});saveState('MYSTERY BOX SETTINGS SAVED');render();return}if(b.dataset.closeModal){closeModal();return}if(b.dataset.quarterArchive){let a=state.config?.quarterArchives?.[b.dataset.quarterArchive];if(a){let rows=(a.tools||[]).map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.codename)}</td><td>${esc(t.customer||'')}</td><td>${esc(t.currentChecklist||'')}</td><td>${esc(t.toolStatus||'')}</td></tr>`).join('');return modal(`<div class="quarter-archive-modal"><h2>${esc(a.quarter)} QUARTER CLOSE TOOL LIST</h2><p><b>${a.shipped} OF ${a.total} SHIPPED</b> · ${a.left===0?'MISSION COMPLETE':'QUARTER ENDED WITH '+a.left+' NOT SHIPPED'}</p><table class="data-table"><thead><tr><th>UTID</th><th>TYPE</th><th>CUSTOMER</th><th>FINAL CHECKLIST</th><th>FINAL STATE</th></tr></thead><tbody>${rows}</tbody></table></div>`)}}if(b.dataset.archivedTool){let t=state.tools.find(x=>x.id===b.dataset.archivedTool);if(t)return modal(`<h2>ARCHIVED TOOL ${esc(t.id)}</h2><p><b>${esc(t.codename)} · ${esc(t.model)}</b> · ${esc(t.quarter||t.originalQuarter||'')}</p><p>Customer: ${esc(t.customer)} · Ship Date: ${esc(fmtDate(t.shipDate))}</p><p>Final Checklist: ${esc(t.currentChecklist)} · Driver: ${esc(t.driver)}</p><div class="modal-notes">${esc(t.latestStatus||t.notes||'No final notes.').replace(/\n/g,'<br>')}</div><div class="modal-actions"><button class="btn primary" data-restore-tool="${esc(t.id)}">RESTORE TO ${esc(state.quarter)}</button></div>`)}if(b.dataset.searchMeeting){let m=state.meetings.find(x=>x.id===b.dataset.searchMeeting);if(m){let snaps=Array.isArray(m.toolSnapshots)?m.toolSnapshots:[],order=Array.isArray(m.toolOrder)&&m.toolOrder.length?m.toolOrder:snaps.map(t=>t.id),by=new Map(snaps.map(t=>[t.id,t]));let toolHtml=order.map(id=>{let t=by.get(id)||state.tools.find(x=>x.id===id)||{id};let note=m.toolNotes?.[id]||'',acts=m.toolActions?.[id]||[];return `<div class="meeting-history-tool"><b>${esc(id)} · ${esc(t.codename||'')} · ${esc(t.model||'')}</b><small>${esc(t.currentChecklist||'')} · ${esc(t.toolStatus||'')} · ${esc(fmtDate(t.shipDate||''))}</small><div>${note?esc(note).replace(/\n/g,'<br>'):'<em>No tool notes.</em>'}</div>${acts.length?`<ul>${acts.map(a=>`<li>${esc(a.type||'Action')}: ${esc(a.text||'')} ${a.owner?'— '+esc(a.owner):''}${a.due?' · '+esc(fmtDate(a.due)):''}</li>`).join('')}</ul>`:''}</div>`}).join('');return modal(`<div class="meeting-history-detail"><h2>${esc(m.type)}</h2><p><b>Date:</b> ${esc(fmtDate(m.date))}</p><h3>GENERAL NOTES</h3><div class="modal-notes">${esc(m.generalNotes||m.notes||'No notes saved.').replace(/\n/g,'<br>')}</div>${(m.generalActions||m.tasks||[]).length?`<h3>GENERAL ACTIONS</h3><div class="modal-notes">${(m.generalActions||m.tasks||[]).map((x,i)=>`${i+1}. ${esc(x.text||'')} — ${esc(x.owner||'Unassigned')} ${x.due?'· '+esc(fmtDate(x.due)):''}`).join('<br>')}</div>`:''}<h3>TOOLS</h3>${toolHtml||'<p>No tool snapshots saved.</p>'}</div>`)}}if(b.dataset.searchRef){let r=state.references.find(x=>x.id===b.dataset.searchRef);if(r){r.updated=today();return referenceDetail(r)}}if(b.dataset.searchAction){let a=state.actions.find(x=>x.id===b.dataset.searchAction);if(a)return modal(`<h2>${esc(a.severity||'Action')}</h2><p>${esc(a.text)}</p><p>Owner: ${esc(a.owner||'—')} · Due: ${esc(fmtDate(a.due||''))}</p>`)}if(b.dataset.addVolunteer){capturePriorityDraft();for(const day of ['saturday','sunday']){const rows=[...document.querySelectorAll(`[data-volunteer^="${day}-"]`)];state.priorityMeta.weekend[day]=rows.map(r=>({name:r.querySelector('[data-vf="name"]')?.value||'',hours:r.querySelector('[data-vf="hours"]')?.value||'',notes:r.querySelector('[data-vf="notes"]')?.value||''}));}let k=b.dataset.addVolunteer;state.priorityMeta.weekend[k].push({name:'',hours:'',notes:''});dirty=true;return render()}if(b.dataset.removeVolunteer){capturePriorityDraft();for(const day of ['saturday','sunday']){state.priorityMeta.weekend[day]=[...document.querySelectorAll(`[data-volunteer^="${day}-"]`)].map(r=>({name:r.querySelector('[data-vf="name"]')?.value||'',hours:r.querySelector('[data-vf="hours"]')?.value||'',notes:r.querySelector('[data-vf="notes"]')?.value||''}));}let k=b.dataset.removeVolunteer,i=Number(b.dataset.volunteerIndex);state.priorityMeta.weekend[k].splice(i,1);dirty=true;return render()}if(b.dataset.carousel){let a=carouselTools();if(!a.length)return;if(b.dataset.carousel==='prev')liveIndex=(liveIndex-1+a.length)%a.length;if(b.dataset.carousel==='next')liveIndex=(liveIndex+1)%a.length;if(b.dataset.carousel==='pause')livePaused=true;if(b.dataset.carousel==='play')livePaused=false;return render()}if(b.dataset.snapshot){if(b.dataset.snapshot==='prev')snapshotIndex=(snapshotIndex+5)%6;if(b.dataset.snapshot==='next')snapshotIndex=(snapshotIndex+1)%6;if(b.dataset.snapshot==='pause')snapshotPaused=!snapshotPaused;return render()}if(b.dataset.order){captureDailyEditor();let order=(route.center==='operations'&&route.sub==='daily'?updateCommandCenterTools():dailyOrderedTools()).map(t=>t.id),id=b.dataset.toolId,i=order.indexOf(id),j=b.dataset.order==='up'?i-1:i+1;if(i>=0&&j>=0&&j<order.length){[order[i],order[j]]=[order[j],order[i]];state.config.dailyOrder=order;dirty=true;render()}return}if(b.dataset.tool)return openTool(b.dataset.tool);if(b.dataset.reveal){let f=b.dataset.reveal,a=(b.dataset.revealQuarter?summaryTools(b.dataset.revealQuarter):activeTools()).filter(t=>String(t.codename||'UNKNOWN').trim().toLowerCase()===f.toLowerCase()),ok=a.length&&a.every(t=>fiSummaryStatus(t)==='Shipped'),c=mysteryCfg(f);return modal(ok?`<div class="mystery-celebration"><h1>${esc(c.title)}</h1><img src="assets/${esc(c.media)}" alt="${esc(f)} celebration"><div class="raiders-call">${esc(c.headline)}</div><h2>${esc(c.line1)}</h2><p>${esc(c.line2)}${c.showCount?` · ${a.length} OF ${a.length} COMPLETE`:''}</p></div>`:`<div class="mystery-locked"><h2>🔒 ${esc(f)} REVEAL LOCKED</h2><p>Ship every ${esc(f)} tool to unlock the celebration.</p></div>`)}if(b.dataset.meeting)return startMeeting(b.dataset.meeting);if(b.dataset.dataset){if(!confirm('Switch test dataset? Export anything you need first.'))return;if(b.dataset.dataset==='empty'){state=blank();state.environment='EMPTY TEST'}if(b.dataset.dataset==='one'){state=blank();state.environment='SINGLE TOOL TEST';let t=defaultTool();t.id='TEST001';t.customer='Test Customer';state.tools=[t]}if(b.dataset.dataset==='nine'){state=scenario();state.environment='9 TOOL TEST'}if(b.dataset.dataset==='scenario'){state=scenario();saveState('SCENARIO DATASET PREPARED');render();if(window.B7Shared?.enterScenario){window.B7Shared.enterScenario(state).then(shared=>{if(shared&&Array.isArray(shared.tools)){state=normalize(shared);state.environment='SCENARIO TEST';localStorage.setItem(KEY,JSON.stringify(state));render()}}).catch(err=>alert('SHARED SCENARIO START FAILED — '+err.message))}return}saveState('TEST DATASET LOADED');return render()}if(b.dataset.importBrowser){if(!confirm(`Import ${b.dataset.importBrowser.toUpperCase()} browser data into V3?`))return;try{let raw=JSON.parse(localStorage.getItem(b.dataset.importBrowser==='v1'?V1KEY:V2KEY)||'null');state=b.dataset.importBrowser==='v1'?migrateV1(raw):normalize(raw);saveState(`${b.dataset.importBrowser.toUpperCase()} DATA IMPORTED`);render()}catch(err){alert('Import failed: '+err.message)}return}if(b.dataset.dailyShip){captureDailyEditor();let t=state.tools.find(x=>x.id===b.dataset.toolId);if(!t||t.toolStatus!=='Packing')return;let k=b.dataset.dailyShip;t.shipping.completed=t.shipping.completed||{};t.shipping.completed[k]=t.shipping.completed[k]?'':today();dirty=true;return render()}if(b.dataset.shipStep){let t=state.tools.find(x=>x.id===b.dataset.toolId);if(!t||t.toolStatus!=='Packing')return;let k=b.dataset.shipStep;t.shipping.completed=t.shipping.completed||{};t.shipping.completed[k]=t.shipping.completed[k]?'':today();applyRules(t);saveState(t.toolStatus==='Shipped'?'SHIPPING COMPLETE — TOOL MOVED TO SHIPPED':'SHIPPING HANDOFF UPDATED');return render()}if(b.dataset.ship){let t=state.tools.find(x=>x.id===b.dataset.ship);if(!t)return;if(b.dataset.state==='sent'){t.shipping.scheduleSent=true;t.shipping.scheduleStatus='Sent'}if(b.dataset.state==='packing'){t.toolStatus='Packing';t.shipping.scheduleStatus='Active'}if(b.dataset.state==='shipped'){t.shipping.scheduleStatus='Complete';setToolStatus(t,'Shipped')}saveState('SHIPPING STATUS SAVED');return render()}if(b.dataset.actiondone){let a=state.actions.find(x=>x.id===b.dataset.actiondone);if(a){if(a.status==='Complete'){a.status='Open';a.reopenedAt=nowISO()}else{a.status='Complete';a.completedAt=nowISO()}saveState(a.status==='Complete'?'ACTION CLEARED TO HISTORY':'ACTION REOPENED');closeModal();render()}}});
 
 document.addEventListener('change',e=>{let sel=e.target.closest('.hybrid-choice[data-hybrid-target]');if(!sel)return;let target=document.getElementById(sel.dataset.hybridTarget);if(!target)return;if(sel.value==='__manual__'){target.focus();target.select();return}if(sel.value!=='')target.value=sel.value;dirty=true});
 // V6.5.76: Presentation/regular card combo parity; Model choices are scoped to selected Tool Type. Zephyr models: C200/C205/C300/C305.
@@ -6014,8 +6287,8 @@ if(window.ResizeObserver){const v115Shell=document.getElementById('stickyShell')
 window.addEventListener('resize',enforceV115ShellGeometry);
 window.addEventListener('resize',()=>{syncStickyShellHeight();fitQuarterSummaryMasters();syncLiveCardGeometry();if(presentationActive)fitPresentation();});setInterval(()=>{if(!snapshotPaused&&mode==='view'&&route.center==='operations'&&route.sub==='live'){snapshotIndex=(snapshotIndex+1)%6;render()}},12000);setInterval(()=>{if(mode!=='view'||document.body.classList.contains('screenshot-mode'))return;statusRotationIndex++;rotateBrainMessages();},8000);render();
 
-window.B7CanonicalToolStatus=canonicalToolStatus;window.B7NormalizeToolForSync=normalizeTool;window.B7HasUnsavedChanges=()=>!!document.querySelector("dialog.parts158[open]")||dirty||(['options','shipkit'].includes(route.center)&&Array.from(document.querySelectorAll('.opt-root form input')).some(x=>x.value!==x.defaultValue))||mode==='edit'||mode==='create'||mode==='morningMeeting'||mode==='meeting';
-window.B7ApplySharedScenario=function(shared){if(FI_B5)return;if(!shared||!Array.isArray(shared.tools))return;const keepId=carouselTools()[liveIndex]?.id;state=normalize({...state,...shared,config:{...state.config,...(shared.config||{})}});restoreSharedLeadPriorities();const nextIndex=carouselTools().findIndex(t=>t.id===keepId);if(nextIndex>=0)liveIndex=nextIndex;state.environment='SCENARIO TEST';try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}render()};
+install44();window.recheck44();window.B7CanonicalToolStatus=canonicalToolStatus;window.B7NormalizeToolForSync=normalizeTool;window.B7HasUnsavedChanges=()=>!!document.querySelector("dialog.parts158[open]")||dirty||(['options','shipkit'].includes(route.center)&&Array.from(document.querySelectorAll('.opt-root form input')).some(x=>x.value!==x.defaultValue))||mode==='edit'||mode==='create'||mode==='morningMeeting'||mode==='meeting';
+window.B7ApplySharedScenario=function(shared){if(FI_B5)return;if(!shared||!Array.isArray(shared.tools))return;const keepId=carouselTools()[liveIndex]?.id;state=normalize({...state,...shared,config:{...state.config,...(shared.config||{})}});restoreSharedLeadPriorities();const nextIndex=carouselTools().findIndex(t=>t.id===keepId);if(nextIndex>=0)liveIndex=nextIndex;state.environment='SCENARIO TEST';window.sync43?.shown(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){window.B7Log?.('LOCAL_SAVE_FAILED',{result:e.name})}render()};
 
 /* V11.17.1: Equipment tracking now runs INSIDE the application closure, sharing the real state and helpers. */
 /* V11.17: centralized computer/component tracking. Shared app state; no parallel localStorage key. */
@@ -6357,7 +6630,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.42 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.44 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -6638,7 +6911,13 @@ async function syncChangedTools(nextState,baselineState){
  }
  let verified,mismatch='',verifiedSettingsRow;
  for(let attempt=0;attempt<3;attempt++){
-   if(writes.length)await refreshAllItems();
+   if(attempt===0&&(writes.length||settingsRowId))for(const x of activeSave?.saves||[])window.B7Log?.('LIST_SAVE_ACCEPTED',x);
+   if(writes.length){
+    if(writes.length<=3&&writes.every(w=>w.row?.id)){
+     const rows=await Promise.all(writes.map(w=>graph(`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items/${encodeURIComponent(w.row.id)}?$expand=fields`)));
+     for(const row of rows)items=items.map(it=>String(it.id)===String(row.id)?row:it);
+    }else await refreshAllItems()
+   }
    if(settingsRowId&&!verifiedSettingsRow){
      // Read the exact item written. The collection can still contain an older copy.
      const path=`/sites/${encodeURIComponent(site.id)}/lists/${encodeURIComponent(list.id)}/items/${encodeURIComponent(settingsRowId)}?$expand=fields`;
@@ -6679,39 +6958,130 @@ const OUTBOX_KEY='b7fi-shared-save-outbox-v1';
 function sharedSaveScope(){
   return [site?.id,list?.id,sharedKind(),account?.username||''].join('|');
 }
+let elapsed43=null,error43='',shown43=null,manual43=false,attempt43=0;
+const journal=window.journal43;
+const queue43=()=>[...(activeSave?.saves||[]),...(nextSave?.saves||[])];
+function info43(){
+ const user=account?.name||account?.username,devices=sharedActive?activeUserDetails():[];
+ const queue=queue43().map(x=>({...x,event:'LIST_SAVE_PENDING'}));
+ const local=location.protocol==='file:'||localStorage.getItem(SHARED_MODE_KEY)==='0';
+ const label=local?'Local mode':navigator.onLine===false?'Offline':authRequired?'Sign in required':sessionConnect?'Connecting':!sharedActive?'Disconnected':syncState==='ERROR'?'Sync paused':syncState==='RETRYING'?'Retry scheduled':pendingWrites?'Connected · syncing':queue.length?'Upload pending':autoSyncBusy?'Checking List':syncState==='SYNCED'?'List connected':'Checking connection';
+ return {label,user,queue,devices,last:lastSyncSuccess,ms:elapsed43,error:error43||(!local&&(authRequired||syncState==='ERROR'||navigator.onLine===false)?label:''),recent:items.flatMap(it=>{
+  if(!sharedActive||!titleOf(it).startsWith(PRESENCE_PREFIX))return [];
+  const d=metaData(it);return (Array.isArray(d?.recent)?d.recent:[]).map(x=>({...x,user:d.user,device:d.device}))
+ }).sort((a,b)=>b.at-a.at)}
+}
+function compact43(x){return {tools:x.tools||[],...sharedMeta(x),environment:'SCENARIO TEST'}}
+window.sync43={scope:()=>sharedActive?sharedSaveScope():'local',info:info43,shown:s=>{shown43=JSON.parse(JSON.stringify(compact43(s)))},async run(action){
+ if(action==='Diagnostics'){document.querySelector('#mu-panel')?.classList.add('open');return}
+ if(location.protocol==='file:')throw Error('Run START-COMMAND-CENTER.bat for Microsoft List access');
+ if(sessionConnect||pendingWrites||manual43)throw Error('Already connecting or uploading. Your queue is retained.');
+ if(Date.now()<graphCooldownUntil)throw Error('Microsoft requested a pause. Retry after '+new Date(graphCooldownUntil).toLocaleTimeString());
+ manual43=true;
+ try{
+  if(autoSyncBusy){for(let i=0;i<160&&autoSyncBusy;i++)await waitGraph(100);if(autoSyncBusy)throw Error('Refresh still running')}
+  if(action==='Sign in again'){
+   await initMsal();
+   const login=await msalApp.loginPopup({scopes:CFG.scopes,redirectUri:CFG.redirectUri,prompt:'login',loginHint:account?.username});
+   if(account?.username&&login.account?.username!==account.username)throw Error('Sign back into the same account to preserve your pending edits.');
+   useAccount(login.account)
+  }
+  if(action==='Review conflict'){
+   if(!activeSave||!error43||!sharedActive||activeSave.scope!==sharedSaveScope())throw Error('No paused upload for this account.');
+   if(editingIsActive())throw Error('Finish editing before reviewing a conflict.');
+   await refreshAllItems();
+   const remote=sharedSnapshot(decodeSharedTools()),batch=activeSave;
+   const base=JSON.parse(JSON.stringify(batch.baseline)),local=JSON.parse(JSON.stringify(batch.snapshot));
+   const changes=[];
+   function review(b,l,r,path){
+    if(!b||!l||!r)return;
+    for(const k of Object.keys(l)){
+     if(['__proto__','constructor','prototype','_sharedRevision','_sharedRowId','createdAt'].includes(k))continue;
+     const a=b[k],v=l[k],w=r[k];
+     if(canonicalValue(a)===canonicalValue(v)||canonicalValue(a)===canonicalValue(w)||canonicalValue(v)===canonicalValue(w))continue;
+     if([a,v,w].every(x=>x&&typeof x==='object'&&!Array.isArray(x))){review(a,v,w,path+'.'+k);continue}
+     if([a,v,w].some(x=>typeof x==='object'||x===undefined||String(x).length>500))continue;
+     const choice=prompt(path+'.'+k+'\nPrevious: '+a+'\nYour edit: '+v+'\nMicrosoft List: '+w+'\nType LOCAL to submit your edit or LIST to keep the List value. Cancel leaves your queue unchanged.');
+     const pick=choice?.trim().toUpperCase();
+     if(!['LOCAL','LIST'].includes(pick))throw Error('Review cancelled. No changes applied.');
+     b[k]=w;if(pick==='LIST')l[k]=w;
+     changes.push(path+'.'+k+' · '+pick)
+    }
+   }
+   for(const t of local.tools)review(base.tools.find(x=>x.id===t.id),t,remote.tools.find(x=>x.id===t.id),t.id);
+   if(!changes.length)throw Error('No simple field conflict found. Compare pending changes and review complex conflicts in Diagnostics.');
+   if(!confirm(changes.join('\n')+'\nApply these decisions and retry?'))return 'Cancelled';
+   activeSave={...batch,baseline:base,snapshot:local,saves:batch.saves.map(x=>({...x,combined:true}))};
+   try{storeSharedOutbox()}catch(e){activeSave=batch;throw e}
+   window.B7Log?.('LIST_REVIEW',{action:changes.join(' · ')});
+   if(!await flushSharedSaves())throw Error(error43||'Retry paused');
+   return 'Review applied and sync verified.'
+  }
+  
+if(action==='Compare pending'){
+   const batch=activeSave||nextSave;
+   if(!batch)throw Error('No pending edits');
+   if(!sharedActive||batch.scope!==sharedSaveScope())throw Error('Reconnect to the original account first.');
+   await refreshAllItems();
+   const remote=sharedSnapshot(decodeSharedTools()),base=batch.baseline,local=(nextSave||batch).snapshot;
+   const edits=window.B7AuditChanges(base,local);
+   return edits.map(x=>{const current=x.tool==='Command Center'?remote:remote.tools.find(t=>t.id===x.tool);return {...x,list:Object.fromEntries(x.fields.map(k=>[k,current?.[k]]))}})
+  }
+  nextAuthCheck=nextPollAt=startupRetryAt=0;
+  if(action==='Force reconnect'||action==='Sign in again'||!sharedActive||authRequired){
+    if(action==='Force reconnect'||action==='Sign in again')await initMsal();
+    if(account&&action==='Force reconnect')try{await token(true)}catch{}
+    const ok=await oneClickConnect(true);if(ok===false)throw Error(error43||'Retry paused')
+  }else{
+   if((activeSave||nextSave)&&!await flushSharedSaves())throw Error(error43||'Retry paused');
+   if(editingIsActive())return 'Finish editing to receive incoming changes.';
+   await autoSync(true)
+  }
+  return error43||info43().label+' · '+(editingIsActive()?'View refresh deferred until editing finishes':new Date().toLocaleTimeString())
+ }finally{manual43=false}
+}};
+window.addEventListener('offline',()=>{if(sharedActive){syncState='ERROR';error43='Offline';updateFooter('SCENARIO TEST');window.B7Log?.('LIST_CONNECT_FAILED',{result:'Offline'})}});
+window.addEventListener('focus',()=>{if(Date.now()-lastSyncSuccess>3000)wake12()});
 function storeSharedOutbox(){
-  try{
-    if(activeSave||nextSave)sessionStorage.setItem(OUTBOX_KEY,JSON.stringify({scope:(activeSave||nextSave).scope,activeSave,nextSave}));
-    else sessionStorage.removeItem(OUTBOX_KEY);
-  }catch(error){console.warn('Unable to store shared outbox in this tab:',error)}
+ const batch=activeSave||nextSave;
+ if(batch){
+  const data=JSON.stringify({owner:sessionId,scope:batch.scope,activeSave,nextSave});
+  const other=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'null');
+  if(other?.owner&&other.owner!==sessionId&&!other.activeSave?.saves?.some(x=>x.save===activeSave?.saves?.[0]?.save)&&!other.nextSave?.saves?.some(x=>x.save===(activeSave||nextSave)?.saves?.[0]?.save))throw Error('Use one active tab for pending edits.');
+  localStorage.setItem(OUTBOX_KEY,data);
+  if(localStorage.getItem(OUTBOX_KEY)!==data)throw Error('Pending save storage check failed');
+ }else{const other=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'null');if(!other?.owner||other.owner===sessionId)localStorage.removeItem(OUTBOX_KEY)}
+ sessionStorage.removeItem(OUTBOX_KEY)
 }
 function restoreSharedOutbox(){
-  if(activeSave||nextSave)return (activeSave||nextSave).scope===sharedSaveScope();
-  try{
-    const cached=JSON.parse(sessionStorage.getItem(OUTBOX_KEY)||'null');
-    if(cached?.scope!==sharedSaveScope())return false;
-    activeSave=cached.activeSave;
-    nextSave=cached.nextSave;
-    failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
-    return !!failedSyncSnapshot;
-  }catch{return false}
+ const cached=activeSave||nextSave?{scope:(activeSave||nextSave).scope,activeSave,nextSave}:JSON.parse(localStorage.getItem(OUTBOX_KEY)||sessionStorage.getItem(OUTBOX_KEY)||'null');
+ if(!cached)return false;
+ if(cached.scope!==sharedSaveScope())throw Error('Unsent changes belong to another List, dataset or account. Reconnect to the original account.');
+ activeSave=cached.activeSave;nextSave=cached.nextSave;
+ failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
+ storeSharedOutbox();
+ return !!failedSyncSnapshot
 }
+
 function queueStateSync(serialized,msg,save=''){
-  if(!sharedActive||!list)return;
+  if(!sharedActive||!list)throw Error('Reconnect to the List first');
   const scope=sharedSaveScope();
   if((activeSave||nextSave)&&(activeSave||nextSave).scope!==scope){
-    activity('SHARED SAVE PAUSED · ANOTHER LIST HAS UNSENT CHANGES','err');
-    return;
+    throw Error('Another List has unsent changes');
   }
-  const snapshot=JSON.parse(serialized);
-  const saves=[...(nextSave?.saves||[]),{save,action:msg}];
-  nextSave={scope,snapshot,msg,saves,baseline:nextSave?.baseline||activeSave?.snapshot||lastSharedState||{tools:[]}};
-  storeSharedOutbox();
+  const snapshot=compact43(JSON.parse(serialized)),prior=nextSave;
+  const base43=shown43||lastSharedState||{tools:[]};
+  const touched43=window.B7AuditChanges?.(base43,snapshot).flatMap(x=>x.fields.map(k=>x.tool+'|'+k))||[];
+  const saves=[...(nextSave?.saves||[]).map(x=>x.touched?.some(k=>touched43.includes(k))?{...x,combined:true}:x),{save,action:msg,at:Date.now(),touched:touched43}];
+  nextSave={scope,snapshot,msg,saves,baseline:nextSave?.baseline||activeSave?.snapshot||shown43||lastSharedState||{tools:[]}};
+  try{storeSharedOutbox()}catch(e){nextSave=prior;throw Error('Pending queue could not be secured. Keep edits open. '+e.message)}
+  shown43=snapshot;
+  updateFooter('SCENARIO TEST');
   window.B7Log?.('LIST_SAVE_PENDING',{save,action:msg});
   if(failedSyncSnapshot){failedSyncSnapshot=snapshot;return}
   if(!pendingWrites){
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(flushSharedSaves,350);
+    syncTimer=setTimeout(flushSharedSaves,80);
   }
 }
 function flushSharedSaves(){
@@ -6737,7 +7107,8 @@ async function drainSharedSaves(){
       for(const entry of activeSave.saves||[])window.B7Log?.('LIST_SAVE_START',entry);
       verified=await syncChangedTools(activeSave.snapshot,activeSave.baseline);
       if(!verified)throw new Error('Microsoft List disconnected before the save was verified.');
-      for(const entry of activeSave.saves||[])window.B7Log?.('LIST_SAVE_VERIFIED',{...entry,elapsedMs:Date.now()-started});
+      elapsed43=Date.now()-started;error43='';
+      for(const entry of activeSave.saves||[])window.B7Log?.(entry.combined?'LIST_COMBINED':'LIST_SAVE_VERIFIED',{...entry,elapsedMs:elapsed43,result:'Final merged snapshot verified',batchSize:activeSave.saves.length});
       msg=activeSave.msg;
       activeSave=null;
       storeSharedOutbox();
@@ -6752,8 +7123,9 @@ async function drainSharedSaves(){
   }catch(error){
     failedSyncSnapshot=nextSave?.snapshot||activeSave?.snapshot||null;
     saveRetryAt=error.transient?Date.now()+Math.min(120000,5000*2**Math.min(++saveFailureCount,5)):0;
-    storeSharedOutbox();
-    for(const entry of activeSave?.saves||[])window.B7Log?.('LIST_SAVE_PAUSED',{...entry,result:errorCode(error)});
+    try{storeSharedOutbox()}catch(e){console.warn(e)}
+    error43=String(error.message||errorCode(error)).slice(0,260);
+    for(const entry of activeSave?.saves||[])window.B7Log?.(/conflict|412/i.test(error43)?'LIST_CONFLICT':'LIST_SAVE_PAUSED',{...entry,result:error43});
     console.warn('Microsoft List save paused:',error);
     syncState=authRequired?'PAUSED':saveRetryAt?'RETRYING':'ERROR';updateFooter('SCENARIO TEST');
     status('MICROSOFT LIST SAVE PAUSED — '+friendly(error),'err');
@@ -6778,9 +7150,9 @@ async function deleteSharedTool(toolId){
     lastAutoSyncSignature=toolSignature(verified);
     lastSyncSuccess=Date.now();lastSyncChange=lastSyncSuccess;
     syncState='SYNCED';updateFooter('SCENARIO TEST');
-    status('DELETE VERIFIED IN MICROSOFT LIST — '+id,'ok');
+    window.B7Log?.('LIST_DELETE_VERIFIED',{action:'Deleted '+id});status('DELETE VERIFIED IN MICROSOFT LIST — '+id,'ok');
     return true;
-  }catch(e){syncState='ERROR';updateFooter('SCENARIO TEST');status('DELETE FAILED — '+friendly(e),'err');throw e}
+  }catch(e){window.B7Log?.('LIST_DELETE_FAILED',{action:'Delete '+id,result:errorCode(e)});syncState='ERROR';updateFooter('SCENARIO TEST');status('DELETE FAILED — '+friendly(e),'err');throw e}
 }
 function metaData(it){
   let raw=String(itemVal(it,TOOL_DATA_LABEL)||'').trim();
@@ -6797,8 +7169,8 @@ function presenceRows(){let now=Date.now();return items.map(it=>({it,data:metaDa
 function activityRows(){return items.map(it=>({it,data:metaData(it)})).filter(x=>x.data?._recordType==='activity').sort((a,b)=>Date.parse(b.data.at||0)-Date.parse(a.data.at||0))}
 async function publishPresence(){
   if(!sharedActive||!list||!account||authRequired||Date.now()<graphCooldownUntil||autoSyncBusy||pendingWrites||activeSave||nextSave)return;
-  const username=String(account.username||account.name||'').toLowerCase(),title=PRESENCE_PREFIX+username;
-  const data={_recordType:'presence',sessionId,user:account.name||account.username,username:account.username||'',lastSeen:new Date().toISOString()};
+  const username=String(account.username||account.name||'').toLowerCase(),title=PRESENCE_PREFIX+username+':'+journal.id;
+  const data={_recordType:'presence',device:journal.name(),recent:journal.recent(),sync:lastSyncSuccess,sessionId,user:account.name||account.username,username:account.username||'',lastSeen:new Date().toISOString()};
   const row=items.find(it=>titleOf(it)===title),fields={};
   setField(fields,'Title',title);setField(fields,TOOL_DATA_LABEL,JSON.stringify(data));
   if(row){
@@ -6810,7 +7182,7 @@ async function publishPresence(){
   }
   renderPresenceBadges();
 }
-function startPresence(){if(presenceTimer)clearInterval(presenceTimer);publishPresence().catch(e=>console.warn('Presence publish:',e));presenceTimer=setInterval(()=>{if(!autoSyncBusy&&syncState!=='SYNCING')publishPresence().catch(e=>console.warn('Presence publish:',e))},120000)}
+function startPresence(){if(presenceTimer)clearInterval(presenceTimer);publishPresence().catch(e=>console.warn('Presence publish:',e));presenceTimer=setInterval(()=>{if(!autoSyncBusy&&syncState!=='SYNCING')publishPresence().catch(e=>console.warn('Presence publish:',e))},30000)}
 async function publishActivityRecord(){/* Disabled: activity events are local UI messages, not Microsoft List rows. */}
 
 function applyLatestSharedActivity(){let a=activityRows()[0]?.data;if(!a)return;let tm=new Date(a.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),full=`${a.type==='err'?'✕':'✓'} ${a.message} · ${String(a.user||a.username||'USER').toUpperCase()} · ${tm}`;let m=document.querySelector('#commandCenterActivityMessage'),st=document.querySelector('#commandCenterActivityState'),time=document.querySelector('#commandCenterActivityTime');if(m)m.textContent=full;if(st)st.textContent=a.type==='err'?'ACTIVITY · ERROR':'ACTIVITY · UPDATED';if(time)time.textContent='↻ SYNC: '+tm}
@@ -6818,8 +7190,8 @@ function activeUserDetails(){return presenceRows().map(x=>x.data)}
 function activeUsers(){let n=activeUserDetails().map(x=>String(x.user||x.username||'').trim()).filter(Boolean);let me=account?String(account.name||account.username||'').trim():'';if(me&&!n.includes(me))n.unshift(me);return [...new Set(n)]}
 function setFooterStatus(txt){let e=document.querySelector('#sharedStatus');if(e)e.textContent=txt}
 function sharedKind(){return localStorage.getItem(SHARED_KIND_KEY)==='PRODUCTION'?'PRODUCTION':'TEST'}
-function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&connected);h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'CLICK KLA TO SIGN IN':connected?'LIST CONNECTED':connecting?'CONNECTING TO LIST':syncing?'SYNCING LIST':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;
-if(h)h.dataset.connectionTone=!shared?'local':authRequired||connection==='offline'?'offline':connected?'connected':connecting||syncing||error||paused||connection==='retrying'?'pending':'offline';let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
+function setModeIdentity(mode,connection){let shared=mode==='shared',connected=connection==='connected',connecting=connection==='connecting',syncing=connection==='syncing',error=connection==='error',paused=connection==='paused';let h=document.getElementById('headerModeCenter');if(h){h.classList.toggle('shared-connected',shared&&(connected||syncing));h.classList.toggle('shared-connecting',shared&&connecting);h.classList.toggle('shared-disconnected',shared&&connection==='offline');h.classList.toggle('shared-syncing',shared&&syncing);h.classList.toggle('shared-error',shared&&error);h.classList.toggle('shared-paused',shared&&paused);h.classList.toggle('local-mode',!shared)}let fl=document.getElementById('headerModeLabel'),fc=document.getElementById('headerConnectionLabel');let kind=sharedKind();if(fl)fl.textContent=shared?(kind==='PRODUCTION'?'MULTI-USER PRODUCTION':'MULTI-USER MODE'):'LOCAL MODE';let txt=shared?(authRequired?'CLICK KLA TO SIGN IN':connected?(activeSave||nextSave?'UPLOAD PENDING':'LIST CONNECTED'):connecting?'CONNECTING TO LIST':syncing?'CONNECTED · SYNCING':error?'LIST SYNC PAUSED':connection==='retrying'?'LIST RETRY SCHEDULED':paused?'SYNC PAUSED':'LIST DISCONNECTED'):'LOCAL DATA';if(fc)fc.textContent=txt;
+if(h)h.dataset.connectionTone=!shared?'local':authRequired||connection==='offline'?'offline':connected||syncing?'connected':connecting||syncing||error||paused||connection==='retrying'?'pending':'offline';let core=document.getElementById('klaConnectionCore');if(core){core.classList.toggle('shared-connected',shared&&connected);core.classList.toggle('shared-connecting',shared&&connecting);core.classList.toggle('shared-disconnected',shared&&connection==='offline');core.classList.toggle('shared-syncing',shared&&syncing);core.classList.toggle('shared-error',shared&&error);core.classList.toggle('shared-paused',shared&&paused);core.classList.toggle('local-mode',!shared)}}
 function displayUserName(n){return String(n||'').trim().replace(/\s+/g,' ')}
 function renderPresenceBadges(){
  const names=activeUsers().filter(Boolean),me=account?(account.name||account.username||''):'',others=names.filter(n=>n.toLowerCase()!==me.toLowerCase());
@@ -6896,7 +7268,7 @@ function leaveScenario(){sharedActive=false;localStorage.setItem(SHARED_MODE_KEY
 // V7.6.12 — production one-click connection + background synchronization.
 let autoSyncBusy=false,lastAutoSyncSignature='',lastSyncCheck=0,lastSyncSuccess=0,lastSyncChange=0,syncState='IDLE',syncFailures=0,nextPollAt=0,startupRetryAt=0,sessionConnect=null;
 function toolSignature(ts){return JSON.stringify((ts||[]).map(t=>{let x=JSON.parse(JSON.stringify(t));delete x._sharedRowId;return x}).sort((a,b)=>String(a.id).localeCompare(String(b.id))))}
-function editingIsActive(){if(document.body.classList.contains('screenshot-mode'))return true;if(document.querySelector('#cc-customization-form[data-custom-edited="1"]')||window.B7HasUnsavedChanges?.())return true;let m=document.querySelector('#modal');if(m&&!m.classList.contains('hidden'))return true;let a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function editingIsActive(){if(window.badgeOpen43?.())return true;if(document.body.classList.contains('screenshot-mode'))return true;if(document.querySelector('#cc-customization-form[data-custom-edited="1"]')||window.B7HasUnsavedChanges?.())return true;let m=document.querySelector('#modal');if(m&&!m.classList.contains('hidden'))return true;let a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function oneClickConnect(interactive=true){
   if(interactive)manualConnectRequested=true;
   if(sessionConnect){
@@ -6962,10 +7334,9 @@ async function connectSession(interactive){
     if(restoreSharedOutbox()){
       sharedActive=true;
       startPresence();
-      if(interactive)return await flushSharedSaves();
-      syncState='ERROR';updateFooter('SCENARIO TEST');
-      activity('LOCAL COPY SAVED · CLICK KLA TO RETRY PENDING LIST SAVES','err');
-      return;
+      const pending=(nextSave||activeSave).snapshot;
+      if(!editingIsActive())window.B7ApplySharedScenario?.(pending);
+      return await flushSharedSaves();
     }
     await refreshAllItems();
     const tools=decodeSharedTools();
@@ -6974,9 +7345,9 @@ async function connectSession(interactive){
     sharedActive=true;
     lastSharedState=JSON.parse(JSON.stringify(out));
     lastAutoSyncSignature=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
-    lastSyncSuccess=Date.now();syncState='SYNCED';syncFailures=0;nextPollAt=0;
+    error43='';lastSyncSuccess=Date.now();syncState='SYNCED';syncFailures=0;nextPollAt=0;
     updateFooter('SCENARIO TEST');startPresence();
-    if(!editingIsActive())window.B7ApplySharedScenario?.(out);
+    if(!editingIsActive()&&!pendingWrites&&!activeSave&&!nextSave)window.B7ApplySharedScenario?.(out);
     else lastAutoSyncSignature='';
     window.B7Log?.('LIST_CONNECTED',{result:interactive?'manual':'startup'});
     status(`PASS — Microsoft List connected · ${tools.length} shared tool(s) loaded.`,'ok');
@@ -6990,7 +7361,8 @@ async function connectSession(interactive){
     throw error;
   }
 }
-async function autoSync(){
+async function autoSync(force=false){
+  if(manual43&&!force)return;
   if(navigator.onLine===false||sessionConnect||autoSyncBusy||pendingWrites||Date.now()<graphCooldownUntil)return;
   if(authRequired){
     if(localStorage.getItem(SHARED_MODE_KEY)!=='1'||Date.now()<nextAuthCheck)return;
@@ -7019,7 +7391,7 @@ async function autoSync(){
     const tools=decodeSharedTools(),sig=toolSignature(tools)+'|'+canonicalValue(decodedSharedMeta());
     if(!tools.length&&(lastSharedState?.tools||[]).length&&items.some(isToolRow))
       throw new Error('Microsoft List returned no valid tool records. Keeping local data.');
-    lastSyncSuccess=Date.now();
+    elapsed43=Date.now()-lastSyncCheck;error43='';lastSyncSuccess=Date.now();
     if(sig!==lastAutoSyncSignature){
       lastSyncChange=Date.now();
       const previous=lastSharedState;
@@ -7029,10 +7401,11 @@ async function autoSync(){
       window.B7Log?.('LIST_CHANGES_RECEIVED',{changes:window.B7AuditChanges?.(previous,out)});
       status(`AUTO SYNC — ${tools.length} shared tool(s) current.`,'ok');
     }
+    if(force)window.B7Log?.('LIST_CHECKED',{elapsedMs:elapsed43,result:'Manual refresh'});
     if(syncFailures)window.B7Log?.('LIST_CONNECTED',{result:'background poll recovered'});
     syncFailures=0;syncState='SYNCED';updateFooter('SCENARIO TEST');
   }catch(error){
-    syncFailures++;
+    error43=errorCode(error);syncFailures++;
     nextPollAt=Date.now()+Math.min(120000,10000*2**Math.min(syncFailures,4));
     syncState=authRequired?'PAUSED':'ERROR';
     if(syncFailures===1)window.B7Log?.('LIST_CONNECT_FAILED',{result:errorCode(error)});
@@ -7040,10 +7413,10 @@ async function autoSync(){
     console.warn('B7 auto sync:',error);
   }finally{autoSyncBusy=false}
 }
-function showConnectionPanel(){let who=account?`${account.name||''}${account.username?' · '+account.username:''}`:'Not signed in';let listText=list?(CFG.listName+' · CONNECTED'):(CFG.listName+' · DISCONNECTED');alert(`KLA MULTI-USER CONNECTION\n\nUSER: ${who}\nLIST: ${listText}\nMODE: ${sharedActive?'MULTI-USER MODE':'LOCAL PRODUCTION'}\n\nAutomatic shared synchronization: ${sharedActive?'ACTIVE (10 second check)':'OFF'}`)}
+function showConnectionPanel(){let who=account?`${account.name||''}${account.username?' · '+account.username:''}`:'Not signed in';let listText=list?(CFG.listName+' · CONNECTED'):(CFG.listName+' · DISCONNECTED');alert(`KLA MULTI-USER CONNECTION\n\nUSER: ${who}\nLIST: ${listText}\nMODE: ${sharedActive?'MULTI-USER MODE':'LOCAL PRODUCTION'}\n\nAutomatic shared synchronization: ${sharedActive?'ACTIVE (5 second check)':'OFF'}`)}
 function bindHeaderLogin(){let h=document.getElementById('headerModeCenter');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='KLA MULTI-USER SIGN IN / CONNECTION';let go=()=>{if(sharedActive&&!authRequired&&!['ERROR','PAUSED','RETRYING'].includes(syncState)){showConnectionPanel();return}oneClickConnect().catch(async e=>{console.warn('Manual reconnect:',e);if(['popup_window_error','empty_window_error','monitor_window_timeout'].includes(e?.errorCode||e?.code)&&await startStartupRedirect(true))return;alert('MICROSOFT LIST CONNECTION FAILED — '+friendly(e))})};h.addEventListener('click',e=>{if(e.target.closest('.kla-presence-badge')&&sharedActive&&!authRequired)return;e.preventDefault();e.stopPropagation();go()},{capture:true});h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 window.B7Shared={flushSharedSaves,optionsUser:()=>account?.name||account?.username,enterScenario,leaveScenario,oneClickConnect,autoSync,queueStateSync,deleteSharedTool,isActive:()=>sharedActive,updateFooter,activity,resetSharedScenario,clearEntireList,refreshScenario,showActiveUsers,activeUsers,exportSharedBackup,restoreSharedBackup,replaceSharedScenario,publishLocalProduction,datasetKind:sharedKind};
-setInterval(()=>autoSync().catch(e=>console.warn('List retry:',errorCode(e))),10000);
+setInterval(()=>autoSync().catch(e=>console.warn('List retry:',errorCode(e))),5000);
 
 async function startup12(){
   if(location.protocol==='file:'||localStorage.getItem(SHARED_MODE_KEY)==='0'||sessionConnect||sharedActive)return;
@@ -7069,7 +7442,7 @@ function wake12(){
  autoSync().catch(e=>console.warn('Connection retry:',errorCode(e)))
 }
 document.addEventListener('DOMContentLoaded',async()=>{
-  inject();bindHeaderLogin();
+  inject();renderPresenceBadges();bindHeaderLogin();
   document.querySelector('#activeUsers')?.addEventListener('click',showActiveUsers);
   if(localStorage.getItem(SHARED_MODE_KEY)==='0'||location.protocol==='file:'){updateFooter('PRODUCTION');return}
   localStorage.setItem(SHARED_MODE_KEY,'1');
@@ -7271,7 +7644,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.42':label+' · V15.0.42';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.44':label+' · V15.0.44';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
