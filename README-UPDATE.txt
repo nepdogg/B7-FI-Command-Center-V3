@@ -1,11 +1,12 @@
-V15.0.44 Management Center and predictive alerts
+V15.0.45 · Activity and Management in Centers. Use the official checklist selector for FI progress. Check Activity for List verification.
+V15.0.45 Management Center and predictive alerts
 Use the Management Center footer button. The separate viewer package is for B7 manager workstations only. It has no operations interface or List write functions. Use an approved Microsoft account with read-only List access. Sites.Read.All may need administrator consent. This viewer reads the configured B7 list including any test tools on that list. Confirm the dataset before sharing. The full application still supports editing.
 The viewer checks every 10 seconds while visible and on return. Last read is the time of successful retrieval. Missing or 24/48 hour old tool status notes are flagged separately. A local view reads only the saved browser snapshot. No shared records are published from the viewer.
 System alerts use the planned power down date and packing allowance (5 days Regera/Celestiq, 3 otherwise). Critical NC, overdue power down, forecast crossing quarter close and other schedule risks can trigger alerts. Select a banner for details. Activity Center > Alerts records observed transitions per session. Projection includes shipped tools and open tools forecast by quarter end. TBD forecasts are excluded. Estimates are planning aids.
 
 
-FI COMMAND CENTER V15.0.44
-Apply the update over V15.0.43 only, or extract the full installation into a new folder. Stop the old server first.
+FI COMMAND CENTER V15.0.45
+Apply the update over V15.0.44 only, or extract the full installation into a new folder. Stop the old server first.
 Run START-COMMAND-CENTER.bat. Use the same browser profile and localhost address for existing B7 data.
 Switch buildings using the shields beside the center panel. B7 is on the left and B5 on the right. Silver marks the selected building. Finish editing first.
 B5 starts empty. Choose B5 SETUP, save each tool type and its models and FI checklist, then use Administration Center > Tool Photos. Add a tool from Live Operations or Quarter Summary > Tools.
@@ -127,8 +128,8 @@ Previous and Next wrap around. Jump by alias or UTID. Left and right keys naviga
 V15.0.41 — Shared section frames and milestone indicators
 Full-width silver titles and black section bodies. Overall Progress shows silver completed steps, white active steps and black pending steps.
 
-V15.0.43 — Morning Meeting and progress checkboxes
+V15.0.44 — Morning Meeting and progress checkboxes
 Flush section frames for titles with controls. Packing-style indicators for Overall Progress.
 
-V15.0.44 — Activity Center and background sync
+V15.0.45 — Activity Center and background sync
 Click the center footer for activity or KLA for connection controls. Set workstation names per browser. Use one tab per workstation. Pending edits require the original account, List and browser profile. Keep local storage intact. Recent verified summaries share workstation presence. Full activity history including field values is kept locally in IndexedDB. Exported log files may include sensitive data. Manual conflict review required. Progress defaults to 5,75,5,10,5.
