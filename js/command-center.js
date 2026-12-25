@@ -7114,7 +7114,7 @@ record('APP_START')
 
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.51', BUILD='20261214-V15.0.51-SILVER';
+const VERSION='15.0.53', BUILD='20261214-V15.0.53-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -9957,7 +9957,7 @@ function master11(){
 function catalogText11(k){return savedParts(k).map(x=>[x.partNumber,x.name,x.qty,x.types||'All'].join('\t')).join('\n')}
 function matches11(t,x){
  if(!x.types)return true;
- const values=[t.codename,t.model,requiresMST(t)?'RG/CQ':t.family,'ALL','*'].filter(Boolean).map(v=>String(v).trim().toUpperCase());
+ const values=[t.codename,t.model,requiresMST(t)?'RG/CQ':t.family,...(FI_SITE==='B7'&&!requiresMST(t)&&/^29/i.test(t.model||'')?['29XX']:[]),'ALL','*'].filter(Boolean).map(v=>String(v).trim().toUpperCase());
  return x.types.toUpperCase().split(/[,;]/).some(v=>values.includes(v.trim()))
 }
 document.addEventListener('click',e=>{
@@ -9969,7 +9969,7 @@ document.addEventListener('click',e=>{
    const rows=area.value.trim()?parseParts(area.value):[];
    const removed=savedParts(k).filter(x=>!rows.some(y=>partID(y)===partID(x)));
    if(removed.length&&!confirm('Remove '+removed.length+' entries from this catalog? Existing tool records stay unchanged.'))return;
-   localStorage.setItem(partStorage(k),JSON.stringify(rows))
+   localStorage.setItem(partStorage(k),JSON.stringify(rows));if(FI_SITE==='B7'&&k==='optionsTracker')localStorage.setItem(partStorage(k)+'.edited52','1');if(FI_SITE==='B7'&&k==='shipKitTracker')localStorage.setItem(partStorage(k)+'.edited53','1')
   }catch(err){return alert(err.message)}
  }else if(!confirm('Discard edits and reload this list?'))return;
  area.value=catalogText11(k);area.defaultValue=area.value;
@@ -11850,7 +11850,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.51 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.53 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -11918,7 +11918,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150051" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150053" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -12165,7 +12165,40 @@ function parseParts(text){
  return [...rows.values()]
 }
 function partStorage(k=trackerKey()){return 'fi.parts.1.'+FI_SITE+'.'+state.environment+'.'+k}
-function savedParts(k){return JSON.parse(localStorage.getItem(partStorage(k))||'[]')}
+function master52(){return {"0111740-000": ["REV AB · KIT,OHT,HOKUYO,DMG,300DFF,G4"], "0375714-000": ["REV AH · SIGNAL TWR PHX (RYGB)"], "0381784-000": ["REV AB · OPT,OHT,PIO,DMJ,PHX DFF"], "0390099-000": ["REV AD · 2 OHT, GHZ09, PHX, SINF"], "0532176-000": ["REV AF · Eng-Simplified Chinese Labels"], "0587916-000": ["REV AE · TRAD Chinese safety labels", "REV AF · TRAD Chinese safety labels"], "0644504-000": ["REV AD · 2 RF-OM64 CID, PHX, S8", "REV AD · Omron V640 V4,PHX3.0,DFIM"], "0644506-000": ["REV AE · CID,Keyence BCR,SLP8,DF"], "0785872-000": ["REV AA · DF,Loadport Gasketing,SCE"], "0785873-000": ["REV AA · Monitoring Gauge Phoenix"], "0785883-000": ["REV AA · E84 OHT w/PIO,PHX,DFIMS,DMJ"], "0806765-000": ["REV AB · Warped Wafer Chuck,BBP"], "1065931-000": ["REV AA · Wafer ID,Top,Cognex,PHX D6.0"], "1075576-000": ["REV AA · Ion Shower, PHX6"], "1102948-000": ["REV AC · OHT E-Stop and Lockout"], "1139307-000": ["REV AD · WWC, R90X"], "1190363-000": ["REV AA · 2 OHT PIO DMS-HB1-Z52"]}}
+function kit53(){return [{"partNumber": "0285434-000", "name": "PANEL, BLANK, 1U", "qty": 20, "types": "RG/CQ"}, {"partNumber": "0603423-002", "name": "KIT, LABELS, SAFETY, PANAMERA", "qty": 1, "types": "All"}, {"partNumber": "0603423-004", "name": "KIT, LABELS, SAFETY, PANAMERA", "qty": 1, "types": "RG/CQ"}, {"partNumber": "0607880-002", "name": "KIT, SHIP PURGE, TESLA", "qty": 1, "types": "RG/CQ"}, {"partNumber": "0634117-000", "name": "KIT, PM CONSUMABLES, LDF LASER", "qty": 1, "types": "All"}, {"partNumber": "1014873-000", "name": "DECAL, LOGO, R900, COOL WHITE", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1014874-000", "name": "DECAL, LOGO, R905, COOL WHITE", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1014875-000", "name": "DECAL, LOGO, R905i, COOL WHITE", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1014876-000", "name": "DECAL, LOGO, D10, COOL WHITE", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1042123-000", "name": "KIT, EMI, TOOL, R90Xi", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1050459-000", "name": "KIT, RDHX, INSTALL, RG/PT", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1057405-000", "name": "KIT, VALVE, LOTO, N2, EFEM, R90Xi", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1067155-000", "name": "FRU PKGD, DOOR, REAR, HEAT EXCHANGER, UNIV", "qty": 3, "types": "RG/CQ"}, {"partNumber": "1074728-000", "name": "KIT, PRE-PACK, R90X", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1080930-000", "name": "KIT, KTIP, PRE-PACK, R90X", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1087734-001", "name": "KIT, STORAGE, LONG TERM, 39XX", "qty": 1, "types": "RG/CQ"}, {"partNumber": "1215139-000", "name": "KIT, WATER LEAKAGE COVER, CPC, REGERA", "qty": 2, "types": "RG/CQ"}, {"partNumber": "0286058-003", "name": "KIT, SHIPPING PURGE FILTER", "qty": 1, "types": "29XX"}, {"partNumber": "0319212-002", "name": "KIT, RESTRAINT, STAGE, WIN", "qty": 1, "types": "29XX"}, {"partNumber": "0058818-000", "name": "PLUG, 1/4 TUBE, FTTNG, COMPRESN, SS, CLEAN", "qty": 1, "types": "29XX"}, {"partNumber": "0807645-00", "name": "KIT, SHIP, LAMPCOOLING, PANAMERA", "qty": 1, "types": "29XX"}, {"partNumber": "0713012-000", "name": "ADAPTER, MOUNTING, POD", "qty": 1, "types": "29XX"}, {"partNumber": "0797189-000", "name": "KIT, STORAGE, LONG TERM, 29XX, 39XX", "qty": 1, "types": "29XX"}, {"partNumber": "0770248-000", "name": "KIT, SHIP, LAMPCOOLING, TARGA", "qty": 1, "types": "29XX"}, {"partNumber": "0704532-000", "name": "KIT, PKG, INNER, RETENTION, C", "qty": 1, "types": "29XX"}, {"partNumber": "0680633-000", "name": "DECAL, LOGO, 2955, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0795812-000", "name": "KIT, CONVERSION, IMC, 4 TO 3 COL, TARGA", "qty": 1, "types": "29XX"}, {"partNumber": "0302287-004", "name": "KIT, LABELS, HAZARDOUS, VQ", "qty": 1, "types": "29XX"}, {"partNumber": "0797189-001", "name": "KIT, STORAGE, LONG TERM, 29XX, 39XX", "qty": 1, "types": "29XX"}, {"partNumber": "0822704-000", "name": "REV AA \u00b7 DECAL, LOGO, C200, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "759527-000", "name": "REV AA \u00b7 DECAL, LOGO, C205, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0985912-000", "name": "REV AA \u00b7 DECAL, LOGO, C300, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0985913-000", "name": "REV AA \u00b7 DECAL, LOGO, C305, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0315388-000", "name": "REV AA \u00b7 DECAL, LOGO, 2915, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0386740-001", "name": "REV AA \u00b7 DECAL, LOGO, 2930, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0386741-001", "name": "REV AA \u00b7 DECAL, LOGO, 2935, COOL WHITE", "qty": 1, "types": "29XX"}, {"partNumber": "0983011-000", "name": "DECAL, LOGO, 2935Lite, COOL WHITE", "qty": 1, "types": "29XX"}]}
+function savedParts(k=trackerKey()){
+ const own=JSON.parse(localStorage.getItem(partStorage(k))||'[]');
+ if(FI_SITE==='B7'&&k==='shipKitTracker'){
+ const byID=new Map();
+ if(localStorage.getItem(partStorage(k)+'.edited53')!=='1')for(const x of kit53())byID.set(partID(x),x);
+ for(const x of own){const id=partID(x);byID.set(id,{...byID.get(id),...x})}
+ return [...byID.values()]
+ }
+ if(FI_SITE!=='B7'||k!=='optionsTracker')return own;
+ const seed=master52(),m=new Map();
+ if(localStorage.getItem(partStorage(k)+'.edited52')!=='1'){
+ for(const [partNumber,v] of Object.entries(seed))m.set('P:'+partNumber,{partNumber,name:v.join(' / '),qty:1})
+ }
+ for(const x of own)m.set(partID(x),x);
+ return [...m.values()].map(x=>{
+ const v=seed[String(x.partNumber).trim()];
+ return v?.length>1?{...x,variants52:[...new Set([...v,...(x.name===v.join(' / ')?[]:[x.name])])]}:x
+ })
+}
+function resolve52(rows,finish){
+ const needed=rows.filter(x=>x.variants52);
+ if(!needed.length)return finish(rows);
+ const d=document.createElement('dialog');
+ d.style.cssText='background:#090909;color:white;border:2px solid silver;border-radius:8px;padding:20px;width:min(620px,90vw)';
+ d.innerHTML='<h2>Confirm option details</h2>'+needed.map(x=>'<label style="display:block;margin:16px 0">'+esc(x.partNumber)+'<select required style="display:block;width:100%;background:white;color:black;padding:8px"><option value="">Choose revision or description</option>'+x.variants52.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>').join('')+'<button type="button">Back</button> <button type="button">Add confirmed options</button>';
+ const [back,ok]=d.querySelectorAll('button');
+ back.onclick=()=>d.close();
+ ok.onclick=()=>{const fields=[...d.querySelectorAll('select')];if(!fields.every(f=>f.reportValidity()))return;
+ const chosen=rows.map(x=>x.variants52?{...x,name:fields[needed.indexOf(x)].value}:x);
+ d.close();finish(chosen)};
+ d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+}
 function partChoices(){
  const m=new Map();
  for(const t of state.tools)for(const x of t[trackerKey()]?.rows||[]){
@@ -12190,7 +12223,7 @@ function chooseParts(){
  box.innerHTML=`<header><strong>${trackerTitle()} · ${esc(id)}</strong><button type="button" data-close>Cancel</button></header>
  <input type="search" autofocus aria-label="Search items" placeholder="Search by part number or description">
  <select aria-label="Filter catalog"><option value="match">For this tool + universal</option><option value="all">All tool types</option></select>
- <button type="button" data-pick11>Select visible master items</button>
+ <button type="button" data-pick11>Select all applicable items (visible)</button>
  <details><summary>Load a list from Excel</summary>
  <p>Copy columns in order — part number, description, optional quantity and optional tool type. A single column imports descriptions. Saved in this browser for ${FI_SITE} only. Matching entries are updated. Tool records stay unchanged.</p>
  <textarea rows="4" aria-label="Paste catalog rows" placeholder="Paste Excel rows here"></textarea>
@@ -12204,9 +12237,9 @@ function chooseParts(){
   const words=search.value.trim().toLowerCase().split(/\s+/);
   list.innerHTML=items.map((x,i)=>{
    if(el('select').value==='match'&&!matches11(t,x))return '';
-   if(!words.every(w=>(x.partNumber+' '+x.name).toLowerCase().includes(w)))return '';
+   if(!words.every(w=>(x.partNumber+' '+x.name+' '+(x.variants52||[]).join(' ')).toLowerCase().includes(w)))return '';
    const k=partID(x),on=picked.has(k),used=existing.has(k);
-   return `<div class="p158row" data-i="${i}"><input id="p158-${i}" type="checkbox" ${on||used?'checked':''} ${used?'disabled':''}><label for="p158-${i}">${esc(x.partNumber||'—')}</label><label for="p158-${i}">${esc(x.name)}</label>${used?'<small>On tool</small>':'<input type="number" aria-label="Quantity for '+esc(x.name)+'" required min="1" max="99999" value="'+esc(on?picked.get(k).qty:x.qty)+'">'}</div>`
+   return `<div class="p158row" data-i="${i}"><input id="p158-${i}" type="checkbox" ${on||used?'checked':''} ${used?'disabled':''}><label for="p158-${i}">${esc(x.partNumber||'—')}</label><label for="p158-${i}">${esc(x.name)}${kitMode()&&x.types?' · '+esc(x.types):''}${kitMode()&&['0807645-00','759527-000'].includes(x.partNumber)?' · VERIFY P/N':''}</label>${used?'<small>On tool</small>':'<input type="number" aria-label="Quantity for '+esc(x.name)+'" required min="1" max="99999" value="'+esc(on?picked.get(k).qty:x.qty)+'">'}</div>`
   }).join('')||'<p>'+(items.length?'No matches. Try a different search.':'Load a list above or add items manually on the tool. They will appear here for reuse.')+'</p>';
   count()
  }
@@ -12215,7 +12248,7 @@ function chooseParts(){
   const ids=new Set(savedParts().map(partID));
   for(const row of list.querySelectorAll('[data-i]')){
    const x=items[row.dataset.i],k=partID(x);
-   if(!existing.has(k)&&ids.has(k)&&!picked.has(k))picked.set(k,{...x})
+   if(matches11(t,x)&&!existing.has(k)&&ids.has(k)&&!picked.has(k))picked.set(k,{...x})
   }
   draw();msg.textContent=picked.size?'Review quantities before adding':'No new master items in view'
  };
@@ -12240,7 +12273,15 @@ function chooseParts(){
   const current=trackerTool();
   if(key!==partStorage()||current?.id!==id||['Shipped','Archived'].includes(toolRecordStatus(current)))return box.close();
   for(const x of picked.values())if(!Number.isInteger(x.qty)||x.qty<1||x.qty>99999)return alert('Enter a whole quantity from 1 to 99999 for '+x.name);
-  if(optCommit(d=>addPicked(d,[...picked.values()])))box.close()
+  if(kitMode()){
+   const review=[...picked.values()].filter(x=>['0807645-00','759527-000'].includes(x.partNumber)||!matches11(current,x));
+   if(review.length&&!confirm('Verify part number and tool compatibility before adding '+review.map(x=>x.partNumber).join(', ')+'. Continue?'))return;
+  }
+  resolve52([...picked.values()],rows=>{
+    const now=trackerTool();
+    if(key!==partStorage()||now?.id!==id||['Shipped','Archived'].includes(toolRecordStatus(now)))return box.close();
+    if(optCommit(d=>addPicked(d,rows)))box.close()
+   })
  };
  el('[data-close]').onclick=()=>box.close();
  box.onclose=()=>box.remove();document.body.appendChild(box);draw();box.showModal()
@@ -13579,7 +13620,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.51 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.53 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -21469,7 +21510,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.51':label+' · V15.0.51';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.53':label+' · V15.0.53';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
