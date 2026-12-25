@@ -99,9 +99,9 @@ strong{font-size:max(32px,calc(4 * var(--unit62,1vw)))}
 body{width:min(99%,calc(99 * var(--unit62,1vw)))}
 #managementShell60 nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 #managementShell60 header section>div>span{display:grid;place-items:center}
-#building>span,#other46>span,#who46:before,#others46:before{grid-area:1/1;width:calc(2.35 * var(--unit62,1vw));height:calc(2.35 * var(--unit62,1vw));border:1px solid #eee;border-radius:50%;display:grid;place-items:center;font:900 calc(.86 * var(--unit62,1vw))/1 Arial,sans-serif}
+#building>span,#other46>button,#who46:before,#others46:before{grid-area:1/1;width:calc(2.35 * var(--unit62,1vw));height:calc(2.35 * var(--unit62,1vw));border:1px solid #eee;border-radius:50%;display:grid;place-items:center;font:900 calc(.86 * var(--unit62,1vw))/1 Arial,sans-serif}
 #building>span{color:#050505;background:radial-gradient(white,#eee 55%,#888);box-shadow:0 0 .5em #fff9}
-#other46>span{color:white;background:radial-gradient(#444,#090909)}
+#other46>button{color:white;background:radial-gradient(#444,#090909)}
 #who46,#others46{position:relative;isolation:isolate}
 #who46:before,#others46:before{content:'';position:absolute;z-index:-1;background:radial-gradient(#333,#080808);width:calc(2 * var(--unit62,1vw));height:calc(2 * var(--unit62,1vw))}
 #managementShell60 header section:nth-child(2)>div>span{width:75%;height:75%}
@@ -112,7 +112,7 @@ body{width:min(99%,calc(99 * var(--unit62,1vw)))}
 #page p{margin:.65em .4em}
 @media(max-width:900px){
  #managementShell60 header section>div{height:max(34px,calc(6 * var(--unit62,1vw)))}
- #building>span,#other46>span,#who46:before,#others46:before{width:max(16px,calc(2.9 * var(--unit62,1vw)));height:max(16px,calc(2.9 * var(--unit62,1vw)));font-size:max(8px,calc(1.25 * var(--unit62,1vw)))}
+ #building>span,#other46>button,#who46:before,#others46:before{width:max(16px,calc(2.9 * var(--unit62,1vw)));height:max(16px,calc(2.9 * var(--unit62,1vw)));font-size:max(8px,calc(1.25 * var(--unit62,1vw)))}
  #managementShell60 header b{font-size:max(9px,calc(1.48 * var(--unit62,1vw)))}
 }
 @media(max-width:600px){
@@ -120,3 +120,8 @@ body{width:min(99%,calc(99 * var(--unit62,1vw)))}
  #managementShell60 header section>div{grid-template-columns:20% 60% 20%}
  #managementShell60 header h2,#managementShell60 header #link46{font-size:9px}
 }
+
+#other46{position:relative;cursor:pointer}
+#other46>button{position:relative;padding:0;min-width:0;min-height:0;overflow:visible;cursor:pointer}
+#other46>button::after{content:'';position:absolute;inset:-38%;border-radius:50%}
+#other46>button:is(:hover,:focus-visible){color:#000;background:#eee;outline:2px solid white}

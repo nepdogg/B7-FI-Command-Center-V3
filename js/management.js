@@ -7561,7 +7561,7 @@ function draw(){
  const assessment=x=>x.done?'Shipped':x.level?esc(x.title):x.fresh!=='Current'?'Verify status':!x.forecast?'Forecast needed':'On plan';
  el('tabs').innerHTML=['Management overview','Tool details','Shipping schedule','Cycle time'].map((v,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'on':'')+'">'+v+'</button>').join('');
  let h='';
- if(!total&&!upcoming.length)h='<p>No tool records for '+esc(q)+'.</p>';
+ if(!total&&!upcoming.length)h='<p>'+FI_SITE+' · No tools for '+esc(q)+'.</p>'+(FI_B5?'<p>B5 uses records saved in this browser. Open the B5 Command Center to add tools.</p>':'');
  else if(tab===3)h=cyclePage62(g,link);
  else if(tab===0){
  const {shipped,left,days,forecast}=cards58(g,total);
@@ -7636,8 +7636,30 @@ function status46(ok){
  if(!ok&&!last)el('page').innerHTML=box('Management Center · Read only',list46?'<p>Tool status is unavailable. Select Sign in &amp; reconnect to access the B7 Microsoft List.</p>':'<p>No saved tools available. Open the Command Center in this browser and check the selected dataset.</p>');
 }
 for(const k of ['building','other46']){
- const badge=document.createElement('span'),current=k==='building';
+ const current=k==='building',badge=document.createElement(current?'span':'button');
  badge.textContent=current?FI_SITE:FI_B5?'B7':'B5';badge.className=current?'active62':'other62';
+ if(!current){
+ const target=FI_B5?'B7':'B5';
+ badge.type='button';badge.title='Switch Management Center to '+target;
+ badge.setAttribute('aria-label',badge.title);
+ badge.onclick=()=>{
+ const url=new URL('management.html',location.href),p=url.searchParams;
+ p.set('building',target);
+ if(q)p.set('q',q);
+ p.set('view',views61[tab]);
+ if(tab===2&&adjacent61)p.set('next','1');
+ if(target==='B5'){
+ p.set('source','local');p.set('returnB7',source)
+ }else{
+ const back=params.get('returnB7');
+ const embedded=parent!==window&&typeof parent.readManagement51==='function';
+ if(!embedded&&location.hostname.endsWith('.github.io')){
+ url.pathname=url.pathname.replace(/management.html$/,'index.html');url.hash='preview55'
+ }else p.set('source',embedded?'operations':['test','local'].includes(back)?back:'list')
+ }
+ location.replace(url.href)
+ };
+ }
  el(k).replaceChildren(badge)
 }
 el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
@@ -7647,7 +7669,7 @@ let snapshot51,calendar56=calendarQuarter();
 async function read(manual){
  if(source==='list'&&location.hostname.endsWith('.github.io'))throw Error('Open Management Center from the Command Center for the sample preview');
  if(source==='operations'){snapshot51=await parent.readManagement51(window,manual);user={name:snapshot51.name};return snapshot51.data}
- if(source!=='list'){const key=(FI_B5?'fi:B5:':'')+'b7fi-command-center-v3'+(source==='test'?'-scenario-test-v6617':'');return JSON.parse(window.fiStorage50.decode(localStorage.getItem(key))||'null')}
+ if(source!=='list'){const key=(FI_B5?'fi:B5:':'')+'b7fi-command-center-v3'+(source==='test'?'-scenario-test-v6617':'');const raw=localStorage.getItem(key);if(!raw&&FI_B5)return {tools:[],config:{}};return JSON.parse(window.fiStorage50.decode(raw)||'null')}
  if(location.origin!==new URL(CFG.redirectUri).origin)throw Error('Start the server and open http://localhost:5500/management.html');
  if(!auth)await init();
  if(manual){
@@ -7672,7 +7694,7 @@ async function refresh(manual=false){
  if(busy||(!manual&&(pause47||Date.now()<backoff)))return;
  busy=true;el('retry').disabled=true;el('logo46').disabled=true;
  if(manual){pause47=false;el('sync').textContent=source==='list'?'Opening Microsoft sign-in in this tab…':'Refreshing…'}
- const label=source==='list'?'B7 Microsoft List':source+' · browser snapshot';
+ const label=source==='list'?'B7 Microsoft List':FI_SITE+' · '+source+' · this browser only';
  try{
  const data=await read(manual);if(!Array.isArray(data?.tools))throw Error('No saved data on this browser');
  if(calendar56!==calendarQuarter()){calendar56=calendarQuarter();if(!pin61){q=calendar56;id=''}} state={...data,quarter:calendar56,tools:data.tools.map(normalizeTool)};const qs=[...new Set([state.quarter,...Object.keys(state.config?.quarterArchives||{}),...state.tools.map(t=>t.quarter)].filter(v=>/^CY\d\dQ[1-4]$/.test(v)))].sort();
