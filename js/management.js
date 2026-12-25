@@ -6976,6 +6976,7 @@ function pushedFrom(t,q){return t.originalQuarter===q&&quarterOrdinal(toolHomeQu
 function missedAtQuarterClose(t){let q=toolHomeQuarter(t),a=state.config?.quarterArchives?.[q];if(!a)return t.toolStatus!=='Shipped';let snap=(a.tools||[]).find(x=>String(x.id)===String(t.id));return snap?fiSummaryStatus(snap)!=='Shipped':t.toolStatus!=='Shipped'}
 function isCarryoverTool(t){return !!t&&t.toolStatus!=='Archived'&&quarterOrdinal(toolHomeQuarter(t))<quarterOrdinal(state.quarter)&&missedAtQuarterClose(t)}
 function summaryTools(q=state.quarter){
+  const saved56=state.config?.quarterArchives?.[q]?.tools;if(q<calendarQuarter()&&Array.isArray(saved56))return saved56.map(normalizeTool);
   const assigned=t=>String(t.quarter||t.currentQuarter||t.originalQuarter||state.quarter).trim().toUpperCase();
   return state.tools.filter(t=>assigned(t)===q&&(toolRecordStatus(t)!=='Archived'||fiSummaryStatus(t)==='Shipped'));
 }
@@ -7379,8 +7380,9 @@ el('building').textContent=FI_SITE;el('other46').textContent=FI_B5?'B7':'B5';
 el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
 let pause47=false;
 let user,backoff=0;
-let snapshot51;
+let snapshot51,calendar56=calendarQuarter();
 async function read(manual){
+ if(source==='list'&&location.hostname.endsWith('.github.io'))throw Error('Open Management Center from the Command Center for the sample preview');
  if(source==='operations'){snapshot51=await parent.readManagement51(window,manual);user={name:snapshot51.name};return snapshot51.data}
  if(source!=='list'){const key=(FI_B5?'fi:B5:':'')+'b7fi-command-center-v3'+(source==='test'?'-scenario-test-v6617':'');return JSON.parse(window.fiStorage50.decode(localStorage.getItem(key))||'null')}
  if(location.origin!==new URL(CFG.redirectUri).origin)throw Error('Start the server and open http://localhost:5500/management.html');
@@ -7410,11 +7412,15 @@ async function refresh(manual=false){
  const label=source==='list'?'B7 Microsoft List':source+' · browser snapshot';
  try{
  const data=await read(manual);if(!Array.isArray(data?.tools))throw Error('No saved data on this browser');
- state={quarter:calendarQuarter(),...data,tools:data.tools.map(normalizeTool)};const qs=[...new Set([state.quarter,...state.tools.map(t=>t.quarter)].filter(v=>/^CY\d\dQ[1-4]$/.test(v)))].sort();
+ if(calendar56!==calendarQuarter()){calendar56=calendarQuarter();q=calendar56} state={...data,quarter:calendar56,tools:data.tools.map(normalizeTool)};const qs=[...new Set([state.quarter,...Object.keys(state.config?.quarterArchives||{}),...state.tools.map(t=>t.quarter)].filter(v=>/^CY\d\dQ[1-4]$/.test(v)))].sort();
  if(!qs.includes(q))q=qs.includes(calendarQuarter())?calendarQuarter():qs.at(-1)||calendarQuarter();
  if(document.activeElement!==el('quarter'))el('quarter').innerHTML=qs.map(v=>'<option '+(q===v?'selected':'')+'>'+v+'</option>').join('');
- el('quarter').disabled=false;draw();status46(true);ready=true;last=new Date().toLocaleString();el('sync').className=source==='list'?'good':'warn';el('sync').textContent=label+(state.tools.some(t=>/^TEST-/i.test(t.id))?' · Test records':'')+' · Last read '+last;el('retry').textContent=source==='list'?'Sign in again':'Refresh';
+ el('quarter').disabled=false;draw();if(q<calendarQuarter()&&state.config?.quarterArchives?.[q]?.tools)el('page').insertAdjacentHTML('afterbegin','<div>QUARTER CLOSE SNAPSHOT · '+esc(q)+'</div>');status46(true);ready=true;last=new Date().toLocaleString();el('sync').className=source==='list'?'good':'warn';el('sync').textContent=label+(state.tools.some(t=>/^TEST-/i.test(t.id))?' · Test records':'')+' · Last read '+last;el('retry').textContent=source==='list'?'Sign in again':'Refresh';
  if(source==='operations'){
+ if(snapshot51.preview){
+ el('link46').textContent='HOME PREVIEW · SAMPLE DATA';el('link46').className='warn';
+ el('sync').className='warn';el('sync').textContent='SAMPLE TOOLS ONLY · NO MICROSOFT LIST CONNECTION';return
+ }
  const x=snapshot51,flag=x.stale?'STALE':x.pending?'SAVES PENDING':'LIST CONNECTED';
  el('link46').textContent=flag;el('link46').className=el('sync').className=x.stale?'r3':x.pending?'warn':'good';
  el('sync').textContent='B7 · LAST LIST CHECK '+new Date(x.last).toLocaleString()+' · '+flag+' · VERIFIED VIEW';
@@ -7432,5 +7438,9 @@ async function refresh(manual=false){
  el('sync').className='r3';el('sync').textContent=label+' · '+(last?'Stale · last read '+last:'Unavailable')+' · '+String(msg).slice(0,150);el('retry').textContent=source==='list'?'Sign in & reconnect':'Retry';console.error(e)}
  finally{busy=false;el('retry').disabled=false;el('logo46').disabled=false}
 }
-el('retry').onclick=()=>refresh(true);refresh();setInterval(()=>{if(!document.hidden)refresh()},source==='operations'?3000:10000);window.addEventListener('focus',()=>refresh())
+if(source==='list'&&location.hostname.endsWith('.github.io')){
+ el('sync').textContent='HOME PREVIEW · OPEN FROM COMMAND CENTER';el('link46').textContent='HOME PREVIEW';
+ el('retry').textContent='Open preview';el('retry').onclick=el('logo46').onclick=()=>location.replace('index.html?building=B7#preview55');return;
+ }
+ el('retry').onclick=()=>refresh(true);refresh();setInterval(()=>{if(!document.hidden)refresh()},source==='operations'?3000:10000);window.addEventListener('focus',()=>refresh())
 })();

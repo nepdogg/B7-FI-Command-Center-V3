@@ -7114,7 +7114,7 @@ record('APP_START')
 
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.53', BUILD='20261214-V15.0.53-SILVER';
+const VERSION='15.0.56', BUILD='20261214-V15.0.56-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -7707,7 +7707,63 @@ function applyRules(t){
 }
 function allRules(){state.tools.forEach(applyRules)}
 function calendarQuarter(d=new Date()){let y=String(d.getFullYear()).slice(-2),q=Math.floor(d.getMonth()/3)+1;return `CY${y}Q${q}`}
-function syncQuarterLifecycle(){let cq=calendarQuarter();if(state.quarter!==cq){state.quarter=cq;state.config=state.config||{};state.config.toolViewQuarter=cq;state.config.summaryViewQuarter=cq;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}}
+const views56=Object.create(null);
+function syncQuarterLifecycle(){
+ const cq=calendarQuarter();
+ if(views56.calendar!==cq){
+  for(const k in views56)delete views56[k];
+  views56.calendar=cq;
+  state.config=state.config||{};
+  state.config.summaryViewQuarter=cq;state.config.toolViewQuarter=cq;
+ }
+ state.quarter=cq
+}
+function viewKey56(){
+ if(route.center==='operations')return ['live','tools','hybrid'].includes(route.sub)?'fleet':route.sub;
+ return route.center
+}
+function selection56(key=viewKey56()){return views56[key]||'ACTIVE'}
+function roster56(key=viewKey56()){
+ const value=selection56(key);
+ if(value==='ALL')return nonArchivedTools();
+ if(value!=='ACTIVE')return nonArchivedTools().filter(t=>toolHomeQuarter(t)===value);
+ return operationalFleetTools().filter(t=>toolHomeQuarter(t)===state.quarter||fiSummaryStatus(t)!=='Shipped')
+}
+function activeLabel56(){
+ const set=new Set(roster56().map(toolHomeQuarter));
+ const later=[...set].filter(q=>quarterOrdinal(q)>quarterOrdinal(state.quarter)).sort();
+ const old=[...set].some(q=>quarterOrdinal(q)<quarterOrdinal(state.quarter));
+ return [state.quarter,...later,...(old?['CARRYOVER']:[])].join(' + ')
+}
+function header56(quarter){
+ quarter.style.removeProperty('font-size');quarter.title='';const key=viewKey56(),summary=key==='summary',archive=key==='archive';
+ const valid=route.center==='operations'?['live','tools','summary','daily','archive'].includes(route.sub):['archive','cycle','shipping','options','shipkit','status'].includes(route.center);
+ quarter.textContent=state.quarter;
+ if(!valid||route.center==='status'&&route.sub==='history'||(['options','shipkit'].includes(key)&&route.toolId))return;
+ const qs=archive?[...new Set([...Object.keys(state.config?.quarterArchives||{}),...state.tools.filter(t=>t.toolStatus==='Archived').map(toolHomeQuarter)])].sort():summary?summaryQuarters():activeQuarters();
+ const pick=document.createElement('select');pick.id='quarter55';pick.setAttribute('aria-label','View quarter');
+ if(!archive&&!summary)pick.add(new Option('ACTIVE QUARTERS','ACTIVE'));
+ if(!summary)pick.add(new Option(archive?'ALL ARCHIVES':'ALL QUARTERS','ALL'));
+ for(const q of qs)pick.add(new Option(q+(archive?'':q===state.quarter?' · CURRENT':quarterOrdinal(q)===quarterOrdinal(state.quarter)+1?' · NEXT':summary&&state.config?.quarterArchives?.[q]?' · CLOSE SNAPSHOT':''),q));
+ const selected=summary?summaryViewQuarter():archive?views56.archive||'ALL':selection56();
+ pick.value=selected;
+ if(pick.selectedIndex<0){delete views56[key];pick.selectedIndex=0}
+ const text=pick.value==='ACTIVE'?activeLabel56():pick.value==='ALL'?archive?'ALL ARCHIVES':'ALL QUARTERS':pick.value;
+ quarter.textContent=text;quarter.title=pick.selectedOptions[0]?.text||text;
+ quarter.style.setProperty('position','relative','important');
+ quarter.style.removeProperty('font-size');
+ if(text.length>20)quarter.style.setProperty('font-size','min(1vw,2vh)','important');
+ pick.style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;z-index:5!important;pointer-events:auto!important;color:black!important;background:white!important';
+ const arrow=document.createElement('span');arrow.textContent='▾';arrow.setAttribute('aria-hidden','true');arrow.style.cssText='position:absolute;right:2%;font-size:.8em;pointer-events:none';
+ quarter.append(arrow,pick);
+ pick.onfocus=()=>quarter.style.outline='2px solid #00aee5';pick.onblur=()=>quarter.style.outline='';
+ pick.onchange=()=>{
+  if(dirty||mode!=='view'||window.B7HasUnsavedChanges?.()){pick.value=selected;alert('Finish editing before switching quarters.');return}
+  if(summary){state.config.summaryViewQuarter=pick.value;views56.summaryPick=pick.value;}
+  else views56[key]=pick.value;
+  liveIndex=0;render()
+ }
+}
 function activeTools(q=state.quarter){return state.tools.filter(t=>t.toolStatus!=='Archived'&&(t.quarter||state.quarter)===q)}
 function quarterOrdinal(q){let m=String(q||'').match(/^CY(\d{2})Q([1-4])$/i);return m?((2000+Number(m[1]))*4+Number(m[2])):-1}
 // The baseline measures schedule changes. A missed shipment belongs to the commitment at close.
@@ -7724,9 +7780,10 @@ function missedAtQuarterClose(t){let q=toolHomeQuarter(t),a=state.config?.quarte
 function isCarryoverTool(t){return !!t&&t.toolStatus!=='Archived'&&quarterOrdinal(toolHomeQuarter(t))<quarterOrdinal(state.quarter)&&missedAtQuarterClose(t)}
 function carryoverTools(){return state.tools.filter(isCarryoverTool)}
 function operationalFleetTools(){let ids=new Set(),out=[];for(const t of state.tools){if(t.toolStatus==='Archived')continue;let active=(t.quarter||state.quarter)===state.quarter;if(active||activeAcrossQuarters(t)||isCarryoverTool(t)){if(!ids.has(String(t.id))){ids.add(String(t.id));out.push(t)}}}return out}
-function summaryQuarters(){let qs=[...new Set([...nonArchivedTools().map(t=>t.quarter||t.originalQuarter||state.quarter),state.quarter].filter(Boolean))].sort();return qs.length?qs:[state.quarter]}
-function summaryViewQuarter(){let qs=summaryQuarters(),q=state.config?.summaryViewQuarter;return q&&qs.includes(q)?q:(qs.includes(state.quarter)?state.quarter:(qs[0]||state.quarter))}
+function summaryQuarters(){let qs=[...new Set([...Object.keys(state.config?.quarterArchives||{}),...nonArchivedTools().map(t=>t.quarter||t.originalQuarter||state.quarter),state.quarter].filter(Boolean))].sort();return qs.length?qs:[state.quarter]}
+function summaryViewQuarter(){let qs=summaryQuarters(),q=views56.summaryPick||state.config?.summaryViewQuarter;return q&&qs.includes(q)?q:(qs.includes(state.quarter)?state.quarter:(qs[0]||state.quarter))}
 function summaryTools(q=summaryViewQuarter()){
+  const frozen56=state.config?.quarterArchives?.[q]?.tools;if(q<state.quarter&&Array.isArray(frozen56))return frozen56.map(t=>clone(t));
   const assigned=t=>String(t.quarter||t.currentQuarter||t.originalQuarter||state.quarter).trim().toUpperCase();
   return state.tools.filter(t=>assigned(t)===q&&(toolRecordStatus(t)!=='Archived'||fiSummaryStatus(t)==='Shipped'));
 }
@@ -7739,8 +7796,8 @@ function morningSortTools(list){return [...list].sort((a,b)=>{let g=morningSortG
 function nonArchivedTools(){return state.tools.filter(t=>t.toolStatus!=='Archived')}
 function activeQuarters(){let q=[...new Set(nonArchivedTools().map(t=>t.quarter||state.quarter).filter(Boolean))];if(!q.includes(state.quarter))q.push(state.quarter);return q.sort()}
 function lifecycleQuarters(){return [...new Set([...nonArchivedTools().map(t=>t.quarter||t.originalQuarter||state.quarter),...Object.keys(state.config?.quarterArchives||{}),state.quarter].filter(Boolean))].sort()}
-function centerQuarter(center){let qs=lifecycleQuarters(),key=center==='shipping'?'shippingViewQuarter':'cycleViewQuarter',saved=state.config[key];if(saved&&qs.includes(saved))return saved;if(qs.includes(state.quarter))return state.quarter;return qs[0]||state.quarter}
-function quarterLifecycleTools(center){let q=centerQuarter(center),base=q===state.quarter?operationalFleetTools():nonArchivedTools().filter(t=>(t.quarter||t.originalQuarter||state.quarter)===q);return morningSortTools(base.filter(t=>t.toolStatus==='Shipped'||['FI','Engineering','Powered Down','Packing'].includes(t.toolStatus)||t.fiHandoffDate))}
+function centerQuarter(center){if(['shipping','cycle'].includes(center))return /^CY/.test(selection56(center))?selection56(center):state.quarter;let qs=lifecycleQuarters(),key=center==='shipping'?'shippingViewQuarter':'cycleViewQuarter',saved=state.config[key];if(saved&&qs.includes(saved))return saved;if(qs.includes(state.quarter))return state.quarter;return qs[0]||state.quarter}
+function quarterLifecycleTools(center){let base=roster56(center);return morningSortTools(base.filter(t=>t.toolStatus==='Shipped'||['FI','Engineering','Powered Down','Packing'].includes(t.toolStatus)||t.fiHandoffDate))}
 function toolViewQuarter(){return state.config?.toolViewQuarter||state.quarter}
 function toolsForQuarter(q=toolViewQuarter()){return nonArchivedTools().filter(t=>(t.quarter||state.quarter)===q)}
 function checklistIndex(t,code){return routeFor(t).findIndex(x=>x[0]===code)}
@@ -7990,15 +8047,7 @@ function saveDirectIdentity(id,key){
   state.tools[i]=normalizeTool(t);if(!saveState(`${String(key).toUpperCase()} UPDATED · ${t.id}`))return;focusSavedLiveTool(t.id);closeModal();render();if(presentationActive)requestAnimationFrame(()=>requestAnimationFrame(fitPresentation))
 }
 function carouselTools(forClock=false){
-  if(document.body.classList.contains('presentation-mode') && route.center==='operations' && (route.sub==='live'||(forClock===true&&route.sub==='summary'))) {
-    const q=toolViewQuarter();
-    if(q!=='ALL'&&q!==state.quarter) return summaryTools(q).slice().sort(morningCompare);
-  }
-  // Carousel visibility is broader than workload eligibility. Every non-archived tool stays visible
-  // across quarter changes. Order: active FI/WIP by priority, then not-yet-FI, then shipped.
-  // Preserve the full rotation and keep operational records first if a UTID is repeated.
-  const fleet=operationalFleetTools(),seen=new Set(fleet.map(t=>String(t.id)));
-  let a=fleet.concat(nonArchivedTools().filter(t=>!seen.has(String(t.id)))),ranks=(state.config?.priorityBadgeSource||'lead')==='commandCenter'?commandCenterPriorityRanks():leadPriorityRanks();
+  const a=roster56('fleet'),ranks=(state.config?.priorityBadgeSource||'lead')==='commandCenter'?commandCenterPriorityRanks():leadPriorityRanks();
   let group=t=>t.toolStatus==='Shipped'?2:((['FI','Engineering','Powered Down','Packing'].includes(t.toolStatus))?0:1);
   return [...a].sort((x,y)=>{
     let gx=group(x),gy=group(y);if(gx!==gy)return gx-gy;
@@ -8077,8 +8126,8 @@ function shippingLabel(t){if(t.toolStatus==='Shipped')return{label:'SHIPPED',css
 function toolTone(t,pf){if(t.toolStatus==='Shipped')return 'shipped';if(t.toolStatus==='Packing')return 'packing';if(t.toolStatus==='Powered Down')return 'infi';if(['OPI','OI'].includes(t.toolStatus))return 'waiting';if(t.ncs.some(n=>String(n.state||n.status||'').toLowerCase()==='escalated'&&n.blocking))return 'critical';if(pf==='BEHIND')return 'behind';if(pf==='AHEAD')return 'ahead';return 'infi'}
 function cardProgress(name,p,color,step){return `<div class="card-progress"><label><span>${name}</span></label><div class="track labeled-track"><div class="fill ${color}" style="width:${p}%"></div><span>${p}% COMPLETE</span></div><small class="card-step">${esc(step)}</small></div>`}
 function quarterChoices(){let m=String(state.quarter).match(/^CY(\d{2})Q([1-4])$/);if(!m)return[state.quarter];let y=Number(m[1]),q=Number(m[2]),arr=[];for(let d=-2;d<=2;d++){let nq=q+d,ny=y;while(nq<1){nq+=4;ny--}while(nq>4){nq-=4;ny++}arr.push(`CY${String(ny).padStart(2,'0')}Q${nq}`)}return[...new Set(arr)]}
-function dailyOrderedTools(){return morningSortTools(workloadTools())}
-function updateCommandCenterTools(){return morningSortTools(workInProgressTools())}
+function dailyOrderedTools(){return morningSortTools(roster56('status').filter(t=>t.toolStatus!=='Shipped'&&(['FI','Engineering','Powered Down','Packing'].includes(t.toolStatus)||!!t.fiHandoffDate)))}
+function updateCommandCenterTools(){return morningSortTools(roster56('daily').filter(t=>t.toolStatus!=='Shipped'))}
 function escAge(n){if(n.state!=='Escalated')return'';const days=ncActiveDays(n,n.escalatedOn||n.opened);return days?`DAY ${days}`:''}
 function displayNcId(id){let m=String(id||'').match(/(\d+)/);return m?`NC #${m[1]}`:'NC #—'}
 function shipToggle(t,k,label){let on=!!(t.shipping?.completed||{})[k],enabled=t.toolStatus==='Packing';return `<button type="button" class="ship-toggle ${on?'done':''}" data-daily-ship="${esc(k)}" data-tool-id="${esc(t.id)}" ${enabled?'':'disabled'}>${label} ${on?'✓':'○'}</button>`}
@@ -8142,7 +8191,7 @@ function cc42SetPageTitle(centerName){
     live: 'LIVE OPERATIONS', summary: 'QUARTER SUMMARY', tools: 'ALL TOOLS',
     hybrid: 'HYBRID PRESENTATION', daily: 'UPDATE COMMAND CENTER', archive: 'TOOL ARCHIVE',
   };
-  if (quarter) quarter.textContent = state.quarter;
+  if(quarter)header56(quarter);
   if (!page) return;
   const sub = route.sub || 'live';
   let title = route.center === 'operations' ? operationsPages[sub] : SUB[route.center]?.find(([key]) => key === sub)?.[1];
@@ -8162,7 +8211,7 @@ function setTheme(){document.body.toggleAttribute('data-visual-tool-editor',isSi
 function toolTypeName(tool){return String(tool.codename||tool.family||'').trim()||'Unknown'}
 function toolTypeAnchor(name){return 'tool-family-'+encodeURIComponent(name.toLowerCase()).replace(/%/g,'_')}
 function toolTypeFamiliesForCurrentView(){
-  let q=toolViewQuarter(),visible=q==='ALL'?nonArchivedTools():toolsForQuarter(q);
+  let q=selection56('fleet'),visible=roster56('fleet');
   return [...new Set(visible.map(t=>toolTypeName(t).toUpperCase()))].sort((a,b)=>a.localeCompare(b));
 }
 function toolTypeMenu(){
@@ -8180,17 +8229,15 @@ function nav(){
   let html='';
   if(route.center==='activity'){html='<button data-b138-center="operations">LIVE OPERATIONS</button><button data-b138-center="management">MANAGEMENT CENTER</button>'}else if(route.center==='operations'){
     html+=`<button class="${route.sub==='live'?'active':''}" data-sub="live">LIVE OPERATIONS</button>`;
-    if(route.sub!=='summary')html+='<button type="button" data-sub="summary">QUARTER SUMMARY</button>';
-    if(route.sub==='summary')html+=summaryQuarters().map(q=>`<button class="quarter-nav ${route.sub==='summary'&&summaryViewQuarter()===q?'active':''} ${q===state.quarter?'current-quarter':''}" data-summary-quarter="${esc(q)}">${esc(q)} SUMMARY${q===state.quarter?' · ACTIVE':''}</button>`).join('');
-    if(route.sub==="summary"||route.sub==="tools"||route.sub==="tool")html+=activeQuarters().map(q=>`<button class="quarter-nav ${(route.sub==='tools'||route.sub==='tool')&&toolViewQuarter()===q?'active':''} ${q===state.quarter?'current-quarter':''}" data-tool-quarter="${esc(q)}">${esc(q)} TOOLS${q===state.quarter?' · ACTIVE':''}</button>`).join('');
+    html+='<button class="'+(route.sub==='summary'?'active':'')+'" data-sub="summary">QUARTER SUMMARY</button>';
+    html+='<button class="'+(route.sub==='tools'?'active':'')+'" data-sub="tools">ALL TOOLS</button>';
   }else if(route.center==='shipping'||route.center==='cycle'){
-    let qs=lifecycleQuarters(),selected=centerQuarter(route.center),label=route.center==='shipping'?'SHIPPING':'CYCLE TIME';
-    html=qs.map(q=>`<button class="quarter-nav ${selected===q?'active':''} ${q===state.quarter?'current-quarter':''}" data-center-quarter="${esc(route.center)}" data-quarter="${esc(q)}">${esc(q)} ${label}${q===state.quarter?' · ACTIVE':''}</button>`).join('');
+    html='<button data-center="operations">LIVE OPERATIONS</button><button data-center="operations" data-sub="summary" id="summary56">QUARTER SUMMARY</button>';
   }else{
     let ss=SUB[route.center]||[];
     html=ss.map(x=>`<button class="${route.sub===x[0]?'active':''}" data-sub="${x[0]}">${x[1]}</button>`).join('');
   }
-  document.querySelector('#subnav').innerHTML=html;
+  document.querySelector('#subnav').innerHTML=html;const q56=document.getElementById('summary56');if(q56)q56.onclick=e=>{e.stopPropagation();go('operations','summary')};
   // Other pages use a tab count matching their actual navigation items.
   // Deliberately do not modify the working Live Operations navigation.
   if(!(route.center==='operations'&&route.sub==='live')){
@@ -8962,7 +9009,7 @@ function modelOptions(t,sel){let arr=catalogModelsForType(t.codename);if(!arr.le
 function quarterBounds(q){let m=String(q||'').match(/^CY(\d{2})Q([1-4])$/i);if(!m)return null;let y=2000+Number(m[1]),qn=Number(m[2]),sm=(qn-1)*3;return{start:new Date(y,sm,1,12),end:new Date(y,sm+3,0,12)}}
 function quarterTimeProgress(q=state.quarter){let b=quarterBounds(q);if(!b)return{pct:0,remainingPct:0,remaining:0,elapsed:0,total:0,text:'QUARTER DATES NOT SET',tone:'normal',ended:false,finalDay:false,notStarted:false};let now=dateOnly(today()),total=Math.max(1,Math.round((b.end-b.start)/86400000)+1),notStarted=now<b.start,ended=now>b.end,finalDay=+now===+b.end,elapsed=notStarted?0:(ended?total:Math.min(total,Math.max(0,Math.round((now-b.start)/86400000)+1))),remaining=notStarted?total:(ended?0:Math.max(0,Math.round((b.end-now)/86400000))),pct=ended?100:(notStarted?0:Math.max(0,Math.min(100,Math.round(elapsed/total*100)))),remainingPct=ended?0:(notStarted?100:Math.max(0,Math.min(100,100-pct))),text=ended?'QUARTER ENDED':notStarted?'QUARTER NOT STARTED':finalDay?'LAST DAY OF THE QUARTER':`${remaining} DAY${remaining===1?'':'S'} REMAINING`,cfg=state.config?.brain||{},tone=ended?'complete':finalDay?'critical':remaining<=Number(cfg.criticalDays||2)?'critical':remaining<=Number(cfg.urgentDays||5)?'urgent':remaining<=Number(cfg.attentionDays||10)?'attention':remaining<=Number(cfg.awarenessDays||15)?'awareness':'normal';return{pct,remainingPct,remaining,elapsed,total,text,tone,ended,finalDay,notStarted}}
 function quarterArchiveSnapshot(q){let tools=summaryTools(q).map(t=>clone(t)),qt=quarterTimeProgress(q),sh=tools.filter(t=>fiSummaryStatus(t)==='Shipped').length;let missed=tools.filter(t=>fiSummaryStatus(t)!=='Shipped').map(t=>String(t.id));return{quarter:q,createdAt:nowISO(),quarterEnded:true,total:tools.length,shipped:sh,left:Math.max(0,tools.length-sh),missedUtids:missed,result:tools.length&&sh===tools.length?'ALL TOOLS SHIPPED':`${missed.length} TOOL${missed.length===1?'':'S'} DID NOT SHIP`,tools}}
-function ensureQuarterArchives(){state.config=state.config||{};state.config.quarterArchives=state.config.quarterArchives||{};let changed=false;let qs=[...new Set(state.tools.flatMap(t=>[t.quarter,t.originalQuarter]).filter(Boolean))];qs.forEach(q=>{let b=quarterBounds(q);if(!b)return;let archiveDay=new Date(b.end);archiveDay.setDate(archiveDay.getDate()+1);if(dateOnly(today())>=dateOnly(archiveDay)&&!state.config.quarterArchives[q]){state.config.quarterArchives[q]=quarterArchiveSnapshot(q);changed=true}});if(changed){let storageKey=state.environment==='PRODUCTION'?PROD_KEY:KEY;localStorage.setItem(storageKey,JSON.stringify(state));if(window.B7Shared?.activity)window.B7Shared.activity('QUARTER CLOSE SNAPSHOT CREATED','ok')}}
+function ensureQuarterArchives(){state.config=state.config||{};state.config.quarterArchives=state.config.quarterArchives||{};let changed=false;let qs=[...new Set(state.tools.flatMap(t=>[t.quarter,t.originalQuarter]).filter(Boolean))];qs.forEach(q=>{let b=quarterBounds(q);if(!b)return;let archiveDay=new Date(b.end);archiveDay.setDate(archiveDay.getDate()+1);if(dateOnly(today())>=dateOnly(archiveDay)&&!state.config.quarterArchives[q]){state.config.quarterArchives[q]=quarterArchiveSnapshot(q);changed=true}});if(changed){let storageKey=state.environment==='PRODUCTION'?PROD_KEY:KEY;try{localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){window.B7Log?.('ARCHIVE_SAVE_FAILED',{result:e.message});return}if(window.B7Shared?.activity)window.B7Shared.activity('QUARTER CLOSE SNAPSHOT CREATED','ok')}}
 function quarterArchiveCard(a){let uncertain=(a.tools||[]).some(t=>t.toolStatus==='Archived'&&!t.quarterCloseStatus&&!t.preArchiveStatus&&!t.finalStatus);let fam={};(a.tools||[]).forEach(t=>{let f=t.codename||'UNKNOWN';fam[f]=fam[f]||{total:0,shipped:0,left:0};fam[f].total++;if(fiSummaryStatus(t)==='Shipped')fam[f].shipped++;else fam[f].left++});return `<section class="panel quarter-archive-card"><h2>${esc(a.quarter)} QUARTER CLOSE SUMMARY</h2>${uncertain?`<div class="b752-archive-warning">HISTORICAL DATA NEEDS VERIFICATION: Archived tool records do not retain a confirmed pre-archive shipping status. The shipped totals below may be incorrect. Restore from a verified quarter-close backup; no records were changed.</div>`:''}<div class="quarter-archive-head"><div><b class="quarter-archive-result ${a.left===0?'complete':'incomplete'}">${a.left===0?'MISSION COMPLETE — ALL TOOLS SHIPPED':`QUARTER ENDED — ${a.left} TOOL${a.left===1?'':'S'} DID NOT SHIP${a.missedUtids?.length?' · '+a.missedUtids.join(' · '):''}`}</b></div><div><strong>${a.shipped} / ${a.total}</strong><small>TOOLS SHIPPED</small></div></div><div class="quarter-archive-families">${Object.entries(fam).sort().map(([f,x])=>`<div><b>${esc(f).toUpperCase()}</b><span>${x.shipped} OF ${x.total} SHIPPED</span></div>`).join('')}</div><div class="quarter-archive-actions"><button class="btn" data-quarter-archive="${esc(a.quarter)}">OPEN FINAL TOOL LIST</button><small>AUTOMATIC SNAPSHOT · ${esc(fmtDate(String(a.createdAt||'').slice(0,10)))}</small></div></section>`}
 function fiSummaryStatus(t){
   const status=toolRecordStatus(t);
@@ -9059,7 +9106,7 @@ function presentationQuarterPanel(){
     <nav class="presentation-inline-nav presentation-tool-nav" aria-label="Presentation tool controls">
       <button class="presentation-nav-cell" data-carousel="prev" type="button" ${n?'':'disabled'}>◀ PREVIOUS TOOL</button>
       <span class="presentation-nav-cell presentation-nav-count">${n?liveIndex+1:0} / ${n}</span>
-      <button class="presentation-nav-cell presentation-tool-playpause" data-carousel="${livePaused?'play':'pause'}" type="button" ${n?'':'disabled'}><span>${esc(state.quarter)} TOOLS ${livePaused?'PLAY':'PAUSE'}</span></button>
+      <button class="presentation-nav-cell presentation-tool-playpause" data-carousel="${livePaused?'play':'pause'}" type="button" ${n?'':'disabled'}><span>${esc(selection56('fleet'))} TOOLS ${livePaused?'PLAY':'PAUSE'}</span></button>
       <button class="presentation-nav-cell" data-carousel="next" type="button" ${n?'':'disabled'}>NEXT TOOL ▶</button>
       <button class="presentation-nav-cell b1217-hybrid-button" data-presentation-view="hybrid" type="button">HYBRID MODE</button><button class="presentation-nav-cell" type="button" data-presentation-exit="1">EXIT PRESENTATION</button>
     </nav>
@@ -9070,7 +9117,7 @@ function toolPresentationNav(){
   return `<nav class="presentation-inline-nav presentation-tool-nav presentation-mode-switchbar" aria-label="Tool presentation controls">
     <button class="presentation-nav-cell" data-carousel="prev" type="button" ${n?'':'disabled'}>◀ PREVIOUS TOOL</button>
     <span class="presentation-nav-cell presentation-nav-count">${n?liveIndex+1:0} / ${n}</span>
-    <button class="presentation-nav-cell presentation-tool-playpause" data-carousel="${livePaused?'play':'pause'}" type="button" ${n?'':'disabled'}><span>${esc(state.quarter)} TOOLS ${livePaused?'PLAY':'PAUSE'}</span></button>
+    <button class="presentation-nav-cell presentation-tool-playpause" data-carousel="${livePaused?'play':'pause'}" type="button" ${n?'':'disabled'}><span>${esc(selection56('fleet'))} TOOLS ${livePaused?'PLAY':'PAUSE'}</span></button>
     <button class="presentation-nav-cell" data-carousel="next" type="button" ${n?'':'disabled'}>NEXT TOOL ▶</button>
     <button class="presentation-nav-cell presentation-switch-view" data-presentation-view="summary" type="button">${esc(state.quarter)} SUMMARY</button>
     <button class="presentation-nav-cell b1217-hybrid-button" data-presentation-view="hybrid" type="button">HYBRID MODE</button><button class="presentation-nav-cell" type="button" data-presentation-exit="1">EXIT PRESENTATION</button>
@@ -9112,7 +9159,7 @@ function quarterSummaryView(presentation=false,q=summaryViewQuarter()){
   return `<div class="quarter-summary-presentation quarter-summary-master cc84-quarter-summary cc84-presentation-overview" style="${vars}">
     ${core}
     <nav class="presentation-inline-nav quarter-summary-switchbar" aria-label="Quarter summary presentation controls">
-      ${lifecycleQuarters().map(sq=>`<button class="presentation-nav-cell" data-presentation-tool-quarter="${esc(sq)}" type="button">${esc(sq)} TOOLS</button><button class="presentation-nav-cell presentation-quarter-link ${sq===q?'active':''}" data-summary-quarter="${esc(sq)}" type="button">${esc(sq)} SUMMARY</button>`).join('')}
+      <button class="presentation-nav-cell" data-presentation-tool-quarter="ACTIVE" type="button">ACTIVE TOOLS</button>${lifecycleQuarters().map(sq=>`<button class="presentation-nav-cell" data-presentation-tool-quarter="${esc(sq)}" type="button">${esc(sq)} TOOLS</button><button class="presentation-nav-cell presentation-quarter-link ${sq===q?'active':''}" data-summary-quarter="${esc(sq)}" type="button">${esc(sq)} SUMMARY</button>`).join('')}
       <button class="presentation-nav-cell b1217-hybrid-button" data-presentation-view="hybrid" type="button">HYBRID MODE</button><button class="presentation-nav-cell" type="button" data-presentation-exit="1">EXIT PRESENTATION</button>
     </nav>
   </div>`;
@@ -9582,7 +9629,7 @@ function canonicalToolBadges(t,showWorkflowIndicators=true,live=false){
 }
 function toolCard(t){return liveToolCard(t)}
 function toolsDashboard(){
-  const q=toolViewQuarter(),visible=q==='ALL'?nonArchivedTools():toolsForQuarter(q);
+  const q=selection56('fleet'),visible=roster56('fleet');
   const rank=commandCenterPriorityRanks();
   const phases=[['Waiting','NOT IN FI'],['In FI','IN FI'],['Packing','PACKING'],['Shipped','SHIPPED']];
   const totals=new Map(phases.map(([phase])=>[phase,0]));
@@ -9781,13 +9828,7 @@ function priorityView(kind,heading=true){
 }
 function priorityEdit(kind){if(!priorityDraftBackup)priorityDraftBackup=clone({tools:state.tools,priorities:state.priorities,priorityMeta:state.priorityMeta});let list=syncPriorityList(kind),current=new Map(list.map(p=>[p.tool,p])),toolMap=new Map(priorityEligibleTools().map(t=>[String(t.id),t])),ccRanks=commandCenterPriorityRanks(),source=state.config?.priorityBadgeSource||'lead',ordered=[...list].sort((a,b)=>source==='commandCenter'?((ccRanks.get(String(a.tool))||9999)-(ccRanks.get(String(b.tool))||9999)||Number(a.priority||9999)-Number(b.priority||9999)):((Number(a.priority)||9999)-(Number(b.priority)||9999)||morningCompare(toolMap.get(String(a.tool))||{},toolMap.get(String(b.tool))||{}))).map(p=>toolMap.get(String(p.tool))).filter(Boolean),meta=state.priorityMeta[kind]||{};let weekend=kind==='weekend'?`<div class="weekend-leadership"><label>WEEKEND MANAGER<select id="weekendManager"><option value="">SELECT MANAGER</option>${['Saidomar Temor','Miguel Lopez'].map(n=>option(n,n,meta.manager||'')).join('')}</select></label><label>WEEKEND FI LEAD<select id="weekendLead"><option value="">SELECT FI LEAD</option>${['Kenny Esan','Benson Tam','Tony Ferrer'].map(n=>option(n,n,meta.lead||'')).join('')}</select></label></div><div class="volunteer-editor">${volunteerTable('Saturday',meta.saturday||[])}${volunteerTable('Sunday',meta.sunday||[])}</div>`:'';return `<section class="panel priority-frame">${prioritySourceControl()}<div class="priority-datebar"><label>${kind==='weekend'?'Weekend Date':'Week Date'}<input id="priorityAnchor" type="date" value="${esc(meta.anchor||today())}"></label><b id="priorityRangeTitle">${esc(priorityTitle(kind))}</b></div>${weekend}<datalist id="priorityDriverRoster">${driverChoices().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist><div class="priority-edit-wrap"><table class="data-table priority-edit priority-edit-full"><thead><tr><th>UTID / Tool</th><th>Priority</th><th>Model</th><th>Sales Order</th><th>Customer</th><th>MFG Ship Date</th><th>Cleanroom</th><th>Tool Assignment</th><th>Notes</th></tr></thead><tbody>${ordered.map(t=>{let p=current.get(t.id)||{};return `<tr data-priority="${esc(t.id)}"><td><b>${esc(t.id)}</b><small>${esc(String(t.codename||'').toUpperCase())}</small></td><td><select data-pf="priority" class="priority-rank-select">${Array.from({length:ordered.length},(_,i)=>`<option value="${i+1}" ${(Number(p.priority)||0)===i+1?'selected':''}>#${i+1}</option>`).join('')}</select></td><td><input data-pf="model" value="${esc(t.model||'')}" readonly></td><td><input data-pf="salesOrder" value="${esc(t.salesOrder||'')}"></td><td><input data-pf="customer" value="${esc(t.customer||'')}"></td><td><input data-pf="shipDate" type="date" value="${esc(t.shipDate||'')}"></td><td><input data-pf="cleanroom" value="${esc(t.cleanroom||'')}"></td><td><input data-pf="assignment" list="priorityDriverRoster" value="${esc(p.assignment||t.driver||'')}" title="Select a driver or enter multiple names separated by /"></td><td><textarea data-pf="notes" rows="3" placeholder="Enter multiple lines of notes...">${esc(p.notes||'')}</textarea></td></tr>`}).join('')}</tbody></table></div></section>`}
 function packingMilestoneSummary(t){let c=t.shipping?.completed||{},force=t.toolStatus==='Shipped',short={subsystems:'SUBS',accessories:'ACC',cables:'CABLES',mat:'MST',is:'IS'};return shippingKeys(t).map(([k])=>{let done=force||!!c[k];return `<span class="milestone-pill ${done?'done':''}">${done?'✓':'○'} ${short[k]||k.toUpperCase()}</span>`}).join('')}
-function shippingCenterTools(){
-  const q=centerQuarter('shipping'),tools=summaryTools(q);
-  if(q!==state.quarter)return tools;
-  const byId=new Map(tools.map(t=>[t.id,t]));
-  for(const t of operationalFleetTools())if(!byId.has(t.id))byId.set(t.id,t);
-  return morningSortTools([...byId.values()]);
-}
+function shippingCenterTools(){return morningSortTools(roster56('shipping'))}
 function shippingView(operationsMode=false){
   let a=operationsMode?dailyOrderedTools():shippingCenterTools(),waiting=a.filter(t=>['Waiting','In FI'].includes(fiSummaryStatus(t))),packing=a.filter(t=>fiSummaryStatus(t)==='Packing'),shipped=a.filter(t=>fiSummaryStatus(t)==='Shipped');
   const flow=operationsMode?'':`<div class="v10-shipping-flow">${[['BEFORE PACKING',waiting],['PACKING',packing],['SHIPPED',shipped]].map(([label,tools],index)=>`${index?'<i aria-hidden="true">→</i>':''}<section><header>${label} <b>${tools.length}</b></header><div class="shipping-tool-fleet">${tools.map(t=>toolPhotoIcon(t,shipCountdown(t).big)).join('')||'<p>None</p>'}</div></section>`).join('')}</div>`;
@@ -9824,9 +9865,9 @@ function referenceView(){let fav=state.references.filter(r=>r.favorite),recent=s
 function refRow(r){return `<div class="ref-row clickrow" data-search-ref="${esc(r.id)}"><b>${r.favorite?'★ ':''}${esc(r.title)}</b><span>${esc(r.tags||'')} ${r.updated?`· Updated ${fmtDate(r.updated)}`:''}</span></div>`}
 function archiveView(){
   let showQuarters=route.center!=='archive'||route.sub==='quarters',showTools=route.center!=='archive'||route.sub==='tools';
-  let a=state.tools.filter(t=>t.toolStatus==='Archived'),groups={};
+  let a=state.tools.filter(t=>t.toolStatus==='Archived'&&['ALL',toolHomeQuarter(t)].includes(views56.archive||'ALL')),groups={};
   a.forEach(t=>{let q=t.quarter||t.originalQuarter||'UNKNOWN';(groups[q]??=[]).push(t)});
-  let qa=Object.values(state.config?.quarterArchives||{}).sort((x,y)=>String(y.quarter).localeCompare(String(x.quarter)));
+  let qa=Object.values(state.config?.quarterArchives||{}).filter(x=>['ALL',x.quarter].includes(views56.archive||'ALL')).sort((x,y)=>String(y.quarter).localeCompare(String(x.quarter)));
   let title=route.center==='archive'?(route.sub==='tools'?'TOOL ARCHIVES':'QUARTER ARCHIVES'):'ARCHIVE';
   let qhtml=showQuarters?(qa.length?`<section class="quarter-final-archive"><h2>FINAL QUARTER SUMMARIES</h2><p class="helper">Created automatically the day after each quarter ends. These snapshots stay frozen even when later tool records change.</p>${qa.map(quarterArchiveCard).join('')}</section>`:`<section class="panel"><h2>FINAL QUARTER SUMMARIES</h2><p>No quarter-close snapshots yet. They are created automatically the day after a quarter ends.</p></section>`):'';
   let thtml=showTools?`<section class="panel"><h2>ARCHIVED TOOLS</h2>${Object.keys(groups).sort().reverse().map(q=>`<details class="archive-quarter" open><summary>${esc(q)} · ${groups[q].length} TOOLS</summary><table class="data-table"><thead><tr><th>UTID</th><th>Code Name</th><th>Alias</th><th>Checklist</th><th>Ship</th><th>Customer</th><th>Driver</th></tr></thead><tbody>${groups[q].map(t=>`<tr class="clickrow" data-archived-tool="${esc(t.id)}"><td><b>${esc(t.id)}</b></td><td>${esc(t.codename)}</td><td>${esc(t.alias||'')}</td><td>${esc(checklistLabel(t,t.currentChecklist))}</td><td>${esc(fmtDate(t.shipDate))}</td><td>${esc(t.customer)}</td><td>${esc(t.driver)}</td></tr>`).join('')}</tbody></table></details>`).join('')||'<p>No individually archived tools yet.</p>'}</section>`:'';
@@ -10930,18 +10971,20 @@ function install44(){
   if(b.id==='management44'){
    const shared=!FI_B5&&(window.B7Shared?.isActive?.()||localStorage.getItem('b7fi-shared-mode-active-v6643')==='1'&&location.protocol!=='file:');
    const source=shared?'list':state.environment==='PRODUCTION'?'local':'test';
-   if(shared&&window.B7Shared?.isActive?.()&&location.protocol!=='file:'){
+   const home55=!FI_B5&&location.hostname.endsWith('.github.io');
+   if(home55||(shared&&window.B7Shared?.isActive?.()&&location.protocol!=='file:')){
+    const demo55=home55?scenario():null;
     const d=document.createElement('dialog'),frame=document.createElement('iframe'),exit=document.createElement('button');
     d.style.cssText='width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:black;margin:0;color:white';
     frame.style.cssText='display:block;border:none;width:100%;height:calc(100% - 42px)';
     frame.title='Management Center · Read only';
-    frame.src='management.html?building=B7&source=operations&q='+encodeURIComponent(route.sub==='summary'?summaryViewQuarter():state.quarter);
+    frame.src='management.html?building=B7&source=operations&q='+encodeURIComponent(state.quarter);
     exit.textContent='EXIT MANAGEMENT CENTER';exit.style.cssText='background:#141414;color:white;border:1px solid silver;font-weight:900;width:100%;height:40px';
     exit.onclick=()=>d.close();d.onclose=()=>{delete window.readManagement51;d.remove()};
-    window.readManagement51=(w,manual)=>{if(!d.open||w!==frame.contentWindow)throw Error('Viewer closed');return window.sync43.view51(manual)};
+    window.readManagement51=(w,manual)=>{if(!d.open||w!==frame.contentWindow)throw Error('Viewer closed');if(home55)return {data:JSON.parse(JSON.stringify(demo55)),preview:true};return window.sync43.view51(manual)};
     d.append(frame,exit);document.body.append(d);d.showModal();return
    }
-   window.open('management.html?building='+FI_SITE+'&source='+source+'&q='+encodeURIComponent(route.sub==='summary'?summaryViewQuarter():state.quarter),'_blank','noopener');return
+   window.open('management.html?building='+FI_SITE+'&source='+source+'&q='+encodeURIComponent(state.quarter),'_blank','noopener');return
   }
   const id=b.dataset.risktool,group=b.dataset.riskgroup,g=group?group44(group):null,t=state.tools.find(x=>x.id===id);
   const rows=g?(g.n?g.open:g.all):t?[risk44(t)]:[];
@@ -11574,7 +11617,7 @@ function modernLiveOperations(){
   return `<div class="v92-live-page"><div class="v9-live-main">${card}</div></div>`;
 }
 function modernCycleGraphics(){
- const q=centerQuarter('cycle'), all=state.tools.filter(t=>(t.quarter||t.originalQuarter)===q), active=all.filter(t=>t.toolStatus!=='Archived');
+ const q=centerQuarter('cycle'), all=quarterLifecycleTools('cycle'), active=all.filter(t=>t.toolStatus!=='Archived');
  const values=all.map(t=>{let started=!!t.fiHandoffDate && !['OPI','OI'].includes(t.toolStatus)&&(!['Packing','Powered Down','Shipped'].includes(t.toolStatus)||/DAY/.test(lifecycle11(t).cycle));let target=Number(cycleAverageDays(t))||25;let days=started?Math.max(0,Number(actualCycleDays(t))||0):null;return{t,target,days,started}});
  const max=Math.max(45,...values.map(x=>x.days||0),...values.map(x=>x.target));
  const targetLines=[...new Set(values.map(x=>x.target))].sort((a,b)=>a-b);
@@ -11850,7 +11893,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.53 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.56 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -11918,7 +11961,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150053" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150056" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -12118,9 +12161,7 @@ function optView(){
  optUI=filters179[route.center];
  const t=state.tools.find(x=>x.id===route.toolId);
  if(t)return '<div class="opt-root">'+optDetail(t)+'</div>';
- const quarters=[...new Set([state.quarter,...state.tools.map(x=>x.quarter).filter(Boolean)])];
- if(!quarters.includes(optUI.q)&&optUI.q!=='*')optUI.q=state.quarter;
- return `<div class="opt-root"><div class="opt-line"><select id="opt-q" aria-label="Quarter">${[...quarters,'*'].map(q=>`<option value="${esc(q)}" ${q===optUI.q?'selected':''}>${q==='*'?'ALL QUARTERS':esc(q)}</option>`).join('')}</select>
+ return `<div class="opt-root"><div class="opt-line">
  <input type="search" id="opt-search" aria-label="Search tools or options" placeholder="SEARCH TOOL, PART NUMBER OR DESCRIPTION" value="${esc(optUI.search)}">
  ${['all','outstanding','missing','completed','archive'].map(f=>`<button data-opt="filter" aria-pressed="${optUI.filter===f}" data-filter="${f}">${f}</button>`).join('')}</div>
  <div id="opt-list">${optList()}</div></div>`;
@@ -12128,9 +12169,10 @@ function optView(){
 function optList(){
  const ranks=(state.config?.priorityBadgeSource==='commandCenter'?commandCenterPriorityRanks():leadPriorityRanks());
  const rank=t=>ranks.get(String(t.id))||99999;
+ const allowed56=new Set(roster56());
  const list=state.tools.filter(t=>{
  const archived=['Shipped','Archived'].includes(toolRecordStatus(t)),s=optSummary(t,kitMode());
- return archived===(optUI.filter==='archive')&&(optUI.q==='*'||(t.quarter||state.quarter)===optUI.q)&&
+ return archived===(optUI.filter==='archive')&&(archived?['ACTIVE','ALL',toolHomeQuarter(t)].includes(selection56()):allowed56.has(t))&&
  (optUI.filter!=='missing'||s.missing>0)&&(optUI.filter!=='outstanding'||s.open)&&(optUI.filter!=='completed'||s.exempt||s.n&&s.v===s.n)&&
  [t.id,t.alias,t.customer,t.codename,...(t[trackerKey()]?.rows||[]).flatMap(x=>[x.partNumber,x.name])].join(' ').toUpperCase().includes(optUI.search.toUpperCase().trim())
  }).sort((a,b)=>rank(a)-rank(b)||String(a.id).localeCompare(String(b.id)));
@@ -12943,7 +12985,7 @@ function bindToolIntelligenceInputs(scope=document){
     section.addEventListener('input',()=>{dirty=true});
   });
 }
-function bindInputs(){bindEditableComboControls();bindIntelligenceEditor();bindToolIntelligenceInputs();document.querySelectorAll('input,select,textarea').forEach(x=>{if(!x.closest('#b7-lamp-menu'))x.addEventListener('input',()=>{if(mode!=='view')dirty=true})});let tsp=document.querySelector('[data-tool-specific-photo-upload]');if(tsp)tsp.onchange=()=>{let file=tsp.files&&tsp.files[0];if(!file)return;if(file.size>1200000){alert('Please use a tool photo smaller than 1.2 MB.');tsp.value='';return}let reader=new FileReader();reader.onload=()=>{if(!draft)return;draft.toolPhoto=String(reader.result||'');dirty=true;renderToolEditorPage()};reader.readAsDataURL(file)};let tsc=document.querySelector('[data-tool-specific-photo-clear]');if(tsc)tsc.onclick=()=>{if(!draft)return;draft.toolPhoto='';dirty=true;renderToolEditorPage()};let g=document.querySelector('#globalSearch');if(g){g.value=window.__b7Search||'';let toolSearchText=t=>{let add=t.waferTracking?.additional||{},parts=[JSON.stringify(t),t.reducedProcess||String(t.process||'').toLowerCase().includes('reduced')?'reduced process':'full process',Number(add.shiny)>0?'extra shiny wafers':'',Number(add.haze)>0?'extra haze wafers':'',Number(add.dsw65)>0?'extra dsw65 wafers':'',Number(add.dsw65f)>0?'extra dsw65f wafers':'',String(t.currentChecklist||'').replace(/_/g,' ')];return parts.join(' ').toLowerCase()};let matchesTool=(t,q)=>{let text=toolSearchText(t),terms=q.split(/\s+/).filter(Boolean);if((q.includes('150')&&q.includes('checklist'))&&!String(t.currentChecklist||'').includes('_150_'))return false;if(q.includes('reduced')&&!(t.reducedProcess||String(t.process||'').toLowerCase().includes('reduced')))return false;if(q.includes('extra')&&q.includes('shiny')&&!(Number(t.waferTracking?.additional?.shiny)>0))return false;if(q.includes('extra')&&q.includes('haze')&&!(Number(t.waferTracking?.additional?.haze)>0))return false;if(q.includes('extra')&&q.includes('dsw65f')&&!(Number(t.waferTracking?.additional?.dsw65f)>0))return false;if(q.includes('extra')&&q.includes('dsw65')&&!q.includes('dsw65f')&&!(Number(t.waferTracking?.additional?.dsw65)>0))return false;return terms.every(x=>text.includes(x))};let toolRow=(t,arch=false)=>{let add=t.waferTracking?.additional||{},extras=[['S',add.shiny],['H',add.haze],['D65',add.dsw65],['D65F',add.dsw65f]].filter(x=>Number(x[1])>0).map(x=>x[0]+':'+x[1]).join(' · ');return `<div class="search-result tool-search-result" role="button" tabindex="0" ${arch?`data-archived-tool="${esc(t.id)}"`:`data-search-tool="${esc(t.id)}" onclick="event.stopPropagation();window.B7Core.openTool(this.dataset.searchTool);return false"`}><b>TOOL ${esc(t.id)}</b><span>${esc(t.codename)} · ${esc(t.model)} · ${esc(t.customer||'NO CUSTOMER')}</span><small>${esc(t.currentChecklist||'NO CHECKLIST')} · ${esc(t.toolStatus)}${t.reducedProcess?' · REDUCED PROCESS':''}${extras?' · EXTRA WAFERS '+esc(extras):''}</small></div>`};let run=()=>{let q=g.value.toLowerCase().trim();window.__b7Search=g.value;let current=[],archived=[],other=[];if(q){state.tools.filter(t=>t.toolStatus!=='Archived').forEach(t=>{if(matchesTool(t,q))current.push(toolRow(t,false))});state.tools.filter(t=>t.toolStatus==='Archived').forEach(t=>{if(matchesTool(t,q))archived.push(toolRow(t,true))});Object.values(state.config?.quarterArchives||{}).forEach(a=>(a.tools||[]).forEach(t=>{if(matchesTool(t,q)&&!archived.some(x=>x.includes(`TOOL ${esc(t.id)}</b>`)))archived.push(toolRow(t,true))}));state.meetings.forEach(m=>{if(JSON.stringify(m).toLowerCase().includes(q))other.push(`<div class="search-result" data-search-meeting="${esc(m.id)}"><b>MEETING</b> · ${esc(m.type)} · ${esc(m.tool||fmtDate(m.date)||'')}</div>`)});state.actions.forEach(a=>{if(JSON.stringify(a).toLowerCase().includes(q))other.push(`<div class="search-result" data-search-action="${esc(a.id)}"><b>ACTION</b> · ${esc(a.text)}</div>`)})}let total=current.length+archived.length+other.length;document.querySelector('#searchResults').innerHTML=q?`<div class="search-count">${total} RESULT${total===1?'':'S'} FOR “${esc(g.value)}”</div><section class="search-result-group current-search-results"><h3>CURRENT TOOLS · ${current.length}</h3>${current.join('')||'<p class="muted">No current tools match.</p>'}</section><section class="search-result-group archive-search-results"><h3>ARCHIVE TOOLS · ${archived.length}</h3>${archived.join('')||'<p class="muted">No archived tools match.</p>'}</section>${other.length?`<section class="search-result-group"><h3>OTHER RECORDS · ${other.length}</h3>${other.join('')}</section>`:''}`:''};let sb=document.querySelector('#globalSearchButton');if(sb)sb.onclick=run;g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}};if(window.__b7Search)run()}let pa=document.querySelector('#priorityAnchor');if(pa)pa.onchange=()=>{state.priorityMeta[route.sub].anchor=pa.value;dirty=true;let t=document.querySelector('#priorityRangeTitle');if(t)t.textContent=priorityTitle(route.sub)};let rs=document.querySelector('#refSearch');if(rs)rs.oninput=()=>{let q=rs.value.toLowerCase();document.querySelectorAll('.ref-row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};let ah=document.querySelector('#actionHistorySearch');if(ah)ah.oninput=()=>{let q=ah.value.toLowerCase();document.querySelectorAll('.action-list .action-card').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};let f=document.querySelector('#importFile');if(f)f.onchange=async()=>{try{const incoming=JSON.parse(await f.files[0].text());
+function bindInputs(){bindEditableComboControls();bindIntelligenceEditor();bindToolIntelligenceInputs();document.querySelectorAll('input,select,textarea').forEach(x=>{if(x.id!=='quarter55'&&!x.closest('#b7-lamp-menu'))x.addEventListener('input',()=>{if(mode!=='view')dirty=true})});let tsp=document.querySelector('[data-tool-specific-photo-upload]');if(tsp)tsp.onchange=()=>{let file=tsp.files&&tsp.files[0];if(!file)return;if(file.size>1200000){alert('Please use a tool photo smaller than 1.2 MB.');tsp.value='';return}let reader=new FileReader();reader.onload=()=>{if(!draft)return;draft.toolPhoto=String(reader.result||'');dirty=true;renderToolEditorPage()};reader.readAsDataURL(file)};let tsc=document.querySelector('[data-tool-specific-photo-clear]');if(tsc)tsc.onclick=()=>{if(!draft)return;draft.toolPhoto='';dirty=true;renderToolEditorPage()};let g=document.querySelector('#globalSearch');if(g){g.value=window.__b7Search||'';let toolSearchText=t=>{let add=t.waferTracking?.additional||{},parts=[JSON.stringify(t),t.reducedProcess||String(t.process||'').toLowerCase().includes('reduced')?'reduced process':'full process',Number(add.shiny)>0?'extra shiny wafers':'',Number(add.haze)>0?'extra haze wafers':'',Number(add.dsw65)>0?'extra dsw65 wafers':'',Number(add.dsw65f)>0?'extra dsw65f wafers':'',String(t.currentChecklist||'').replace(/_/g,' ')];return parts.join(' ').toLowerCase()};let matchesTool=(t,q)=>{let text=toolSearchText(t),terms=q.split(/\s+/).filter(Boolean);if((q.includes('150')&&q.includes('checklist'))&&!String(t.currentChecklist||'').includes('_150_'))return false;if(q.includes('reduced')&&!(t.reducedProcess||String(t.process||'').toLowerCase().includes('reduced')))return false;if(q.includes('extra')&&q.includes('shiny')&&!(Number(t.waferTracking?.additional?.shiny)>0))return false;if(q.includes('extra')&&q.includes('haze')&&!(Number(t.waferTracking?.additional?.haze)>0))return false;if(q.includes('extra')&&q.includes('dsw65f')&&!(Number(t.waferTracking?.additional?.dsw65f)>0))return false;if(q.includes('extra')&&q.includes('dsw65')&&!q.includes('dsw65f')&&!(Number(t.waferTracking?.additional?.dsw65)>0))return false;return terms.every(x=>text.includes(x))};let toolRow=(t,arch=false)=>{let add=t.waferTracking?.additional||{},extras=[['S',add.shiny],['H',add.haze],['D65',add.dsw65],['D65F',add.dsw65f]].filter(x=>Number(x[1])>0).map(x=>x[0]+':'+x[1]).join(' · ');return `<div class="search-result tool-search-result" role="button" tabindex="0" ${arch?`data-archived-tool="${esc(t.id)}"`:`data-search-tool="${esc(t.id)}" onclick="event.stopPropagation();window.B7Core.openTool(this.dataset.searchTool);return false"`}><b>TOOL ${esc(t.id)}</b><span>${esc(t.codename)} · ${esc(t.model)} · ${esc(t.customer||'NO CUSTOMER')}</span><small>${esc(t.currentChecklist||'NO CHECKLIST')} · ${esc(t.toolStatus)}${t.reducedProcess?' · REDUCED PROCESS':''}${extras?' · EXTRA WAFERS '+esc(extras):''}</small></div>`};let run=()=>{let q=g.value.toLowerCase().trim();window.__b7Search=g.value;let current=[],archived=[],other=[];if(q){state.tools.filter(t=>t.toolStatus!=='Archived').forEach(t=>{if(matchesTool(t,q))current.push(toolRow(t,false))});state.tools.filter(t=>t.toolStatus==='Archived').forEach(t=>{if(matchesTool(t,q))archived.push(toolRow(t,true))});Object.values(state.config?.quarterArchives||{}).forEach(a=>(a.tools||[]).forEach(t=>{if(matchesTool(t,q)&&!archived.some(x=>x.includes(`TOOL ${esc(t.id)}</b>`)))archived.push(toolRow(t,true))}));state.meetings.forEach(m=>{if(JSON.stringify(m).toLowerCase().includes(q))other.push(`<div class="search-result" data-search-meeting="${esc(m.id)}"><b>MEETING</b> · ${esc(m.type)} · ${esc(m.tool||fmtDate(m.date)||'')}</div>`)});state.actions.forEach(a=>{if(JSON.stringify(a).toLowerCase().includes(q))other.push(`<div class="search-result" data-search-action="${esc(a.id)}"><b>ACTION</b> · ${esc(a.text)}</div>`)})}let total=current.length+archived.length+other.length;document.querySelector('#searchResults').innerHTML=q?`<div class="search-count">${total} RESULT${total===1?'':'S'} FOR “${esc(g.value)}”</div><section class="search-result-group current-search-results"><h3>CURRENT TOOLS · ${current.length}</h3>${current.join('')||'<p class="muted">No current tools match.</p>'}</section><section class="search-result-group archive-search-results"><h3>ARCHIVE TOOLS · ${archived.length}</h3>${archived.join('')||'<p class="muted">No archived tools match.</p>'}</section>${other.length?`<section class="search-result-group"><h3>OTHER RECORDS · ${other.length}</h3>${other.join('')}</section>`:''}`:''};let sb=document.querySelector('#globalSearchButton');if(sb)sb.onclick=run;g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}};if(window.__b7Search)run()}let pa=document.querySelector('#priorityAnchor');if(pa)pa.onchange=()=>{state.priorityMeta[route.sub].anchor=pa.value;dirty=true;let t=document.querySelector('#priorityRangeTitle');if(t)t.textContent=priorityTitle(route.sub)};let rs=document.querySelector('#refSearch');if(rs)rs.oninput=()=>{let q=rs.value.toLowerCase();document.querySelectorAll('.ref-row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};let ah=document.querySelector('#actionHistorySearch');if(ah)ah.oninput=()=>{let q=ah.value.toLowerCase();document.querySelectorAll('.action-list .action-card').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};let f=document.querySelector('#importFile');if(f)f.onchange=async()=>{try{const incoming=JSON.parse(await f.files[0].text());
  if(!Array.isArray(incoming?.tools)||(incoming.building==='B5')!==FI_B5)throw Error('Select a backup from '+FI_SITE);
  if(FI_B5){
    validateB5Catalog(incoming.b5Catalog);
@@ -13217,9 +13259,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presentationToolOverlayActive){e.preventDefault();cancelPresentationToolOverlay();return}if(e.key==='Escape')document.querySelectorAll('[data-tool-type-menu].open').forEach(x=>{x.classList.remove('open');x.querySelector('[data-tool-type-toggle]')?.setAttribute('aria-expanded','false')})});
 document.addEventListener('pointerover',e=>{let menu=e.target.closest?.('[data-tool-type-menu]');if(menu)positionToolTypeMenu(menu)});
 
-window.B7PresentationToolQuarter=(q,e)=>{if(e){e.preventDefault();e.stopImmediatePropagation()}presentationActive=true;state.config=state.config||{};state.config.toolViewQuarter=String(q||state.quarter);state.config.summaryViewQuarter=String(q||state.quarter);liveIndex=0;route={center:'operations',sub:'live'};mode='view';render();requestAnimationFrame(()=>requestAnimationFrame(fitPresentation));return false};
+window.B7PresentationToolQuarter=(q,e)=>{views56.fleet=q;views56.summaryPick=q==='ACTIVE'?state.quarter:q;if(e){e.preventDefault();e.stopImmediatePropagation()}presentationActive=true;state.config=state.config||{};state.config.toolViewQuarter=String(q||state.quarter);state.config.summaryViewQuarter=q==='ACTIVE'?state.quarter:String(q||state.quarter);liveIndex=0;route={center:'operations',sub:'live'};mode='view';render();requestAnimationFrame(()=>requestAnimationFrame(fitPresentation));return false};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-presentation-tool-quarter]');if(!b||!document.body.classList.contains('presentation-mode'))return;window.B7PresentationToolQuarter(b.dataset.presentationToolQuarter,e);},{capture:true});
-window.B7PresentationQuarterSwitch=(q,e)=>{if(e){e.preventDefault();e.stopImmediatePropagation()}if(!document.body.classList.contains('presentation-mode')&&!presentationActive)return false;presentationActive=true;state.config=state.config||{};state.config.summaryViewQuarter=String(q||state.quarter);state.config.toolViewQuarter=String(q||state.quarter);route={center:'operations',sub:'summary'};mode='view';render();requestAnimationFrame(()=>requestAnimationFrame(fitPresentation));return false};
+window.B7PresentationQuarterSwitch=(q,e)=>{views56.summaryPick=q;if(e){e.preventDefault();e.stopImmediatePropagation()}if(!document.body.classList.contains('presentation-mode')&&!presentationActive)return false;presentationActive=true;state.config=state.config||{};state.config.summaryViewQuarter=String(q||state.quarter);state.config.toolViewQuarter=String(q||state.quarter);route={center:'operations',sub:'summary'};mode='view';render();requestAnimationFrame(()=>requestAnimationFrame(fitPresentation));return false};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-summary-quarter]');if(!b||!document.body.classList.contains('presentation-mode'))return;window.B7PresentationQuarterSwitch(b.dataset.summaryQuarter,e);},{capture:true});
 let b782ArchiveGroup=[],b782ArchiveIndex=0;
 function b782ArchiveModal(){const t=b782ArchiveGroup[b782ArchiveIndex];if(!t)return;const row=(label,value)=>`<div class="b782-archive-field"><small>${esc(label)}</small><strong>${esc(String(value||'—'))}</strong></div>`;
@@ -13620,7 +13662,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.53 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.56 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -21510,7 +21552,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.53':label+' · V15.0.53';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.56':label+' · V15.0.56';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */
