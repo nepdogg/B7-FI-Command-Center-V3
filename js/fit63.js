@@ -47,7 +47,7 @@ function fit(){
  const cs=getComputedStyle(el),px=k=>parseFloat(cs[k])||0;
  const nav=el.matches('button,[role=tab]'),head=el.matches('.header-section-title,#managementShell60 header h2,#quarter');
  const status=el.matches('.header-connection-strip'),page=el.matches('.cc42-header-title>span,#managementShell60 header b');
- const lines=el.matches('.nav69-pause')?2:1;
+ const lines=el.matches('.nav69-pause:not(.jump64)')?2:1;
  const reserve=el.matches('.cluster27>span')?35:status?48:el.matches('#quarter,#headerQuarter,.b138-center-trigger')?32:el.closest('#commandCenterFooter')?30:6;
  const width=w-px('paddingLeft')-px('paddingRight')-reserve;
  if(width<=0)continue;
