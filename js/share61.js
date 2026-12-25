@@ -26,3 +26,20 @@ function share61(building,q,tool,view='overview',filter='all',local=false,adjace
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied'}catch{input.select();copy.textContent='Press Ctrl+C to copy'}};
  close.onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal()
 }
+
+// One timer per tool viewer. Re-resolve the current tool after each step.
+function rotation66(button,seconds,advance,blocked=()=>false){
+ let timer=null;
+ function label(){const b=button();if(b){b.textContent=timer===null?'PLAY':'PAUSE';b.setAttribute('aria-label',b.textContent+' tool rotation')}}
+ function stop(){if(timer!==null)clearTimeout(timer);timer=null;label()}
+ function start(){
+ const b=button();if(!b||!b.isConnected||b.disabled||blocked())return stop();
+ timer=setTimeout(()=>{
+ timer=null;
+ if(!button()?.isConnected||blocked())return stop();
+ if(!document.hidden&&advance()===false)return stop();
+ start()
+ },1000*seconds());label()
+ }
+ return {stop,toggle(){if(timer===null)start();else stop()},label,playing:()=>timer!==null}
+}

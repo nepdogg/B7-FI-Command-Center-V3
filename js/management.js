@@ -7356,7 +7356,7 @@ function metaData(it){
 }
 window.B7NormalizeToolForSync=normalizeTool;window.B7CanonicalToolStatus=canonicalToolStatus;
 const el=k=>document.getElementById(k),date=v=>v?fmtDate(v):'TBD',name=t=>esc(t.alias||t.id);
-el('site').textContent=FI_SITE+' FI Command Center';
+el('site').textContent='FI Command Center';
 const box=(title,body)=>`<section><h2>${title}</h2>${body}</section>`,grid=(...b)=>'<div class="grid">'+b.join('')+'</div>',metric=(h,v,s)=>box(h,'<strong>'+v+'</strong><small>'+s+'</small>'),bar=v=>`<div class="bar"><div style="width:${v}%"></div></div>`,table=(h,r)=>'<div class="scroll"><table><thead><tr>'+h.split('|').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+r.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 function photo(t,large=false){let path=individualToolPhoto(t)||familyImage(t);return /^(assets\/|data:image\/)/i.test(path)?`<img class="${large?'large':''}" alt="" src="${esc(path)}">`:''}
 function alertBox(a){return a.level?`<article class="r${a.level}">${a.level===4?'✓':'System alert · '+level44(a.level)+' · '}${esc(a.title)}<small>${esc(a.note||'')} ${esc(a.action)}</small></article>`:''}
@@ -7581,7 +7581,7 @@ function draw(){
  else{
  const x=rows[index],t=x.t;id=String(t.id);
  const pending=pendingShippingHandoffs(t).map(v=>v[1]);
- h='<div class="flex"><button data-step="-1">◀ Previous</button><select id="pick61" aria-label="Choose tool">'+rows.map((r,i)=>'<option value="'+esc(r.t.id)+'" '+(i===index?'selected':'')+'>'+name(r.t)+' · '+esc(r.t.id)+'</option>').join('')+'</select><button data-step="1">Next ▶</button></div>'+
+ h='<div class="flex"><button data-step="-1">◀ Previous</button><select id="pick61" aria-label="Choose tool">'+rows.map((r,i)=>'<option value="'+esc(r.t.id)+'" '+(i===index?'selected':'')+'>'+name(r.t)+(r.t.alias&&r.t.alias!==r.t.id?' · '+esc(r.t.id):'')+'</option>').join('')+'</select><button id="rotation66" '+(rows.length<2?'disabled':'')+'>'+(detail66.playing()?'PAUSE':'PLAY')+'</button><button data-step="1">Next ▶</button></div>'+
  progress59(t,overallToolProgress(t))+
  grid(box('Tool · '+esc(t.id),photo(t,true)+'<p>'+esc([t.codename,t.model,t.customer].filter(Boolean).join(' · '))+'</p>'),
  box('Current work','<p>Driver · '+esc(t.driver||'Unassigned')+'</p><p>'+esc(t.currentChecklist||'Checklist TBD')+'</p><p>Micro schedule · '+esc(t.microSchedule||'TBD')+'</p><p>'+esc(x.done?'Shipped':x.o.next||'Next step TBD')+'</p>'),
@@ -7608,10 +7608,18 @@ function draw(){
  }
  el('page').innerHTML=(q<calendarQuarter()&&state.config?.quarterArchives?.[q]?.tools?'<div id="snapshot61">Quarter close snapshot · '+esc(q)+'</div>':'')+h
 }
+const detail66=rotation66(()=>el('rotation66'),()=>{
+ const c=state.config?.presentation,n=Number(c?.liveOverrides?.find(r=>String(r.id)===String(id))?.seconds||c?.liveSeconds);
+ return Number.isInteger(n)&&n>=1&&n<=3600?n:8
+},()=>{
+ const rows=group44(q).all,at=rows.findIndex(x=>String(x.t.id)===String(id));
+ if(at<0||rows.length<2)return false;
+ id=String(rows[(at+1)%rows.length].t.id);move61()
+},()=>tab!==1||!ready||el('sync').className==='r3'||!!document.querySelector('dialog[open]'));
 function move61(){draw();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!ready)return;const d=b.dataset;
- if(b.id==='share61')return share61(FI_SITE,q,tab===1?id:'',views61[tab],filter61,['local','test'].includes(source)?source:false,adjacent61);
+ if(b.id==='rotation66'){detail66.toggle();return}detail66.stop();if(b.id==='share61')return share61(FI_SITE,q,tab===1?id:'',views61[tab],filter61,['local','test'].includes(source)?source:false,adjacent61);
  if(d.tab!=null){tab=+d.tab;if(tab===0)filter61='all'}
  else if(d.filter){filter61=d.filter;draw();return}
  else if(d.nextq){adjacent61=!adjacent61}
@@ -7619,8 +7627,9 @@ document.addEventListener('click',e=>{
  else if(d.step){const a=group44(q).all;if(!a.length)return;id=String(a[(index+Number(d.step)+a.length)%a.length].t.id)}
  else return;move61()
 });
-document.addEventListener('change',e=>{if(e.target.id==='pick61'){id=e.target.value;move61()}});
-el('quarter').onchange=e=>{pin61=true;q=e.target.value;id='';filter61='all';move61()};
+document.addEventListener('change',e=>{if(e.target.id==='pick61'){detail66.stop();id=e.target.value;move61()}});
+document.addEventListener('focusin',e=>{if(['quarter','pick61'].includes(e.target.id))detail66.stop()});
+el('quarter').onchange=e=>{detail66.stop();pin61=true;q=e.target.value;id='';filter61='all';move61()};
 async function init(){
  if(!window.msal)await new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js';s.onload=ok;s.onerror=()=>no(Error('Sign-in library unavailable'));document.head.append(s)});
  const app=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:'https://login.microsoftonline.com/'+CFG.tenantId,redirectUri:CFG.redirectUri,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage'}});await app.initialize();auth=app
@@ -7663,6 +7672,41 @@ for(const k of ['building','other46']){
  el(k).replaceChildren(badge)
 }
 el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
+// Read only geometry from the host. Never copy its account or tool content.
+function matchHost65(){
+ if(parent===window)return;
+ let doc;try{doc=parent.document}catch{return}
+ const src=doc.querySelector('#stickyShell header.prototype-header'),shell=document.querySelector('#managementShell60');
+ if(!src||!shell)return;
+ const set=(el,k,v)=>{if(el&&v>0&&Number.isFinite(v))el.style.setProperty(k,v+'px')};
+ function sync(){
+ const r=src.getBoundingClientRect(),strip=src.querySelector('.header-section-title'),nav=doc.querySelector('#mainNav');
+ if(!r.width||!strip||!r.height)return;
+ const parts=src.querySelectorAll(':scope > section');
+ set(shell,'--panel',src.querySelector('section')?.getBoundingClientRect().height||r.height);set(document.body,'--hostWidth65',r.width);set(shell,'--strip',strip.getBoundingClientRect().height);
+ if(parts.length>1)set(shell,'--gap',parts[1].getBoundingClientRect().left-parts[0].getBoundingClientRect().right);
+ set(shell,'--navheight',nav?.querySelector('#subnav button')?.getBoundingClientRect().height);
+ const inner=src.querySelector('.cc42-header-title');
+ if(inner&&parts[0]){const edge=inner.getBoundingClientRect().left-parts[0].getBoundingClientRect().left;if(edge>0&&edge<16)set(shell,'--edge',edge)}
+ for(const [from,to] of [['.b1239-raiders-logo','header section>div>img'],['.fi-building img','#building,#other46'],['.fi-building span','#building>span,#other46>button'],['.v1402-shield-art','#who46,#others46'],['#klaConnectionCore img','#logo46']]){
+ const box=src.querySelector(from)?.getBoundingClientRect();if(!box?.height)continue;
+ for(const el of shell.querySelectorAll(to)){set(el,'height',box.height);set(el,'width',box.width)}
+ }
+ window.dispatchEvent(new Event('fit65'))
+ }
+ const observer=new ResizeObserver(sync);observer.observe(src);const title65=src.querySelector('.header-section-title');if(title65)observer.observe(title65);
+ window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});window.addEventListener('resize',sync);
+ sync()
+}
+if(typeof document.querySelector==='function'){
+ matchHost65();
+ if(window===parent){
+ const exit=document.createElement('button');exit.id='exit65';exit.type='button';exit.textContent='Exit Management Center';
+ exit.onclick=()=>location.assign('index.html?building='+FI_SITE);
+ document.body.append(exit)
+ }
+}
+
 let pause47=false;
 let user,backoff=0;
 let snapshot51,calendar56=calendarQuarter();

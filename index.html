@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<title>FI Command Center V15.0.64</title>
+<title>FI Command Center V15.0.67</title>
 <link rel="icon" href="Command-Center.ico?v=7.6.35" sizes="any">
 <link rel="shortcut icon" href="Command-Center.ico?v=7.6.35">
 
@@ -80,14 +80,14 @@
 
 
 
-<link id="cc142-responsive-style" rel="stylesheet" href="css/command-center.css?build=150064">
-<link id="cc143-desktop-style" rel="stylesheet" href="css/command-center-desktop.css?build=150064" media="not all">
-<link rel="stylesheet" href="css/command-center-readable.css?build=150064">
+<link id="cc142-responsive-style" rel="stylesheet" href="css/command-center.css?build=150067">
+<link id="cc143-desktop-style" rel="stylesheet" href="css/command-center-desktop.css?build=150067" media="not all">
+<link rel="stylesheet" href="css/command-center-readable.css?build=150067">
 </head><body>
 <div class="app-frame">
   <div id="stickyShell" class="sticky-shell">
     <header class="prototype-header section-style-header">
-      <section class="prototype-header-left"><h2 class="header-section-title">FI COMMAND CENTER</h2><div class="cc42-header-title"><img class="b1239-raiders-logo" src="assets/raiders-header-logo.webp" alt="Raiders logo"><span>V15.0.64</span><button type="button" class="fi-building" value="B7" title="Switch to B7" aria-label="Switch to B7"><img src="assets/raiders-mini-user-shield-transparent.png" alt=""><span>B7</span></button></div></section>
+      <section class="prototype-header-left"><h2 class="header-section-title">FI COMMAND CENTER</h2><div class="cc42-header-title"><img class="b1239-raiders-logo" src="assets/raiders-header-logo.webp" alt="Raiders logo"><span>V15.0.67</span><button type="button" class="fi-building" value="B7" title="Switch to B7" aria-label="Switch to B7"><img src="assets/raiders-mini-user-shield-transparent.png" alt=""><span>B7</span></button></div></section>
       <section class="prototype-header-center" id="headerModeCenter"><div class="prototype-kla-box kla-presence-box"><div class="kla-user-side kla-user-left" id="klaUsersLeft"><button class="kla-presence-badge v1402-shield" data-presence-slot="0"><img class="v1402-shield-art" src="assets/raiders-mini-user-shield-transparent.png" alt=""><span class="v1402-shield-text">—</span></button></div><div class="kla-connection-core" id="klaConnectionCore"><img src="assets/kla-header-tall-v38.svg" alt="KLA+"></div><div class="kla-user-side kla-user-right" id="klaUsersRight"><button class="kla-presence-badge v1402-shield" data-presence-slot="1"><img class="v1402-shield-art" src="assets/raiders-mini-user-shield-transparent.png" alt=""><span class="v1402-shield-text">—</span></button></div></div><div class="header-connection-strip header-section-title" role="status"><span id="headerModeLabel">LOCAL MODE</span><span id="headerConnectionLabel">LOCAL DATA</span></div></section>
       <section class="prototype-header-right" id="pageTitle"><h2 class="header-section-title" id="headerQuarter"></h2><div class="cc42-header-title"><button type="button" class="fi-building" value="B5" title="Switch to B5" aria-label="Switch to B5"><img src="assets/raiders-mini-user-shield-transparent.png" alt=""><span>B5</span></button><span class="b1241-quarter-title">LIVE OPERATIONS</span><img class="b1241-right-logo" src="assets/raiders-header-logo.webp" alt="Raiders logo"></div></section>
     </header>
@@ -144,7 +144,18 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
-<style>@layer navigation64 { /* Shared navigation palette, including keyboard focus */
+<style>@layer navigation64 {
+.cc144-tool-paging{grid-template-columns:1fr auto 1.6fr 1fr!important}
+.b782-archive-controls{display:grid!important;grid-template-columns:1fr 1.4fr .85fr 1fr!important;gap:5px!important}
+.b782-archive-controls button{width:100%!important;min-width:0!important}
+.b782-archive-controls button,.cc144-tool-paging button{color:white!important;background:linear-gradient(#202020,#060606)!important;border:1px solid silver!important;border-radius:5px!important}
+:is(.b782-archive-controls,.cc144-tool-paging) button:enabled:is(:hover,:focus-visible){background:linear-gradient(105deg,#aaa,#fff,#aaa)!important;color:black!important;-webkit-text-fill-color:black!important}
+
+#exit65{--eh:clamp(38px,calc(2.1 * var(--unit62,1vw)),76px);display:block;position:sticky;bottom:5px;z-index:95;box-sizing:border-box;width:calc(100% - 12px);height:var(--eh);margin:5px 6px;padding:0 8px;border:2px solid #aaa;border-radius:6px;background:linear-gradient(#202020,#060606);color:white;-webkit-text-fill-color:white;font:900 min(calc(var(--eh) * .52),5vw)/1 Arial,sans-serif;text-align:center;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 5px #050505}
+#exit65:is(:hover,:focus-visible){background:linear-gradient(105deg,#aaa,#fff,#aaa);color:#050505;-webkit-text-fill-color:#050505}
+#exit65:focus-visible{outline:2px solid #62cfff;outline-offset:-3px}
+#exit65:active{background:#bbb}
+ /* Shared navigation palette, including keyboard focus */
 :is(#mainNav,#tabs,.section-workspace-nav,.presentation-inline-nav,.presentation-controls,.b782-archive-controls,#page .flex,#managementShell60 aside,#commandCenterFooter) button,.jump64,#jump64 button{
  background:linear-gradient(#202020,#060606)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#aaa!important;transition:background-color .12s,color .12s}
 :is(#mainNav,#tabs,.section-workspace-nav,.presentation-inline-nav,.presentation-controls,.b782-archive-controls,#page .flex,#managementShell60 aside,#commandCenterFooter) button:is(.active,.on,.selected,[aria-current=page],[aria-pressed=true],:hover,:focus-visible),.jump64:hover,#jump64 button:is(:hover,:focus-visible,[aria-current=true]){
@@ -163,9 +174,9 @@
  background:linear-gradient(105deg,#aaa,#fff,#aaa)!important;color:#050505!important;-webkit-text-fill-color:#050505!important;opacity:1!important}
 #commandCenterFooter .footer-system-row button :is(span,b),#commandCenterFooter .footer-system-row button:before{color:inherit!important;-webkit-text-fill-color:inherit!important}
 #mainNav .jump64,.presentation-inline-nav .jump64{cursor:pointer!important;pointer-events:auto!important;white-space:nowrap!important}
-#mainNav .nav69-control-group>.play64{display:flex!important;align-items:center;justify-content:center;font-size:1em!important}
+#mainNav .nav69-control-group>.play64{display:flex!important;align-items:center;justify-content:center;min-width:58px!important;padding-inline:2px!important}
 #mainNav button:disabled,#tabs button:disabled{opacity:.55!important}
 #mainNav button:focus-visible,#commandCenterFooter button:focus-visible,.jump64:focus-visible,#jump64 button:focus-visible{outline:2px solid #62cfff!important;outline-offset:-3px}
 }
-</style><script defer src="js/fit63.js?v=150064"></script><script src="js/share61.js?v=150064"></script><script src="js/command-center.js?build=150064"></script>
+</style><script defer src="js/fit63.js?v=150067"></script><script src="js/share61.js?v=150067"></script><script src="js/command-center.js?build=150067"></script>
 <script>if(location.hostname.endsWith('.github.io')&&location.hash==='#preview55')window.addEventListener('load',()=>{window.preview61=new URLSearchParams(location.search);history.replaceState(null,'',location.pathname+location.search);document.getElementById('management44')?.click()})</script></body></html>

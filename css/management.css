@@ -125,3 +125,33 @@ body{width:min(99%,calc(99 * var(--unit62,1vw)))}
 #other46>button{position:relative;padding:0;min-width:0;min-height:0;overflow:visible;cursor:pointer}
 #other46>button::after{content:'';position:absolute;inset:-38%;border-radius:50%}
 #other46>button:is(:hover,:focus-visible){color:#000;background:#eee;outline:2px solid white}
+
+/* Fixed geometry from Operations, also used when launched directly. */
+#managementShell60{
+ --u:var(--unit62,1vw);--panel:clamp(74px,calc(6.7 * var(--u)),220px);
+ --strip:clamp(22px,calc(1.74 * var(--u)),58px);--edge:clamp(2px,calc(.25 * var(--u)),8px);
+ --gap:clamp(3px,calc(.31 * var(--u)),12px);--navheight:clamp(34px,calc(2.1 * var(--u)),78px);
+}
+#managementShell60 header{display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 calc(2 * var(--gap));height:var(--panel)}
+#managementShell60 header section{display:grid;grid-template-rows:var(--strip) minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100%;min-width:0;border:0;border-radius:calc(1.4 * var(--gap));background:var(--s);overflow:hidden;padding:0;box-sizing:border-box}
+#managementShell60 header section h2,#managementShell60 header section #link46,#managementShell60 header #quarter{display:grid;place-items:center;box-sizing:border-box;background:transparent;height:var(--strip);min-height:0;margin:0;padding:0 2px;border:0;font:900 max(9px,calc(1.17 * var(--u)))/1 Arial,sans-serif;white-space:nowrap;overflow:hidden}
+#managementShell60 header #quarter{display:block;text-align-last:center;text-transform:uppercase}
+#managementShell60 header section>div{box-sizing:border-box;margin:0 var(--edge) var(--edge);min-height:0;height:auto;align-self:stretch;border:1px solid #888;border-radius:var(--edge);grid-template-columns:15% minmax(0,1fr) 15%;grid-template-rows:minmax(0,1fr);background:linear-gradient(#151515,#050505)}
+#managementShell60 header section>div>b{font:900 max(10px,calc(1.67 * var(--u)))/1 Arial,sans-serif;display:block;width:100%;text-align:center;white-space:nowrap}
+#managementShell60 header section>div>img,#managementShell60 header section>div>span{width:78%;height:78%;object-fit:contain}
+#managementShell60 header section:nth-child(2)>div{grid-template-columns:13% minmax(0,1fr) 13%}
+#managementShell60 header section:nth-child(2)>div>span{width:72%;height:66%}
+#managementShell60 #logo46{width:100%;height:78%;padding:0;min-height:0}
+#managementShell60 #logo46 img{width:100%;height:100%;object-fit:fill}
+#managementShell60 #building>span,#managementShell60 #other46>button{width:max(15px,calc(1.63 * var(--u)));height:max(15px,calc(1.63 * var(--u)));font-size:max(8px,calc(.72 * var(--u)))}
+#managementShell60 #who46:before,#managementShell60 #others46:before{width:max(12px,calc(1.42 * var(--u)));height:max(12px,calc(1.42 * var(--u)))}
+#managementShell60 #tabs{gap:var(--gap)}
+#managementShell60 #tabs button{height:var(--navheight);min-height:0;border:2px solid #aaa;border-radius:6px;padding:0 4px}
+@media(max-width:650px){#managementShell60{--strip:30px;--panel:76px}}
+
+body{width:min(100%,var(--hostWidth65,calc(99 * var(--unit62,1vw))))}
+#managementShell60 header section>div{max-height:none}
+
+#page .flex:has(#rotation66){display:grid;grid-template-columns:1fr 2fr .85fr 1fr;gap:.35em}
+#page .flex:has(#rotation66)>*{width:100%;min-width:0;max-width:none;min-height:2.3em;font:inherit;text-transform:uppercase}
+@media(max-width:650px){#page .flex:has(#rotation66){grid-template-columns:1fr 1fr}#page #pick61{grid-column:1/-1;grid-row:1}}

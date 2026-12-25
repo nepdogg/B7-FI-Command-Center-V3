@@ -37,7 +37,7 @@ function reset(el){
 let queued=false;
 function fit(){
  queued=false;
- const elements=[...document.querySelectorAll(selectors)].filter(el=>!el.matches('.fi-building,#logo46,.kla-presence-badge,.nav69-mini')&&!el.querySelector('input,textarea,button,table,svg,img,select:not(#quarter55)'));
+ const elements=[...document.querySelectorAll(selectors)].filter(el=>!el.matches('.fi-building,#logo46,.kla-presence-badge,.nav69-mini:not(.play64)')&&!el.querySelector('input,textarea,button,table,svg,img,select:not(#quarter55)'));
  const targets=[...new Set(elements.flatMap(el=>[el,...el.querySelectorAll(':scope > span:not([aria-hidden]),:scope > small,:scope > b')]))];
  targets.forEach(reset);
  const jobs=[];
@@ -52,7 +52,7 @@ function fit(){
  const width=w-px('paddingLeft')-px('paddingRight')-reserve;
  if(width<=0)continue;
  const boxHeight=page?el.parentElement.clientHeight:h;
- const cap=page?Math.min(38,boxHeight*.55):head?h*.69:nav?h*.59/lines:Math.min(h*.72,px('fontSize')*1.32);
+ const cap=page?Math.min(32,boxHeight*.55):head?h*.69:nav?h*.59/lines:Math.min(h*.72,px('fontSize')*1.32);
  const available=page?cap:Math.min(cap,(h-px('paddingTop')-px('paddingBottom'))*.91/lines);
  if(available<5||width<12)continue;
  const visible=lines===2?[...el.children].map(n=>n.innerText).sort((a,b)=>b.length-a.length)[0]||text:text;
@@ -79,7 +79,7 @@ new MutationObserver(changes=>{
 }).observe(document.body,{subtree:true,childList:true,characterData:true});
 const obs=new ResizeObserver(schedule);
 for(const n of document.querySelectorAll('.app-frame,#stickyShell,#managementShell60,#mainNav,#app,#page,body'))obs.observe(n);
-window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);
+window.addEventListener('fit65',schedule);window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);
 document.addEventListener('change',schedule);document.addEventListener('toggle',schedule,true);
 document.fonts?.ready.then(schedule);window.addEventListener('load',schedule);schedule()
 })();
