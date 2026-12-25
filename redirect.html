@@ -5,11 +5,11 @@
 (async()=>{
 const mg=sessionStorage.getItem('mg47')==='pending';
 if(window.self===window.top&&!window.opener&&mg){
- const target='/management.html?building=B7&source=list';
+ const target=new URL('management.html',location.href);target.search=sessionStorage.getItem('return61')||'building=B7&source=list';sessionStorage.removeItem('return61');
  sessionStorage.removeItem('mg47');
  try{
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js';s.onload=ok;s.onerror=rejectLoad;function rejectLoad(){no(Error('Library unavailable'))}document.head.append(s)});
-  const client=new msal.PublicClientApplication({auth:{clientId:'af82f005-0e21-4926-8d5d-8b6f872ab8f4',authority:'https://login.microsoftonline.com/cf75356e-fe8e-498d-be4b-37ec8fbf04cf',redirectUri:'http://localhost:5500/redirect.html',navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage'}});
+  const client=new msal.PublicClientApplication({auth:{clientId:'af82f005-0e21-4926-8d5d-8b6f872ab8f4',authority:'https://login.microsoftonline.com/cf75356e-fe8e-498d-be4b-37ec8fbf04cf',redirectUri:new URL('redirect.html',location.href).href,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage'}});
   await client.initialize();
   const result=await client.handleRedirectPromise();
   if(!result?.account)throw Error('No account returned');

@@ -11,11 +11,11 @@ import urllib.error
 import urllib.request
 import webbrowser
 
-VERSION = '15.0.56'
+VERSION = '15.0.61'
 ROOT = Path(__file__).resolve().parent
 URL = 'http://localhost:5500/'
 REQUIRED = ('index.html', 'css/command-center.css', 'css/command-center-readable.css',
-            'js/command-center.js',
+            'js/command-center.js','js/share61.js','js/management.js','management.html','css/management.css',
             'assets/kla-plus-official.png', 'assets/raiders-mini-user-shield-transparent.png')
 
 
