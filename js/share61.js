@@ -20,7 +20,7 @@ function share61(building,q,tool,view='overview',filter='all',local=false,adjace
  add('Overview · Current quarter','overview');
  add('Current view',view,filter,q,view==='details'?tool:'');
  if(tool)add('Tool · '+tool,'details','all',q,tool);
- add('Quarter · '+q,'overview','all',q);add('Shipping schedule','shipping','all',q);
+ add('Quarter · '+q,'overview','all',q);add('Shipping schedule','shipping','all',q);add('Cycle time','cycle','all',q);
  add('Critical tools','overview','critical',q);add('Overdue updates','overview','overdue',q);
  sel.onchange=()=>{input.value=sel.value;copy.textContent='Copy link'};sel.onchange();
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied'}catch{input.select();copy.textContent='Press Ctrl+C to copy'}};

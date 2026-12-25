@@ -6881,6 +6881,21 @@ window.fiStorage50=Object.freeze({
 })();
 (()=>{
 'use strict';
+function liveBrowserZoom(inner,outer){
+  if(!(inner>0&&outer>0))return 1;
+  const ratio=outer/inner;
+  const steps=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
+  return steps.reduce((a,b)=>Math.abs(Math.log(ratio/b))<Math.abs(Math.log(ratio/a))?b:a,1);
+}
+
+function resize62(){
+ const outer=window.outerWidth,inner=window.innerWidth;
+ const width=liveBrowserZoom(inner,outer)<1?outer:inner;
+ document.documentElement.style.setProperty('--unit62',width/100+'px');
+}
+window.addEventListener('resize',resize62);
+window.visualViewport?.addEventListener('resize',resize62);
+resize62();
 const params=new URLSearchParams(location.search),FI_B5=params.get('building')==='B5',FI_SITE=FI_B5?'B5':'B7',source=FI_B5?'local':params.get('source')==='operations'&&parent!==window?'operations':['test','local'].includes(params.get('source'))?params.get('source'):'list';
 let state={config:{},tools:[]},q=params.get('q')||'',tab=0,index=0,id='',last='',busy=false,auth,root,ready=false;
 const FI200='FI_200';
@@ -7495,7 +7510,38 @@ function readiness61(t){
 }
 
 let adjacent61=params.get('next')==='1';
-const views61=['overview','details','shipping'],fresh61=['Current','Update due','Overdue','No update'];
+function cycle62(x,asOf){
+ const t=x.t,r=lifecycle11(t),target=cycleAverageDays(t)||25;
+ const end=r.power,stopped=!!end||r.done||r.packing;
+ let reason='';
+ if((t.fiHandoffDate&&!r.start)||((t.fiPoweredDownDate||t.poweredDownDate)&&!end)||r.start>asOf||end>asOf||(end&&end<r.start)||(r.actual&&end>r.actual))reason='Check dates';
+ else if(!r.start)reason=!stopped&&fiSummaryStatus(t)==='Waiting'?'Not started':'Handoff needed';
+ else if(stopped&&!end)reason='Power down date needed';
+ const days=reason?null:dayDiff11(r.start,end||asOf);
+ return {x,start:r.start,end,target,days,reason,delta:reason?null:days-target}
+}
+function cyclePage62(g,link){
+ const archived=q<calendarQuarter()&&state.config?.quarterArchives?.[q]?.tools;
+ const asOf=archived?isoDate(quarterBounds(q).end):today();
+ const rows=g.all.map(x=>cycle62(x,asOf));
+ const completed=rows.filter(r=>r.end&&!r.reason),active=rows.filter(r=>!r.end&&!r.reason);
+ const missing=rows.filter(r=>r.reason);
+ const avg=a=>a.length?(a.reduce((v,r)=>v+r.days,0)/a.length).toFixed(1):'—';
+ const over=active.filter(r=>r.delta>0).length;
+ const hit=completed.filter(r=>r.delta<=0).length;
+ let h=grid(metric('Avg FI days',avg(completed),completed.length+' completed cycles'),metric('Within target',completed.length?Math.round(hit*100/completed.length)+'%':'—',hit+' of '+completed.length+' completed'),metric('Active FI',active.length,'As of '+date(asOf)),metric('Over target',over,'Active tools'));
+ h+=box('FI handoff to power down · Calendar days','<p>Targets use system settings or 25 days by default. Only completed cycles count toward the average.</p>');
+ function block(label,a){
+ if(!a.length)return '';
+ return box(label+' · '+a.length,table('Tool|System|FI handoff|Power down|Days|Target|Vs target',a.sort((a,b)=>b.delta-a.delta).map(r=>{
+ const d=r.delta,txt=r.reason||(d===0?'On target':Math.abs(d)+(Math.abs(d)===1?' day':' days')+(d>0?' over':r.end?' under':' left'));
+ return [link(r.x),esc(r.x.t.codename),date(r.start),r.end?date(r.end):r.reason?'—':'In progress',r.days??'—',r.target,'<span class="'+(d>0?'r3':r.reason?'warn':'')+'">'+esc(txt)+'</span>']
+ })))
+ }
+ h+=block('In progress · Elapsed days',active)+block('Completed FI · Actual days',completed)+block('Not started or dates needed',missing);
+ return h
+}
+const views61=['overview','details','shipping','cycle'],fresh61=['Current','Update due','Overdue','No update'];
 let filter61=params.get('filter')||'all',pin61=!!q;
 tab=Math.max(0,views61.indexOf(params.get('view')));id=params.get('tool')||'';
 function draw(){
@@ -7513,9 +7559,10 @@ function draw(){
  const verify=x=>!x.done&&x.fresh!=='Current'?'<small>Needs verification</small>':'';
  const forecast61=x=>date(x.forecast)+verify(x);
  const assessment=x=>x.done?'Shipped':x.level?esc(x.title):x.fresh!=='Current'?'Verify status':!x.forecast?'Forecast needed':'On plan';
- el('tabs').innerHTML=['Management overview','Tool details','Shipping schedule'].map((v,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'on':'')+'">'+v+'</button>').join('');
+ el('tabs').innerHTML=['Management overview','Tool details','Shipping schedule','Cycle time'].map((v,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'on':'')+'">'+v+'</button>').join('');
  let h='';
  if(!total&&!upcoming.length)h='<p>No tool records for '+esc(q)+'.</p>';
+ else if(tab===3)h=cyclePage62(g,link);
  else if(tab===0){
  const {shipped,left,days,forecast}=cards58(g,total);
  const top=a.filter(x=>x.level).slice(0,3);
@@ -7585,10 +7632,14 @@ function status46(ok){
  title.className=list46?(ok?'good':'r3'):'';
  el('who46').textContent=user?.name?.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'—';
  el('who46').className=ok&&list46?'good':'';
- el('others46').textContent=ok&&list46?'+'+new Set(items.filter(i=>titleOf(i).startsWith('B7PRESENCE:')).map(metaData).filter(d=>d?.username&&d.username.toLowerCase()!==user?.username?.toLowerCase()&&Date.now()-Date.parse(d.lastSeen)<300000).map(d=>d.username.toLowerCase())).size:'—';
+ el('others46').textContent=ok&&list46?'+'+new Set(items.filter(i=>titleOf(i).startsWith('B7PRESENCE:')).map(metaData).filter(d=>d?.username&&d.username.toLowerCase()!==user?.username?.toLowerCase()&&Date.now()-Date.parse(d.lastSeen)<300000).map(d=>d.username.toLowerCase())).size:source==='operations'&&snapshot51?.preview?'+0':'—';
  if(!ok&&!last)el('page').innerHTML=box('Management Center · Read only',list46?'<p>Tool status is unavailable. Select Sign in &amp; reconnect to access the B7 Microsoft List.</p>':'<p>No saved tools available. Open the Command Center in this browser and check the selected dataset.</p>');
 }
-el('building').textContent=FI_SITE;el('other46').textContent=FI_B5?'B7':'B5';
+for(const k of ['building','other46']){
+ const badge=document.createElement('span'),current=k==='building';
+ badge.textContent=current?FI_SITE:FI_B5?'B7':'B5';badge.className=current?'active62':'other62';
+ el(k).replaceChildren(badge)
+}
 el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
 let pause47=false;
 let user,backoff=0;

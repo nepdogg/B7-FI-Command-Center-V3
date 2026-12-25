@@ -1,7 +1,8 @@
-V15.0.61 FULL RELEASE
+V15.0.62 FULL RELEASE
 Extract the entire ZIP to a new folder. Close the old launcher after preserving unsaved edits. Run START-COMMAND-CENTER.bat with Python 3 installed. Keep the same Edge profile and localhost:5500. No installer or previous version needed. This package contains application files only.
 
 MANAGEMENT CENTER
+Cycle Time shows the selected quarter. FI runs from handoff to recorded power down, using elapsed calendar days. Open cycles use today or quarter end for archived snapshots. Completed averages and target attainment exclude open cycles and missing or invalid dates. Targets follow Live Operations, with 25 days when no system target is configured. Select a tool to review its details.
 Choose Management Center from the footer. Overview includes risk and status freshness filters. Select a tool to inspect progress, notes, readiness and actions. Shipping Schedule groups shipments by Monday and includes a next-quarter toggle when records exist.
 Administration Center > Command Center Brain Settings > Management status freshness. Default due after 24 hours and overdue after 48 hours since the recorded status timestamp. Skipped days use the browser calendar. No timestamp counts as No update. Status freshness does not change operational severity. Compare the connection banner for the age of the List read. Archived records are snapshots.
 Share is in Management Center and Share Management Link is in the Operations Center menu. A local link requires the local server. B5 and local/test data stay in the original browser. GitHub Pages B7 preview uses sample records only.
@@ -11,11 +12,11 @@ No internal site is provisioned. For direct B7 management links, deploy manageme
 
 Earlier features
 Active Quarters includes current commitments, open carryovers and early starts. Choose All Quarters to include future plans. Quarter Summary shows one commitment quarter. Close snapshots reflect available data on first capture.
-V15.0.61 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
-V15.0.61 · Enlarged badge progress bars with centered counts and percentages.
+V15.0.62 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
+V15.0.62 · Enlarged badge progress bars with centered counts and percentages.
 B7 Ship Kit Center > Select from catalog. Review quantities and model-specific items before adding. Family matching indicates historical use only. Check 0807645-00 and 759527-000 against source records.
 B7 Options Center > Select from catalog. 17 part numbers. Revisions are included in descriptions. Confirm ambiguous items when adding. Existing tool rows remain unchanged.
-V15.0.61 · Cumulative update for V15.0.46 through .50
+V15.0.62 · Cumulative update for V15.0.46 through .50
 Preserve all open edits and export a backup before closing. Never clear browser data. Close old tabs and launcher. Extract over a copy of the existing application folder, replacing files. Launch START-COMMAND-CENTER.bat using the same browser profile and localhost:5500. Use one Operations tab per workstation. Update all workstations before editing. Earlier versions cannot decode all compressed records.
 Check the version and original List account. Check Activity for pending edits or conflicts. Compare pending changes before retrying. Verify one real badge change in Activity and on a second laptop before bulk edits. A local save is not List confirmation. If storage still fails keep edits open and save the recovery copy to approved work storage. Recovery exports contain internal data and require manual reconciliation.
 Open Management from connected B7 Operations for the read-only display. Exit returns to the signed-in operator. Use standalone management.html for managers with their own authorized read access. B5 remains local only.
