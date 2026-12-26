@@ -7065,7 +7065,36 @@ function fiSummaryStatus(t){
   if(['FI','Powered Down'].includes(status))return 'In FI';
   return 'Waiting';
 }
-function cycleAverageDays(t){return Math.max(0,Number(state.config?.cycleAverages?.[t.codename])||0)}
+function family68(t){
+ const type=String(t.codename||'').trim().toLowerCase();
+ if(['regera','celestiq'].includes(type))return 'Regera / Celestiq';
+ if(['macan','boxster','zephyr','vanquish','targa','panamera'].includes(type)||/^29/i.test(t.model||''))return '29XX';
+ return 'Other'
+}
+function cycleAverageDays(t){
+ const c=state.config?.cycleAverages||{};
+ return Number(c[t.codename])||Number(c[family68(t)])||25
+}
+function families68(tools,asOf=today()){
+ const c=state.config?.cycleAverages||{};
+ return '<div class="families68">'+['29XX','Regera / Celestiq','Other'].map(f=>{
+ const group=tools.filter(t=>family68(t)===f);
+ if(f==='Other'&&!group.length)return '';
+ const completed=[],active=[];
+ for(const t of group){
+ const r=lifecycle11(t);
+ if(!r.start||r.start>asOf||r.power>asOf||(r.power&&r.power<r.start)||(r.actual&&r.power>r.actual)||((t.fiPoweredDownDate||t.poweredDownDate)&&!r.power))continue;
+ const row={days:dayDiff11(r.start,r.power||asOf),target:cycleAverageDays(t)};
+ if(r.power)completed.push(row);else if(!r.packing&&!r.done)active.push(row)
+ }
+ const n=completed.length,hit=completed.filter(a=>a.days<=a.target).length,pct=n?Math.round(hit*100/n):0;
+ const avg=n?completed.reduce((v,a)=>v+a.days,0)/n:0;
+ const base=Number(c[f])||25,targets=[...new Set(group.map(cycleAverageDays))];
+ const mixed=targets.length>1,target=targets[0]||base,diff=Number((avg-target).toFixed(1));
+ const line=mixed?'Targets by type · '+targets.sort((a,b)=>a-b).join(' / ')+' days':('Target '+target+' days'+(!c[f]&&(!group.length||group.some(t=>!Number(c[t.codename])))?' (default)':''));
+ return `<section><h2>${f} · Avg FI days</h2><strong>${n?avg.toFixed(1):'—'}</strong><div>${line}${n&&!mixed?' · '+(diff?Math.abs(diff)+' days '+(diff>0?'over':'under'):'On target'):''}</div><div class="within68" style="--hit:${pct}%">${n?hit+' of '+n+' within target · '+pct+'%':'No completed cycles'}</div><div>${active.length} active · ${active.filter(a=>a.days>a.target).length} over target</div></section>`
+ }).join('')+'</div>'
+}
 function missingValue(v){let x=String(v||'').trim().toUpperCase();return !x||['N/A','NA','TBD','UNKNOWN','—','-'].includes(x)}
 function dateOnly(d){let x=d?new Date(d+'T12:00:00'):new Date();return isNaN(x)?new Date():x}
 function isoDate(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
@@ -7389,8 +7418,8 @@ function cards58(g,total){
  }
  const t=g.qt,other=g.n-g.testing-g.pack;
  const shipped=card('Shipped',g.sh,fraction(g.sh),g.sh+' of '+total,Math.round(fraction(g.sh))+'% shipped','Tools shipped this quarter');
- const left=card('Tools left to ship',g.n,fraction(g.n),g.testing+' in FI',g.pack+' packing'+(other?' · '+other+' other':''),g.n+' of '+total+' tools left to ship');
- const days=card('Days remaining',t.notStarted?'—':t.remaining,t.pct,t.notStarted?'Upcoming':t.ended?'Ended':'Day '+t.elapsed+' of '+t.total,t.notStarted||t.ended?t.total+' days':t.finalDay?'Final day':t.remaining+(t.remaining===1?' day left':' days left'),t.text);
+ const left=card(q+' tools left to ship',g.n,fraction(g.sh),g.sh+' of '+total+' shipped',Math.round(fraction(g.sh))+'% shipped',g.n+' of '+total+' tools left to ship');
+ const days=card(q+' days remaining',t.notStarted?'—':t.remaining,t.pct,t.notStarted?'Upcoming':t.ended?'Ended':'Day '+t.elapsed+' of '+t.total,t.notStarted||t.ended?t.total+' days':t.finalDay?'Final day':t.remaining+(t.remaining===1?' day left':' days left'),t.text);
  const forecast=card(t.ended?'Shipped by close':'Projected by close',(t.ended?g.sh:g.projected)+' / '+total,fraction(t.ended?g.sh:g.projected),t.ended?g.sh+' shipped':g.spill+' late',t.ended?g.n+' missed':g.unknown+' TBD',t.ended?'Quarter result':g.projected+' of '+total+' shipped or forecast by close · '+g.spill+' forecast after close · '+g.unknown+' without a forecast');
  return {shipped,left,days,forecast}
 }
@@ -7467,9 +7496,9 @@ function finals35(k){
  return finish11[k]||[]
 }
 const groups27=[
- ['Hardware & Configuration',['pod','externalCables','loader','postmag','opk','thermalRack','laser','chiller','calChips','imc','wwc']],
- ['Data & Approvals',['ctd','source','str','ccl','backup','avData','optionFiles']],
- ['Testing & Readiness',['ironman','sccCleanup','optionsTesting','factd','ncClose','eqChecklists','shipMeeting']]
+ ['System hardware & configuration',['pod','externalCables','loader','postmag','opk','thermalRack','laser','chiller','calChips','imc','wwc']],
+ ['System data & customer approvals',['ctd','source','str','ccl','backup','avData','optionFiles']],
+ ['System testing & ship readiness',['ironman','sccCleanup','optionsTesting','factd','ncClose','eqChecklists','shipMeeting']]
 ];
 const names27={source:'CA SOURCE',pod:'POD',imc:'IMC CONFIG',str:'STR'};
 function fields27(t,k){
@@ -7529,13 +7558,12 @@ function cyclePage62(g,link){
  const avg=a=>a.length?(a.reduce((v,r)=>v+r.days,0)/a.length).toFixed(1):'—';
  const over=active.filter(r=>r.delta>0).length;
  const hit=completed.filter(r=>r.delta<=0).length;
- let h=grid(metric('Avg FI days',avg(completed),completed.length+' completed cycles'),metric('Within target',completed.length?Math.round(hit*100/completed.length)+'%':'—',hit+' of '+completed.length+' completed'),metric('Active FI',active.length,'As of '+date(asOf)),metric('Over target',over,'Active tools'));
- h+=box('FI handoff to power down · Calendar days','<p>Targets use system settings or 25 days by default. Only completed cycles count toward the average.</p>');
+ let h=families68(g.all.map(x=>x.t),asOf)+box('FI handoff to power down · Calendar days','<p>Completed cycles only for averages · Active days as of '+date(asOf)+' · Tool overrides take priority over family targets.</p>');
  function block(label,a){
  if(!a.length)return '';
  return box(label+' · '+a.length,table('Tool|System|FI handoff|Power down|Days|Target|Vs target',a.sort((a,b)=>b.delta-a.delta).map(r=>{
  const d=r.delta,txt=r.reason||(d===0?'On target':Math.abs(d)+(Math.abs(d)===1?' day':' days')+(d>0?' over':r.end?' under':' left'));
- return [link(r.x),esc(r.x.t.codename),date(r.start),r.end?date(r.end):r.reason?'—':'In progress',r.days??'—',r.target,'<span class="'+(d>0?'r3':r.reason?'warn':'')+'">'+esc(txt)+'</span>']
+ return [link(r.x),esc(r.x.t.codename)+'<small>'+family68(r.x.t)+'</small>',date(r.start),r.end?date(r.end):r.reason?'—':'In progress',r.days??'—',r.target,'<span class="'+(d>0?'r3':r.reason?'warn':'')+'">'+esc(txt)+'</span>']
  })))
  }
  h+=block('In progress · Elapsed days',active)+block('Completed FI · Actual days',completed)+block('Not started or dates needed',missing);
@@ -7550,7 +7578,7 @@ function draw(){
  const nextQ=boundary?calendarQuarter(new Date(boundary.getFullYear(),boundary.getMonth()+1,1)):null;
  const upcoming=tab===2&&nextQ?group44(nextQ).all:[];
  const phase=x=>fiSummaryStatus(x.t),quality=x=>x.done?'Complete':x.fresh;
- const sets={all:a,critical:a.filter(x=>x.level===3),shipped:g.all.filter(x=>x.done)};
+ const sets={all:a,'shipment risk':a.filter(x=>g.qt.ended||!x.forecast||x.forecast>isoDate(quarterBounds(q).end)),critical:a.filter(x=>x.level===3),shipped:g.all.filter(x=>x.done)};
  for(const k of ['Waiting','In FI','Packing',...fresh61])sets[k.toLowerCase()]=a.filter(x=>phase(x)===k||quality(x)===k);
  if(!Object.hasOwn(sets,filter61))filter61='all';
  const choose=(k,label)=>'<button data-filter="'+k+'" aria-pressed="'+(filter61===k)+'">'+label+' · '+sets[k].length+'</button>';
@@ -7566,7 +7594,9 @@ function draw(){
  else if(tab===0){
  const {shipped,left,days,forecast}=cards58(g,total);
  const top=a.filter(x=>x.level).slice(0,3);
- h=grid(shipped,left,days,forecast)+alertBox(g)+
+ const late=g.qt.ended?g.n:g.spill;
+ const risk='<section class="stat58 risk68"><h2>'+esc(q)+(g.qt.ended?' unshipped':' shipment risk')+'</h2><button data-filter="shipment risk" aria-pressed="'+(filter61==='shipment risk')+'" style="color:'+(late?'#ff6868':g.unknown?'#ffd151':'#65df96')+'">'+late+'</button><div class="meter58"><i style="width:'+(g.n?100*late/g.n:0)+'%"></i><span>'+late+(g.qt.ended?' unshipped':' forecast late')+'</span><span>'+g.unknown+' unknown</span></div></section>';
+ h=grid(left,days,risk)+alertBox(g)+
  box('Production · '+esc(q),grid(choose('all','All open'),choose('Waiting'.toLowerCase(),'Not in FI'),choose('in fi','In FI'),choose('packing','Packing'),choose('shipped','Shipped'),choose('critical','Critical')))+
  box('Status freshness · '+a.filter(x=>x.fresh!=='Current').length+' of '+a.length+' open tools need review',grid(...fresh61.map(k=>choose(k.toLowerCase(),k))))+
  (top.length?box('Management priorities',grid(...top.map(x=>'<button data-id="'+esc(x.t.id)+'">'+name(x.t)+' · '+esc(x.action)+' ›</button>'))):'')+
@@ -7583,15 +7613,16 @@ function draw(){
  const pending=pendingShippingHandoffs(t).map(v=>v[1]);
  h='<div class="flex"><button data-step="-1">◀ Previous</button><select id="pick61" aria-label="Choose tool">'+rows.map((r,i)=>'<option value="'+esc(r.t.id)+'" '+(i===index?'selected':'')+'>'+name(r.t)+(r.t.alias&&r.t.alias!==r.t.id?' · '+esc(r.t.id):'')+'</option>').join('')+'</select><button id="rotation66" '+(rows.length<2?'disabled':'')+'>'+(detail66.playing()?'PAUSE':'PLAY')+'</button><button data-step="1">Next ▶</button></div>'+
  progress59(t,overallToolProgress(t))+
- grid(box('Tool · '+esc(t.id),photo(t,true)+'<p>'+esc([t.codename,t.model,t.customer].filter(Boolean).join(' · '))+'</p>'),
- box('Current work','<p>Driver · '+esc(t.driver||'Unassigned')+'</p><p>'+esc(t.currentChecklist||'Checklist TBD')+'</p><p>Micro schedule · '+esc(t.microSchedule||'TBD')+'</p><p>'+esc(x.done?'Shipped':x.o.next||'Next step TBD')+'</p>'),
- box('Shipment','<p>Power down by '+date(x.cut)+'</p><p>Scheduled · '+date(x.ship)+'</p><p>'+(x.done?'Actual · '+date(confirmedShipDate(t)):'Forecast · '+forecast61(x))+'</p>'))+
+ grid(box('Tool information',photo(t,true)+'<p>'+esc(t.id)+'</p>'+'<p>'+esc([t.codename,t.model,t.customer].filter(Boolean).join(' · '))+'</p>'),
+ box('Current system status','<p>Driver · '+esc(t.driver||'Unassigned')+'</p><p>'+esc(t.currentChecklist||'Checklist TBD')+'</p><p>Micro schedule · '+esc(t.microSchedule||'TBD')+'</p><p>'+esc(x.done?'Shipped':x.o.next||'Next step TBD')+'</p>'),
+ box('Shipping plan','<p>Power down by '+date(x.cut)+'</p><p>Scheduled · '+date(x.ship)+'</p><p>'+(x.done?'Actual · '+date(confirmedShipDate(t)):'Forecast · '+forecast61(x))+'</p>'))+
  box('Management attention',x.risks.map(r=>'<p class="r'+r.level+'">'+esc(r.title)+' · '+esc(r.action)+'</p>').join('')+(!x.done&&x.fresh!=='Current'?'<p>Confirm latest status with driver</p>':'')+(!x.risks.length&&(x.done||x.fresh==='Current')?'<p>'+assessment(x)+'</p>':''))+
- grid(box('Latest status · '+stamp(x),'<p>'+esc(t.latestStatus||'No record')+'</p>'),box('Lead notes','<p>'+esc(t.notes||t.leadNotes||'No notes')+'</p>'),box('Readiness','<p>'+esc(optSummary(t).label)+'</p><p>'+esc(optSummary(t,true).label)+'</p><p>'+esc(x.done?'Shipped':'Pending handoffs · '+(pending.join(', ')||'None'))+'</p>'))
+ grid(box('Latest system status · '+stamp(x),'<p>'+esc(t.latestStatus||'No record')+'</p>'),box('Leads notes - reminders','<p>'+esc(t.notes||t.leadNotes||'No notes')+'</p>'),box('System ship readiness','<p>'+esc(optSummary(t).label)+'</p><p>'+esc(optSummary(t,true).label)+'</p><p>'+esc(x.done?'Shipped':'Pending handoffs · '+(pending.join(', ')||'None'))+'</p>'))
  h+=readiness61(t)
  }
  }else{
  if(upcoming.length)h='<button data-nextq="yes">'+(adjacent61?'Hide ':'Include ')+esc(nextQ)+' · '+upcoming.length+' tools</button>';
+ h+=box(esc(q)+' · Shipment forecast','<p>'+g.sh+' shipped · '+(g.projected-g.sh)+' more forecast by quarter end · '+g.spill+' forecast after quarter end · '+g.unknown+' without forecast</p>');
  const weeks=new Map();
  for(const x of g.all.concat(adjacent61?upcoming:[]).sort((x,y)=>(x.ship||'Z').localeCompare(y.ship||'Z'))){
  let k='Unscheduled';
@@ -7621,7 +7652,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!ready)return;const d=b.dataset;
  if(b.id==='rotation66'){detail66.toggle();return}detail66.stop();if(b.id==='share61')return share61(FI_SITE,q,tab===1?id:'',views61[tab],filter61,['local','test'].includes(source)?source:false,adjacent61);
  if(d.tab!=null){tab=+d.tab;if(tab===0)filter61='all'}
- else if(d.filter){filter61=d.filter;draw();return}
+ else if(d.filter){filter61=d.filter;draw();if(d.filter==='shipment risk')document.querySelector('#page section:last-child')?.scrollIntoView({block:'center'});return}
  else if(d.nextq){adjacent61=!adjacent61}
  else if(d.id){if(d.quarter){pin61=true;q=d.quarter;el('quarter').value=q}tab=1;id=d.id}
  else if(d.step){const a=group44(q).all;if(!a.length)return;id=String(a[(index+Number(d.step)+a.length)%a.length].t.id)}

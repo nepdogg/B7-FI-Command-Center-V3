@@ -1192,7 +1192,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .facts159>.fact159:nth-child(2) strong small:first-child:not(:last-child){font-size:min(3.6cqw,10.8cqh)!important;max-width:98%!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .live-unified-intelligence .facts159>.fact159:first-child strong small{font-size:min(4.1cqw,12cqh)!important}
 
-/* V15.0.67: standard tool photography only. */
+/* V15.0.68: standard tool photography only. */
 html body #app#app#app :is(.cc57-photo,.cc57-tool-image,.v1210-photo-image,.b139-mini-photo,.mini-tool-image,.utc-middle-tool-photo,.tool-photo-preview,.tool-specific-photo-preview){background:#000!important;background-image:none!important;}
 html body #app#app#app :is(.cc57-tool-image,.v1210-photo-image>img,.b139-mini-photo>img,.mini-tool-image>img,.utc-middle-tool-photo>img){object-fit:contain!important;object-position:center!important;}
 
@@ -1231,7 +1231,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14[style*="--progress20"]::before{background:linear-gradient(#ffffff38,transparent 55%,#0002),var(--progress20)!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges button[disabled][data-fixed20]{cursor:default!important;opacity:1!important}
 
-/* V15.0.67 | Shared horizontal lamp assembly. No additional layout tracks. */
+/* V15.0.68 | Shared horizontal lamp assembly. No additional layout tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --lip:linear-gradient(103deg,#26272a,#999b9d 3%,#fafafa 7%,#737577 14%,#353638 24%,#b9babd 43%,#fff 46%,#737478 54%,#313234 72%,#ddd 91%,#555 99%);
  border:0!important;box-shadow:none!important;
@@ -1272,7 +1272,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc135-live-layout .meter14{border:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.value14,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.steps14{border:none!important;box-shadow:none!important}
 
-/* 15.0.67. The two views of the same unlettered steel casting meet at
+/* 15.0.68. The two views of the same unlettered steel casting meet at
    x=743. Only the live lens is tinted. Keep the original button overlay. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154{
  --steel22:url("../assets/tower-steel-22.png");
@@ -1326,7 +1326,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{inset:20% 4% 22% 6%!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154 .plate154>button.hit1510{z-index:4!important}
 
-/* 15.0.67 — common instrument panel; reallocate the old lower heading */
+/* 15.0.68 — common instrument panel; reallocate the old lower heading */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .modern154.wide155{
  --cap23:36px;
  grid-template-rows:calc(var(--strip155) + var(--cap23)) var(--bar14) minmax(0,1fr) 14.4%!important;
@@ -1401,7 +1401,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[aria-current="step"]{background:linear-gradient(#bbb,#fff 44%,#eee 65%,#bdbdbd)!important;box-shadow:inset 0 0 4px white!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14 .steps14>span[data-complete="false"]:not([aria-current]){background:#aaa!important}
 
-/* 15.0.67. A shared lip and content inset, without changing card tracks. */
+/* 15.0.68. A shared lip and content inset, without changing card tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .wide155{
  --rim24:5px;
  --heading24:42px;
@@ -1471,7 +1471,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154>.plate154::after{content:none!important;display:none!important}
 
-/* 15.0.67. Straight steel rails sampled from the center of the original
+/* 15.0.68. Straight steel rails sampled from the center of the original
    housing. Each glass window has its own inset and gasket. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .signal154,html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .instruments23 {
  --steel25:repeating-linear-gradient(0deg,#ffffff19 0 1px,#00000009 1px 2px,transparent 2px 4px),linear-gradient(104deg,#666,#e9e9e9 5%,#707070 13%,#f8f8f8 22%,#898989 32%,#f7f7f7 34%,#979797 46%,#fff 57%,#797979 69%,#f3f3f3 80%,#999 94%,#dedede);
@@ -1569,7 +1569,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
  background:linear-gradient(#909090,#aeaeae 52%,#979797)!important
 }
 
-/* V15.0.67 | Keep the existing outer tracks. */
+/* V15.0.68 | Keep the existing outer tracks. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .meter14>.explain26{
  display:block!important;position:absolute!important;inset:0!important;z-index:4!important;
  appearance:none!important;background:transparent!important;cursor:pointer!important;
@@ -1602,7 +1602,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 #modalBody .report26 p{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #777}
 #modalBody .report26 strong{text-align:right;font-variant-numeric:tabular-nums}
 
-/* V15.0.67. One independent grid for the three checklists and five trackers. */
+/* V15.0.68. One independent grid for the three checklists and five trackers. */
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges:has(>.board27){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--heading24,40px) minmax(0,1fr)!important;gap:0!important;padding:0 var(--rim24,4px) var(--rim24,4px)!important;min-height:0!important;overflow:hidden!important}
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .cc59-badges>.board27{
  grid-area:2/1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1.95fr)) repeat(4,minmax(0,1fr))!important;
@@ -2118,7 +2118,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 }
 html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .b1217-carousel-slot.side article.banner156[inert]{pointer-events:none!important}
 
-/* V15.0.67 – shared section and control surfaces */
+/* V15.0.68 – shared section and control surfaces */
 html body{
  --strip35:var(--cc79-silver,linear-gradient(110deg,#999,#eee 52%,#aaa));
  --heading35:clamp(14px,1.44vw,28px);
@@ -2208,7 +2208,7 @@ html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app,#mainNav,#modalBody,#commandCenterFooter,#pageActions,#mu-panel,#presentationToolOverlay) .list35{display:grid;gap:6px;padding:8px;max-height:60vh;overflow:auto}
 html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app,#mainNav,#modalBody,#commandCenterFooter,#pageActions,#mu-panel,#presentationToolOverlay) .list35 p{margin:0;padding:.5em;border-bottom:1px solid #555}
 
-/* V15.0.67 – readable native controls, grouped draft editor and single footer surfaces */
+/* V15.0.68 – readable native controls, grouped draft editor and single footer surfaces */
 html body:is(body,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app) select:not([data-cycle14]){
  color-scheme:dark!important;background-color:#111!important;background-image:none!important;
  color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;
@@ -2278,7 +2278,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
 
 html:has(#badgeHost37),html body:has(#badgeHost37){overflow:hidden!important;scrollbar-gutter:auto!important}
 
-/* V15.0.67 | shared Ship Countdown frame */
+/* V15.0.68 | shared Ship Countdown frame */
 html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app,#modalBody,#mu-panel,#presentationToolOverlay) :is(.panel,.subsection,.modal-form,.admin-mode-box,.mystery-admin-card,.tool-photo-admin-card,.reference-group,.quarter-final-archive,.b782-chart-card,.b7-center-heading,.v10-shipping-flow>section,.mfi-widget,.modern-fleet-intel,.focus-column,.intel-notice,.search-result-group,.detail,.rules35>article):has(>.panel-head:first-child>h2,>.lead-modal-topbar:first-child>h2,>:is(h2,h3,.meeting-title,.priority-source-control,.b752-dash-head,.b782-timeline-head,.center-page-title,.mfi-widget-title,.mfi-title,.focus-column-head,header):first-child) {
  --in41:clamp(4px,.42vw,8px);
  padding:0 var(--in41) var(--in41)!important;
@@ -2354,7 +2354,7 @@ html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#a
  background:white!important;color:black!important;box-shadow:inset 0 0 3px #aaa,0 0 3px #fff9!important
 }
 
-/* V15.0.67 | The meeting panel owns its frame. The wrapper only handles layout. */
+/* V15.0.68 | The meeting panel owns its frame. The wrapper only handles layout. */
 html body :is(#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app,#modalBody,#presentationToolOverlay) .status-center-stack>.meeting-workspace-wrap {
  padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-width:0!important
 }
