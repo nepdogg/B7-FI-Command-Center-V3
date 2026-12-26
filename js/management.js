@@ -7385,7 +7385,13 @@ function metaData(it){
 }
 window.B7NormalizeToolForSync=normalizeTool;window.B7CanonicalToolStatus=canonicalToolStatus;
 const el=k=>document.getElementById(k),date=v=>v?fmtDate(v):'TBD',name=t=>esc(t.alias||t.id);
-el('site').textContent='FI Command Center';
+function leave69(){
+ if(parent!==window&&typeof parent.exitManager69==='function')return parent.exitManager69();
+ location.assign('index.html?building='+FI_SITE+'&returnQuarter='+encodeURIComponent(q))
+}
+if(document.body?.dataset)document.body.dataset.building69=FI_SITE;
+el('switch69').onchange=e=>{const go=e.target.value==='fi';e.target.value='mg';if(go)leave69()};
+const pair69=(a,b)=>'<div class="grid pair69">'+a+b+'</div>';
 const box=(title,body)=>`<section><h2>${title}</h2>${body}</section>`,grid=(...b)=>'<div class="grid">'+b.join('')+'</div>',metric=(h,v,s)=>box(h,'<strong>'+v+'</strong><small>'+s+'</small>'),bar=v=>`<div class="bar"><div style="width:${v}%"></div></div>`,table=(h,r)=>'<div class="scroll"><table><thead><tr>'+h.split('|').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+r.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 function photo(t,large=false){let path=individualToolPhoto(t)||familyImage(t);return /^(assets\/|data:image\/)/i.test(path)?`<img class="${large?'large':''}" alt="" src="${esc(path)}">`:''}
 function alertBox(a){return a.level?`<article class="r${a.level}">${a.level===4?'✓':'System alert · '+level44(a.level)+' · '}${esc(a.title)}<small>${esc(a.note||'')} ${esc(a.action)}</small></article>`:''}
@@ -7573,6 +7579,7 @@ const views61=['overview','details','shipping','cycle'],fresh61=['Current','Upda
 let filter61=params.get('filter')||'all',pin61=!!q;
 tab=Math.max(0,views61.indexOf(params.get('view')));id=params.get('tool')||'';
 function draw(){
+ el('page69').textContent=['MANAGEMENT OVERVIEW','TOOL DETAILS','SHIPPING SCHEDULE','CYCLE TIME'][tab];
  const g=group44(q),a=g.open,total=g.all.length;
  const boundary=quarterBounds(q)?.end;
  const nextQ=boundary?calendarQuarter(new Date(boundary.getFullYear(),boundary.getMonth()+1,1)):null;
@@ -7613,11 +7620,10 @@ function draw(){
  const pending=pendingShippingHandoffs(t).map(v=>v[1]);
  h='<div class="flex"><button data-step="-1">◀ Previous</button><select id="pick61" aria-label="Choose tool">'+rows.map((r,i)=>'<option value="'+esc(r.t.id)+'" '+(i===index?'selected':'')+'>'+name(r.t)+(r.t.alias&&r.t.alias!==r.t.id?' · '+esc(r.t.id):'')+'</option>').join('')+'</select><button id="rotation66" '+(rows.length<2?'disabled':'')+'>'+(detail66.playing()?'PAUSE':'PLAY')+'</button><button data-step="1">Next ▶</button></div>'+
  progress59(t,overallToolProgress(t))+
- grid(box('Tool information',photo(t,true)+'<p>'+esc(t.id)+'</p>'+'<p>'+esc([t.codename,t.model,t.customer].filter(Boolean).join(' · '))+'</p>'),
- box('Current system status','<p>Driver · '+esc(t.driver||'Unassigned')+'</p><p>'+esc(t.currentChecklist||'Checklist TBD')+'</p><p>Micro schedule · '+esc(t.microSchedule||'TBD')+'</p><p>'+esc(x.done?'Shipped':x.o.next||'Next step TBD')+'</p>'),
- box('Shipping plan','<p>Power down by '+date(x.cut)+'</p><p>Scheduled · '+date(x.ship)+'</p><p>'+(x.done?'Actual · '+date(confirmedShipDate(t)):'Forecast · '+forecast61(x))+'</p>'))+
+ pair69(box('Tool information',photo(t,true)+'<p>'+esc([t.id,t.alias].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · '))+'</p><p>'+esc([t.codename,t.model,t.customer].filter(Boolean).join(' · '))+'</p><p>Driver · '+esc(t.driver||'Unassigned')+'</p>'),
+ box('Shipping plan &amp; readiness','<p>Power down by '+date(x.cut)+'</p><p>Scheduled · '+date(x.ship)+'</p><p>'+(x.done?'Actual · '+date(confirmedShipDate(t)):'Forecast · '+forecast61(x))+'</p><p>'+esc(optSummary(t).label)+'</p><p>'+esc(optSummary(t,true).label)+'</p><p>'+esc(x.done?'Shipped':'Pending handoffs · '+(pending.join(', ')||'None'))+'</p>'))+
  box('Management attention',x.risks.map(r=>'<p class="r'+r.level+'">'+esc(r.title)+' · '+esc(r.action)+'</p>').join('')+(!x.done&&x.fresh!=='Current'?'<p>Confirm latest status with driver</p>':'')+(!x.risks.length&&(x.done||x.fresh==='Current')?'<p>'+assessment(x)+'</p>':''))+
- grid(box('Latest system status · '+stamp(x),'<p>'+esc(t.latestStatus||'No record')+'</p>'),box('Leads notes - reminders','<p>'+esc(t.notes||t.leadNotes||'No notes')+'</p>'),box('System ship readiness','<p>'+esc(optSummary(t).label)+'</p><p>'+esc(optSummary(t,true).label)+'</p><p>'+esc(x.done?'Shipped':'Pending handoffs · '+(pending.join(', ')||'None'))+'</p>'))
+ pair69(box('Latest system status · '+stamp(x),'<p>'+esc(t.latestStatus||'No record')+'</p><p>FI checklist · '+esc(t.currentChecklist||'TBD')+'</p><p>Micro schedule · '+esc(t.microSchedule||'TBD')+'</p><p>'+esc(x.done?'Shipped':x.o.next||'Next step TBD')+'</p>'),box('Leads notes - reminders','<p>'+esc(t.notes||t.leadNotes||'No notes')+'</p>'))
  h+=readiness61(t)
  }
  }else{
@@ -7697,6 +7703,10 @@ for(const k of ['building','other46']){
  url.pathname=url.pathname.replace(/management.html$/,'index.html');url.hash='preview55'
  }else p.set('source',embedded?'operations':['test','local'].includes(back)?back:'list')
  }
+ if(parent!==window&&target==='B7'&&typeof parent.readManagement51!=='function'&&typeof parent.exitManager69==='function'){
+ if(url.hash!=='#preview55')p.set('source',back==='test'?'test':back==='local'?'local':'list');
+ if(url.hash==='#preview55'||p.get('source')==='list'){parent.location.assign(url.href);return}
+ }
  location.replace(url.href)
  };
  }
@@ -7733,7 +7743,7 @@ if(typeof document.querySelector==='function'){
  matchHost65();
  if(window===parent){
  const exit=document.createElement('button');exit.id='exit65';exit.type='button';exit.textContent='Exit Management Center';
- exit.onclick=()=>location.assign('index.html?building='+FI_SITE);
+ exit.onclick=leave69;
  document.body.append(exit)
  }
 }

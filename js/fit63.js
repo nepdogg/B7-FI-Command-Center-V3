@@ -13,7 +13,7 @@ const selectors=[
 ].join(',');
 const original=new WeakMap(),ctx=document.createElement('canvas').getContext('2d');
 function label(el){
- if(el.id==='headerQuarter')return [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim();
+ if(el.id==='headerQuarter'||el.id==='site')return [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim();
  if(el.tagName==='SELECT')return el.selectedOptions[0]?.text||'';
  return el.innerText?.trim().replace(/\s+/g,' ')||''
 }
@@ -37,7 +37,7 @@ function reset(el){
 let queued=false;
 function fit(){
  queued=false;
- const elements=[...document.querySelectorAll(selectors)].filter(el=>!el.matches('.fi-building,#logo46,.kla-presence-badge,.nav69-mini:not(.play64)')&&!el.querySelector('input,textarea,button,table,svg,img,select:not(#quarter55)'));
+ const elements=[...document.querySelectorAll(selectors)].filter(el=>!el.matches('.fi-building,#logo46,.kla-presence-badge,.nav69-mini:not(.play64)')&&!el.querySelector('input,textarea,button,table,svg,img,select:not(#quarter55):not(#switch69)'));
  const targets=[...new Set(elements.flatMap(el=>[el,...el.querySelectorAll(':scope > span:not([aria-hidden]),:scope > small,:scope > b')]))];
  targets.forEach(reset);
  const jobs=[];
@@ -48,7 +48,7 @@ function fit(){
  const nav=el.matches('button,[role=tab]'),head=el.matches('.header-section-title,#managementShell60 header h2,#quarter');
  const status=el.matches('.header-connection-strip'),page=el.matches('.cc42-header-title>span,#managementShell60 header b');
  const lines=el.matches('.nav69-pause:not(.jump64)')?2:1;
- const reserve=el.matches('.cluster27>span')?35:status?48:el.matches('#quarter,#headerQuarter,.b138-center-trigger')?32:el.closest('#commandCenterFooter')?30:6;
+ const reserve=el.matches('.cluster27>span')?35:status?48:el.matches('#quarter,#headerQuarter,#site,.b138-center-trigger')?32:el.closest('#commandCenterFooter')?30:6;
  const width=w-px('paddingLeft')-px('paddingRight')-reserve;
  if(width<=0)continue;
  const boxHeight=page?el.parentElement.clientHeight:h;
