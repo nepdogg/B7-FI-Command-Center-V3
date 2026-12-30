@@ -1,4 +1,5 @@
-V15.0.73 FULL RELEASE
+V15.0.74 FULL RELEASE
+Management Center uses the FI header width when embedded. Exit follows short content and stays visible while longer pages scroll. Applies to all four tabs. The regular Operations layout is unchanged.
 Archive Center > Quarter Archives. Select a tool photo or Tool Carousel on any saved quarter. Previous, Next, arrow keys, search and Play/Pause stay within that snapshot. Cards are read-only. Progress uses current rules applied to saved data. Tools without saved photos use the configured family image. Open Final Tool List is still available.
 Choose a specific quarter in Live Operations, Quarter Summary or All Tools. The other two pages follow your selection until you change it or reload. Saved quarter-close snapshots are read-only. Active Quarters restores the regular carryover view. Quarter Summary reports one quarter at a time. This filter does not reassign tools or change the production quarter.
 B7 work access: launch START-COMMAND-CENTER.bat and use http://localhost:5500/ in the same Edge profile. Shared mode attempts automatic Microsoft sign-in. Explicit local mode and sign-out are respected. If prompted, complete Microsoft sign-in or MFA. Management Center can retry the work connection directly. Standalone management links still use read-only authentication. Preserve your existing browser storage and export a backup before changing versions.
@@ -29,11 +30,11 @@ No internal site is provisioned. For direct B7 management links, deploy manageme
 
 Earlier features
 Active Quarters includes current commitments, open carryovers and early starts. Choose All Quarters to include future plans. Quarter Summary shows one commitment quarter. Close snapshots reflect available data on first capture.
-V15.0.73 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
-V15.0.73 · Enlarged badge progress bars with centered counts and percentages.
+V15.0.74 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
+V15.0.74 · Enlarged badge progress bars with centered counts and percentages.
 B7 Ship Kit Center > Select from catalog. Review quantities and model-specific items before adding. Family matching indicates historical use only. Check 0807645-00 and 759527-000 against source records.
 B7 Options Center > Select from catalog. 17 part numbers. Revisions are included in descriptions. Confirm ambiguous items when adding. Existing tool rows remain unchanged.
-V15.0.73 · Cumulative update for V15.0.46 through .50
+V15.0.74 · Cumulative update for V15.0.46 through .50
 Preserve all open edits and export a backup before closing. Never clear browser data. Close old tabs and launcher. Extract over a copy of the existing application folder, replacing files. Launch START-COMMAND-CENTER.bat using the same browser profile and localhost:5500. Use one Operations tab per workstation. Update all workstations before editing. Earlier versions cannot decode all compressed records.
 Check the version and original List account. Check Activity for pending edits or conflicts. Compare pending changes before retrying. Verify one real badge change in Activity and on a second laptop before bulk edits. A local save is not List confirmation. If storage still fails keep edits open and save the recovery copy to approved work storage. Recovery exports contain internal data and require manual reconciliation.
 Open Management from connected B7 Operations for the read-only display. Exit returns to the signed-in operator. Use standalone management.html for managers with their own authorized read access. B5 remains local only.

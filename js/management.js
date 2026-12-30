@@ -6890,7 +6890,8 @@ function liveBrowserZoom(inner,outer){
 
 function resize62(){
  const outer=window.outerWidth,inner=window.innerWidth;
- const width=liveBrowserZoom(inner,outer)<1?outer:inner;
+ // An embedded window already has the FI header width. Only standalone windows need the desktop cap.
+ const width=parent!==window&&typeof window.frameElement!=='undefined'&&window.frameElement?inner:(liveBrowserZoom(inner,outer)<1?outer:inner);
  document.documentElement.style.setProperty('--unit62',width/100+'px');
 }
 window.addEventListener('resize',resize62);
@@ -7726,7 +7727,9 @@ function matchHost65(){
  const parts=src.querySelectorAll(':scope > section');
  set(shell,'--panel',src.querySelector('section')?.getBoundingClientRect().height||r.height);set(document.body,'--hostWidth65',r.width);set(shell,'--strip',strip.getBoundingClientRect().height);
  if(parts.length>1)set(shell,'--gap',parts[1].getBoundingClientRect().left-parts[0].getBoundingClientRect().right);
- set(shell,'--navheight',nav?.querySelector('#subnav button')?.getBoundingClientRect().height);
+ const navHeight=nav?.querySelector('#subnav button')?.getBoundingClientRect().height;
+ set(shell,'--navheight',navHeight);
+ set(document.body,'--exitHeight74',navHeight);
  const inner=src.querySelector('.cc42-header-title');
  if(inner&&parts[0]){const edge=inner.getBoundingClientRect().left-parts[0].getBoundingClientRect().left;if(edge>0&&edge<16)set(shell,'--edge',edge)}
  for(const [from,to] of [['.b1239-raiders-logo','header section>div>img'],['.fi-building img','#building,#other46'],['.fi-building span','#building>span,#other46>button'],['.v1402-shield-art','#who46,#others46'],['#klaConnectionCore img','#logo46']]){
@@ -7741,7 +7744,7 @@ function matchHost65(){
 }
 if(typeof document.querySelector==='function'){
  matchHost65();
- if(window===parent){
+ {
  const exit=document.createElement('button');exit.id='exit65';exit.type='button';exit.textContent='Exit Management Center';
  exit.onclick=leave69;
  document.body.append(exit)
