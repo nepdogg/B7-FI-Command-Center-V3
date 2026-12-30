@@ -7114,7 +7114,7 @@ record('APP_START')
 
 /* Bundled source: js/app.js */
 (()=>{'use strict';
-const VERSION='15.0.69', BUILD='20261214-V15.0.69-SILVER';
+const VERSION='15.0.70', BUILD='20261214-V15.0.70-SILVER';
 const ACTIVE_DATASET_KEY='b7fi-command-center-active-dataset-v1216';
 const KEY='b7fi-command-center-v3-scenario-test-v6617'; const PROD_KEY='b7fi-command-center-v3'; const ROUTE_KEY='b7fi-command-center-last-route-scenario-test-v6617'; const V2KEY='b7fi-command-center-v2'; const V1KEY='b7fi-v0210-state';
 const FI200='FI_200';
@@ -9188,14 +9188,24 @@ function quarterSummaryView(presentation=false,q=summaryViewQuarter()){
   </div>`;
 }
 function familyNames(q=summaryViewQuarter()){let names=[];summaryTools(q).forEach(t=>{let n=String(t.codename||'UNKNOWN').trim();if(n&&!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n)});return names.sort((a,b)=>a.localeCompare(b))}
+function photoMark70(status,compact=false){
+ const marks={
+  Packing:['#0075ff','M22 91V9H57C96 9 96 66 57 66H45V91Z M45 28V47H55C69 47 69 28 55 28Z'],
+  Waiting:['#999','M10 39H90V61H10Z'],
+  Shipped:['#ff222b','M7 19L21 5L50 34L79 5L93 19L64 50L93 81L79 95L50 66L21 95L7 81L36 50Z']
+ };
+ if(!marks[status])return '';
+ const [color,path]=marks[status];
+ return `<svg class="photoMark70" data-phase="${status}" aria-hidden="true" viewBox="0 0 100 100" style="position:absolute!important;inset:0!important;margin:auto!important;pointer-events:none!important;z-index:3;width:100%!important;height:${compact?54:100}%!important"><path d="${path}" stroke="#101010" stroke-width="9" stroke-linejoin="round" fill-rule="evenodd"/><path d="${path}" fill="${color}" stroke="white" stroke-width="4" stroke-linejoin="round" fill-rule="evenodd"/></svg>`
+}
 function toolPhotoIcon(t,detail=''){
   const status=fiSummaryStatus(t),shipped=status==='Shipped',img=individualToolPhoto(t)||familyImage(t);
   const alias=String(t.alias||'').trim()||String(t.id||'');
-  const label=`${alias}${alias!==t.id?' · '+t.id:''} · ${status}${detail&&detail.toUpperCase()!==status.toUpperCase()?' · '+detail:''}`;
+  const label=`${alias}${alias!==t.id?' · '+t.id:''} · ${status==='Waiting'?'Not in FI':status}${detail&&detail.toUpperCase()!==status.toUpperCase()?' · '+detail:''}`;
   const attrs=t.toolStatus==='Archived'?'data-archived-tool':'data-tool';
   return `<button type="button" class="family-tool-icon mini-tool-photo ${shipped?'is-shipped':''}" ${attrs}="${esc(t.id)}" title="${esc(label)}" aria-label="Open ${esc(label)}">
     <span class="mini-tool-alias">${esc(alias)}</span>
-    <span class="mini-tool-image"><img src="${esc(img)}" alt="">${shipped?'<span class="family-tool-x" aria-hidden="true">×</span>':''}</span>
+    <span class="mini-tool-image"><img src="${esc(img)}" alt="">${shipped?'<span class="family-tool-x" aria-hidden="true">×</span>':photoMark70(status)}</span>
   </button>`;
 }
 function familyPanel(q=summaryViewQuarter()){let rows=familyNames(q).map(f=>{let a=summaryTools(q).filter(t=>String(t.codename||'').toLowerCase()===f.toLowerCase()),c=s=>a.filter(t=>fiSummaryStatus(t)===s).length,p=a.length?Math.round(c('Shipped')/a.length*100):0,ok=a.length&&p===100;let fleet=a.map(t=>toolPhotoIcon(t)).join('');return `<div class="family-matrix"><div class="family-cell name"><span>${esc(f).toUpperCase()}</span><div class="family-tool-fleet" style="--fleet-count:${a.length}">${fleet}</div></div><div class="family-cell family-total">${a.length}</div><div class="family-cell status-waiting">${c('Waiting')}</div><div class="family-cell status-infi">${a.filter(t=>fiSummaryStatus(t)==='In FI').length}</div><div class="family-cell status-packing">${c('Packing')}</div><div class="family-cell status-shipped">${c('Shipped')}</div><div class="family-cell family-progress"><div class="track labeled-track"><div class="fill green" style="width:${p}%"></div><span>${c('Shipped')} OF ${a.length} SHIPPED</span></div></div><button type="button" class="reveal-btn ${ok?'unlocked':'locked'}" data-reveal="${esc(f)}" data-reveal-quarter="${esc(q)}" title="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}" aria-label="${ok?'Open '+esc(f)+' Mystery Box':esc(f)+' reveal locked'}">${ok?'🎁':'🔒'}</button></div>`}).join('');return `<section class="panel family-panel-v526"><div class="family-matrix header"><b>SYSTEM</b><b>TOTAL</b><b>NOT IN FI</b><b>IN FI</b><b>PACKING</b><b>SHIPPED</b><b>SHIPPING PROGRESS</b><b>REVEAL</b></div><div class="family-rows-scroll">${rows||'<p class="muted">No active tool families.</p>'}</div></section>`}
@@ -12071,7 +12081,7 @@ function toolShipOutlook(t){
   const buffer=Math.round((window.start-dateOnly(forecast))/86400000);
   return result('ready',buffer>=3?'AHEAD OF SHIP PLAN':'ON TRACK',`FI estimate ${fmtDate(forecast)} · ${buffer} day${buffer===1?'':'s'} buffer.`);
 }
-// V15.0.69 straight-sided master: precise optical-band bounds. Keep the
+// V15.0.70 straight-sided master: precise optical-band bounds. Keep the
 // status lettering in its own SVG layer so it is visible regardless of pulse mode.
 function towerLabelGeometry(message,band){
  const label=String(message||'').replace(/\s+/g,' ').trim().toUpperCase();
@@ -12139,7 +12149,7 @@ function b1224Tower(t,compact=false,fitHeight=false,preview=null){
      <stop offset="1" stop-color="${color}" stop-opacity=".88"/>
    </radialGradient>
 `:''}</defs>
-   <image href="assets/signal-towers/straight-sided-v141.png?v=150069" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
+   <image href="assets/signal-towers/straight-sided-v141.png?v=150070" width="1024" height="1536"/>${capLabel}${statusDisplay}</svg></div>`;
 }
 
 // Read-only lighting preview bridge: no tool-state writes or shared sync.
@@ -12162,7 +12172,7 @@ function b1217CompactCard(t,{showUpdate=true,hybrid=false}={}){
      ${progress14(t)}
     </section>
     <div class="cc62-mini-content">
-    <div class="b1312-mini-media" ${showUpdate?edit13("tool",t.id,"tool information"):""}><div class="b139-mini-photo"><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}"></div></div>
+    <div class="b1312-mini-media" ${showUpdate?edit13("tool",t.id,"tool information"):""}><div class="b139-mini-photo" ${hybrid?'style="position:relative!important"':''}><img src="${esc(img)}" alt="${esc(t.codename||'Tool')}">${hybrid?photoMark70(fiSummaryStatus(t),true):''}</div></div>
     <div class="b139-mini-info">${fields.map(([label,value],index)=>`<div class="compact-tool-badge" title="${esc(label)} — ${esc(value||'—')}"><span>${esc(customBadgeLabel(fieldKeys[index],label))}</span><strong>${esc(String(value||'—'))}</strong></div>`).join('')}</div>
     ${processStatusRow(t,true,showUpdate)}
     </div>
@@ -13843,7 +13853,7 @@ function inject(){
  const b=document.createElement('button');b.id='mu-launch';b.textContent='MULTI-USER DIAGNOSTICS';b.className='btn';b.hidden=true;document.body.appendChild(b);
  // V6.6.46: keep the internal diagnostics launcher hidden. The single visible Administration Center button opens it through data-shared-action=diagnostics.
  b.hidden=true;
- const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.69 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
+ const p=document.createElement('section');p.id='mu-panel';p.innerHTML=`<div class="mu-head"><div><h2>B7 FI COMMAND CENTER — MULTI-USER CONNECTION TEST</h2><div class="mu-note">V15.0.70 · ONE TOOL = ONE ROW + SHARED SETTINGS · Microsoft Entra delegated authentication · Microsoft Graph · Microsoft List</div></div><button class="mu-close" id="mu-close">×</button></div><div id="mu-status" class="mu-status">Ready. Start the Command Center at http://localhost:5500, then sign in.</div><div class="mu-meta"><div><b>USER</b><br><span id="mu-user">Not signed in</span></div><div><b>SITE</b><br>${esc(CFG.siteHost+CFG.sitePath)}</div><div><b>LIST</b><br>${esc(CFG.listName)}<br><small id="mu-list-id">ID: not resolved</small></div><div><b>MODE</b><br>Shared List Test</div></div><div class="mu-checks" id="mu-checks"></div><div class="mu-actions"><button class="mu-btn" id="mu-signin">1 · SIGN IN WITH KLA</button><button class="mu-btn" id="mu-connect" disabled>2 · CONNECT + READ</button><button class="mu-btn" id="mu-refresh" disabled>3 · REFRESH / FIND EXTERNAL ROW</button><button class="mu-btn" id="mu-create" disabled>4 · CREATE TEMP TEST ROW</button><button class="mu-btn" id="mu-delete" disabled>5 · DELETE TEMP TEST ROW</button><button class="mu-btn" id="mu-listid">SET LIST ID</button><button class="mu-btn" id="mu-copyid" disabled>COPY LIST ID</button><button class="mu-btn" id="mu-signout" disabled>SIGN OUT</button></div><p class="mu-note"><b>Purpose:</b> This build preserves the current Command Center production data model while the shared-list connection is being validated. The panel below tests real multi-user read/write against the shared Microsoft List. Edit a test-row value and save it, then refresh from a second computer/user to verify shared updates. Saves use a change check to avoid silently overwriting a row changed by another user.</p><div id="mu-grid"></div>`;document.body.appendChild(p);
  b.onclick=()=>p.classList.add('open');p.querySelector('#mu-close').onclick=()=>p.classList.remove('open');
  p.querySelector('#mu-listid').onclick=()=>{let v=prompt('Paste the B7 FI Command Center Microsoft List ID from a connected laptop:',localStorage.getItem(LIST_ID_KEY)||'');if(v&&v.trim()){localStorage.setItem(LIST_ID_KEY,v.trim());list=null;status('List ID saved. Click 2 · CONNECT + READ.','ok')}};p.querySelector('#mu-copyid').onclick=()=>{let v=list?.id||localStorage.getItem(LIST_ID_KEY)||'';if(v)prompt('Copy this List ID to the other laptop:',v)};p.querySelector('#mu-signin').onclick=signIn;p.querySelector('#mu-connect').onclick=async()=>{
   if(sessionConnect)return;
@@ -21739,7 +21749,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 ;
 /* Bundled source: js/raiders-header-footer-v13.0.39.js */
-(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.69':label+' · V15.0.69';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+(()=>{'use strict';function refresh(){const el=document.getElementById('footerConnectionVisual');if(!el)return;const core=document.getElementById('klaConnectionCore'),label=document.getElementById('headerConnectionLabel')?.textContent||'LOCAL DATA';const local=core?.classList.contains('local-mode')||label==='LOCAL DATA';el.textContent=local?'LOCAL MODE · V15.0.70':label+' · V15.0.70';el.classList.toggle('connected',!local&&/^(LIST CONNECTED|SYNCING LIST|SYNC PAUSED)$/.test(label));el.classList.toggle('connection-error',/FAILED|DISCONNECTED|SIGN-IN REQUIRED/.test(label))}function init(){refresh();const obs=new MutationObserver(refresh);for(const id of ['headerConnectionLabel','sharedStatus']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true})}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 ;
 /* Bundled source: js/design-stabilization-v13.0.40.js */
 /* V14.0.90: decorative lighting never substitutes a different operational tower asset. */

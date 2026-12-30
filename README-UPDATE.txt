@@ -1,4 +1,5 @@
-V15.0.69 FULL RELEASE
+V15.0.70 FULL RELEASE
+Quarter Summary photo key: blue P = Packing, red X = Shipped, gray dash = Not in FI, clear photo = In FI. Applies to Quarter Summary, saved quarter snapshots and Hybrid presentation. No data migration or manual marker entry.
 Management Overview now shows remaining tools, time and shipment risk. Select the risk count to include late and unknown forecasts. Shipping Schedule shows the forecast breakdown.
 Use the upper left menu or footer to switch centers. The upper right shows the active management page. Background scrolling is locked while Management Center is open. Tool Details combines shipping and readiness, moves Driver to Tool Information and keeps checklist and micro schedule under Latest System Status.
 FI cycle summaries are split by family in both centers and the quarter report. Set targets in Administration Center > Data Manager > Quarter / Cycle. Existing positive tool-type overrides win. Zero inherits the family target. Unset family targets default to 25 days. No new targets have been assumed.
@@ -25,11 +26,11 @@ No internal site is provisioned. For direct B7 management links, deploy manageme
 
 Earlier features
 Active Quarters includes current commitments, open carryovers and early starts. Choose All Quarters to include future plans. Quarter Summary shows one commitment quarter. Close snapshots reflect available data on first capture.
-V15.0.69 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
-V15.0.69 · Enlarged badge progress bars with centered counts and percentages.
+V15.0.70 GitHub Pages B7 home preview uses built-in sample tools only. Open from Operations. Quarter menus are in the upper right. Live defaults to all quarters.
+V15.0.70 · Enlarged badge progress bars with centered counts and percentages.
 B7 Ship Kit Center > Select from catalog. Review quantities and model-specific items before adding. Family matching indicates historical use only. Check 0807645-00 and 759527-000 against source records.
 B7 Options Center > Select from catalog. 17 part numbers. Revisions are included in descriptions. Confirm ambiguous items when adding. Existing tool rows remain unchanged.
-V15.0.69 · Cumulative update for V15.0.46 through .50
+V15.0.70 · Cumulative update for V15.0.46 through .50
 Preserve all open edits and export a backup before closing. Never clear browser data. Close old tabs and launcher. Extract over a copy of the existing application folder, replacing files. Launch START-COMMAND-CENTER.bat using the same browser profile and localhost:5500. Use one Operations tab per workstation. Update all workstations before editing. Earlier versions cannot decode all compressed records.
 Check the version and original List account. Check Activity for pending edits or conflicts. Compare pending changes before retrying. Verify one real badge change in Activity and on a second laptop before bulk edits. A local save is not List confirmation. If storage still fails keep edits open and save the recovery copy to approved work storage. Recovery exports contain internal data and require manual reconciliation.
 Open Management from connected B7 Operations for the read-only display. Exit returns to the signed-in operator. Use standalone management.html for managers with their own authorized read access. B5 remains local only.
