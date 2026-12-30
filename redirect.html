@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FI Command Center V15.0.15 — Microsoft Sign-In</title></head><body><p id="auth-message">Completing Microsoft sign-in…</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FI Command Center V15.0.71 — Microsoft Sign-In</title></head><body><p id="auth-message">Completing Microsoft sign-in…</p>
 <script>
 // The same registered callback stays blank for popup/iframe authentication.
 // Only a top-level redirect initiated by this application runs MSAL here.
@@ -28,11 +28,11 @@ if(window.self===window.top&&!window.opener&&mg){
   const app=new msal.PublicClientApplication({auth:{clientId:'af82f005-0e21-4926-8d5d-8b6f872ab8f4',authority:'https://login.microsoftonline.com/cf75356e-fe8e-498d-be4b-37ec8fbf04cf',redirectUri:'http://localhost:5500/redirect.html',navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});
   await app.initialize();
   const result=await app.handleRedirectPromise();
-  if(result?.account){app.setActiveAccount(result.account);sessionStorage.removeItem('b7fi-auth-redirect-pending-v142');sessionStorage.removeItem('b7fi-auth-redirect-attempted-v150')}
-  location.replace('/');
+  if(result?.account){app.setActiveAccount(result.account);if(result.account.username)localStorage.setItem('b7fi-last-login-hint',result.account.username);sessionStorage.removeItem('b7fi-auth-redirect-pending-v142')}
+  location.replace('/?building=B7');
  }catch(error){
   sessionStorage.removeItem('b7fi-auth-redirect-pending-v142');
-  document.getElementById('auth-message').textContent='Microsoft sign-in was not completed. Return to Command Center and click the KLA header to try again.';
+  sessionStorage.removeItem('resumeManagement71');document.getElementById('auth-message').textContent='Microsoft sign-in was not completed · '+(String(error.message).match(/AADSTS[0-9]+/)?.[0]||error.errorCode||'Return to Command Center and select the KLA header.');
   const a=document.createElement('a');a.href='/';a.textContent='RETURN TO COMMAND CENTER';document.body.append(a);
  }
 })();

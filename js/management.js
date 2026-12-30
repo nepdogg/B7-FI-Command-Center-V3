@@ -7753,12 +7753,12 @@ let user,backoff=0;
 let snapshot51,calendar56=calendarQuarter();
 async function read(manual){
  if(source==='list'&&location.hostname.endsWith('.github.io'))throw Error('Open Management Center from the Command Center for the sample preview');
- if(source==='operations'){snapshot51=await parent.readManagement51(window,manual);user={name:snapshot51.name};return snapshot51.data}
+ if(source==='operations'){snapshot51=await parent.readManagement51(window,manual,{q,view:views61[tab],filter:filter61,tool:id,next:adjacent61?'1':'0'});user={name:snapshot51.name};return snapshot51.data}
  if(source!=='list'){const key=(FI_B5?'fi:B5:':'')+'b7fi-command-center-v3'+(source==='test'?'-scenario-test-v6617':'');const raw=localStorage.getItem(key);if(!raw&&FI_B5)return {tools:[],config:{}};return JSON.parse(window.fiStorage50.decode(raw)||'null')}
  if(location.origin!==new URL(CFG.redirectUri).origin)throw Error('Start the server and open http://localhost:5500/management.html');
  if(!auth)await init();
  if(manual){
-  sessionStorage.setItem('return61',new URLSearchParams({building:'B7',source:'list',q,view:views61[tab],filter:filter61,tool:id,next:adjacent61?'1':'0'}).toString());sessionStorage.setItem('mg47','pending');
+  sessionStorage.removeItem('b7fi-auth-redirect-pending-v142');sessionStorage.setItem('return61',new URLSearchParams({building:'B7',source:'list',q,view:views61[tab],filter:filter61,tool:id,next:adjacent61?'1':'0'}).toString());sessionStorage.setItem('mg47','pending');
   try{await auth.loginRedirect({scopes:CFG.scopes,prompt:'select_account',redirectUri:CFG.redirectUri});return}
   catch(e){sessionStorage.removeItem('mg47');throw e}
  }
@@ -7791,12 +7791,21 @@ async function refresh(manual=false){
  el('link46').textContent='HOME PREVIEW · SAMPLE DATA';el('link46').className='warn';
  el('sync').className='warn';el('sync').textContent='SAMPLE TOOLS ONLY · NO MICROSOFT LIST CONNECTION';return
  }
- const x=snapshot51,flag=x.stale?'STALE':x.pending?'SAVES PENDING':'LIST CONNECTED';
+ el('retry').textContent='Refresh';const x=snapshot51,flag=x.stale?'STALE':x.pending?'SAVES PENDING':'LIST CONNECTED';
  el('link46').textContent=flag;el('link46').className=el('sync').className=x.stale?'r3':x.pending?'warn':'good';
  el('sync').textContent='B7 · LAST LIST CHECK '+new Date(x.last).toLocaleString()+' · '+flag+' · VERIFIED VIEW';
  }
  }catch(e){
- if(source==='operations'){ready=false;state={tools:[]};el('page').replaceChildren();el('link46').textContent='CONNECTION REQUIRED';el('sync').className='r3';el('sync').textContent='EXIT MANAGEMENT CENTER AND RECONNECT IN OPERATIONS';return}
+ if(source==='operations'){
+ ready=false;detail66.stop();state={tools:[]};el('page').replaceChildren();
+ const denied=/403|access_denied|AADSTS65001|AADSTS90094/.test(String(e.errorCode||'')+' '+e.message);
+ const reason=String(e.message).match(/AADSTS[0-9]+/)?.[0]||e.errorCode||e.code||String(e.message).slice(0,110);
+ el('link46').textContent=denied?'ACCESS REQUIRED':'CONNECTION REQUIRED';el('link46').className=el('sync').className='r3';
+ el('sync').textContent=denied?'B7 LIST ACCESS REQUIRED · CONTACT YOUR LIST ADMINISTRATOR':'B7 · '+reason;
+ el('retry').textContent=denied?'Retry':'Sign in & reconnect';
+ el('page').innerHTML=box('Management Center · Read only','<p>'+(denied?'Verify Microsoft List permissions.':'Select Sign in &amp; reconnect to connect with your work account. Tools will appear after the List is verified.')+'</p>');
+ return
+}
  const code=String(e.message).match(/AADSTS[0-9]+/)?.[0]||e.errorCode||'';
  const denied=/403|access_denied|AADSTS65001|AADSTS90094/.test(code+' '+e.message);
  const msg=denied?'Access or consent required · '+(code||'403')+' · Ask IT to check List read access and Sites.Read.All consent':code||e.message;
