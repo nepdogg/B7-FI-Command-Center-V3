@@ -7713,7 +7713,7 @@ for(const k of ['building','other46']){
  }
  el(k).replaceChildren(badge)
 }
-el('logo46').onclick=()=>refresh(!ready||el('sync').className==='r3');
+el('logo46').onclick=()=>refresh(true);
 // Read only geometry from the host. Never copy its account or tool content.
 function matchHost65(){
  if(parent===window)return;
@@ -7778,10 +7778,19 @@ async function read(manual){
  if(!root){let site=await get(CFG.graph+'/sites/'+CFG.siteHost+':'+CFG.sitePath),lists=CFG.graph+'/sites/'+site.id+'/lists',match=(await rows(lists+'?$select=id,displayName')).find(v=>v.displayName===CFG.listName);if(!match)throw Error('B7 list unavailable');let url=lists+'/'+match.id;columns=await rows(url+'/columns');root=url}
  items=await rows(root+'/items?$expand=fields&$top=200');return {...decodedSharedMeta(),tools:decodeSharedTools()}
 }
+let queued75=false,manual75=false,notice75=0;
 async function refresh(manual=false){
- if(busy||(!manual&&(pause47||Date.now()<backoff)))return;
- busy=true;el('retry').disabled=true;el('logo46').disabled=true;
- if(manual){pause47=false;el('sync').textContent=source==='list'?'Opening Microsoft sign-in in this tab…':'Refreshing…'}
+ if(busy){
+  if(manual&&!manual75){queued75=true;el('sync').textContent='Reconnect queued · Finishing current read';el('retry').textContent='Queued…'}
+  return
+ }
+ if(!manual&&(pause47||Date.now()<backoff||Date.now()<notice75))return;
+ busy=true;manual75=manual;
+ if(manual){
+  pause47=false;el('sync').className='warn';
+  el('retry').textContent='Connecting…';el('retry').disabled=true;el('logo46').disabled=true;
+  el('sync').textContent=source==='list'?'Opening Microsoft sign-in in this tab…':source==='operations'?'Checking work session and reading Microsoft List…':'Refreshing…';
+ }
  const label=source==='list'?'B7 Microsoft List':FI_SITE+' · '+source+' · this browser only';
  try{
  const data=await read(manual);if(!Array.isArray(data?.tools))throw Error('No saved data on this browser');
@@ -7802,11 +7811,14 @@ async function refresh(manual=false){
  if(source==='operations'){
  ready=false;detail66.stop();state={tools:[]};el('page').replaceChildren();
  const denied=/403|access_denied|AADSTS65001|AADSTS90094/.test(String(e.errorCode||'')+' '+e.message);
+ if(manual)notice75=Date.now()+10000;
  const reason=String(e.message).match(/AADSTS[0-9]+/)?.[0]||e.errorCode||e.code||String(e.message).slice(0,110);
  el('link46').textContent=denied?'ACCESS REQUIRED':'CONNECTION REQUIRED';el('link46').className=el('sync').className='r3';
  el('sync').textContent=denied?'B7 LIST ACCESS REQUIRED · CONTACT YOUR LIST ADMINISTRATOR':'B7 · '+reason;
- el('retry').textContent=denied?'Retry':'Sign in & reconnect';
- el('page').innerHTML=box('Management Center · Read only','<p>'+(denied?'Verify Microsoft List permissions.':'Select Sign in &amp; reconnect to connect with your work account. Tools will appear after the List is verified.')+'</p>');
+ const login=/sign.in|auth_required|login_required|interaction_required/i.test(reason);
+ el('retry').textContent=login?'Sign in & reconnect':'Reconnect';
+ el('link46').textContent=denied?'ACCESS REQUIRED':login?'SIGN IN REQUIRED':'LIST CHECK PENDING';
+ el('page').innerHTML=box('Management Center · Read only','<p>'+(denied?'Verify Microsoft List permissions.':(login?'Select Sign in &amp; reconnect to use your work account.':'Select Reconnect to retry the List read. Automatic checks will continue.'))+'</p>');
  return
 }
  const code=String(e.message).match(/AADSTS[0-9]+/)?.[0]||e.errorCode||'';
@@ -7818,7 +7830,10 @@ async function refresh(manual=false){
  else if(user&&!code)el('link46').textContent='List unavailable';
  if(!last&&source==='list')el('page').innerHTML=box('Management Center · Read only','<p>'+esc(msg)+'</p><p>Use your KLA work account. Sign-in opens in this tab.</p>');
  el('sync').className='r3';el('sync').textContent=label+' · '+(last?'Stale · last read '+last:'Unavailable')+' · '+String(msg).slice(0,150);el('retry').textContent=source==='list'?'Sign in & reconnect':'Retry';console.error(e)}
- finally{busy=false;el('retry').disabled=false;el('logo46').disabled=false}
+ finally{
+ busy=false;manual75=false;el('retry').disabled=false;el('logo46').disabled=false;
+ if(queued75){queued75=false;queueMicrotask(()=>refresh(true))}
+}
 }
 if(source==='list'&&location.hostname.endsWith('.github.io')){
  el('sync').textContent='HOME PREVIEW · OPEN FROM COMMAND CENTER';el('link46').textContent='HOME PREVIEW';
